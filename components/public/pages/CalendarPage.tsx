@@ -128,6 +128,12 @@ function addDays(dateText: string, days: number) {
   return date.toISOString().slice(0, 10);
 }
 
+function validCalendarDate(value?: string) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000")) return "";
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : "";
+}
+
 function formatTime(value: string) {
   const match = value.replace(" ", "T").match(/T(\d{2}):(\d{2})/);
   if (!match) return "";
@@ -228,6 +234,8 @@ export default async function CommunityCalendarPage({
     view?: string;
     offset?: string;
     week_start?: string;
+    from?: string;
+    to?: string;
     weeks?: string;
     selected_event?: string;
     include_school_sports?: string | string[];
@@ -243,10 +251,21 @@ export default async function CommunityCalendarPage({
   const selectedActivities = getParamSet(resolvedSearchParams.activities);
   const selectedEventType = String(resolvedSearchParams.event_type || "");
   const includeSchoolSports = getLastParam(resolvedSearchParams.include_school_sports) !== "0";
-  const view = resolvedSearchParams.view === "calendar" ? "calendar" : "list";
+  const view = resolvedSearchParams.view === "list" ? "list" : "calendar";
   const offset = Math.max(0, Number(resolvedSearchParams.offset || "0") || 0);
   const weeks = resolvedSearchParams.weeks === "4" ? 4 : 1;
-  const weekStart = resolvedSearchParams.week_start || startOfCurrentWeekSunday(todayDate);
+  let from = validCalendarDate(resolvedSearchParams.from);
+  let to = validCalendarDate(resolvedSearchParams.to);
+  if (from && to && from > to) [from, to] = [to, from];
+  const firstWeek = from ? startOfCurrentWeekSunday(from) : "";
+  const lastWeek = to ? startOfCurrentWeekSunday(to) : "";
+  const requestedWeek = validCalendarDate(resolvedSearchParams.week_start);
+  let calendarStart = requestedWeek ? startOfCurrentWeekSunday(requestedWeek) : firstWeek || startOfCurrentWeekSunday(todayDate);
+  if (firstWeek && calendarStart < firstWeek) calendarStart = firstWeek;
+  if (lastWeek && calendarStart > lastWeek) calendarStart = lastWeek;
+  const rangeEnd = lastWeek ? addDays(lastWeek, 7) : "";
+  const windowEnd = addDays(calendarStart, weeks * 7);
+  const calendarEnd = rangeEnd && rangeEnd < windowEnd ? rangeEnd : windowEnd;
   const selectedEventId = String(resolvedSearchParams.selected_event || "");
   const selectColumns =
       "id, title, description, body_html, location, location_name, address, city, state, zip, start_at, end_at, image_url, link_1_url, link_1_text, link_2_url, link_2_text, is_school_sports, chamber_event_label, event_classification_assignments(event_classification_terms(id, kind, name, enabled))";
@@ -291,7 +310,22 @@ export default async function CommunityCalendarPage({
     const term = getClassification(event);
     return event.is_school_sports || term?.kind === "sport";
   });
-  const filteredEvents = upcomingEvents.filter((event) =>
+  let displayEvents = upcomingEvents;
+  if (view === "calendar" || from || to) {
+    displayEvents = [];
+    const start = view === "calendar" ? calendarStart : from;
+    const end = view === "calendar" ? calendarEnd : to ? addDays(to, 1) : "";
+    for (let index = 0; ; index += FILTER_LOOKAHEAD_LIMIT) {
+      let query = supabase.from("events").select(selectColumns).eq("district_key", districtKey).eq("status", "published");
+      if (start) query = query.gte("start_at", start);
+      if (end) query = query.lt("start_at", end);
+      const { data: rows, error: rangeError } = await query.order("start_at").order("id").range(index, index + FILTER_LOOKAHEAD_LIMIT - 1);
+      if (rangeError) throw new Error(`[CommunityCalendarPage] ${rangeError.message}`);
+      displayEvents.push(...((rows || []) as unknown as EventItem[]));
+      if (!rows || rows.length < FILTER_LOOKAHEAD_LIMIT) break;
+    }
+  }
+  const filteredEvents = displayEvents.filter((event) =>
     eventMatchesFilters(
       event,
       selectedTowns,
@@ -303,13 +337,12 @@ export default async function CommunityCalendarPage({
   );
   const pageEvents = view === "list" ? filteredEvents.slice(0, offset + PAGE_SIZE) : filteredEvents;
   const hasMore = view === "list" && filteredEvents.length > offset + PAGE_SIZE;
-  const calendarStart = weekStart;
-  const calendarEnd = addDays(calendarStart, weeks * 7);
   const calendarEvents = filteredEvents.filter((event) => {
     const date = getNaiveDateText(event.start_at);
     return date >= calendarStart && date < calendarEnd;
   });
-  const calendarDays = Array.from({ length: weeks * 7 }, (_value, index) => addDays(calendarStart, index));
+  const calendarDays = Array.from({ length: weeks * 7 }, (_value, index) => addDays(calendarStart, index))
+    .filter((day) => day < calendarEnd);
   const selectedCalendarEvent =
     view === "calendar" && selectedEventId
       ? calendarEvents.find((event) => event.id === selectedEventId) || null
@@ -328,6 +361,11 @@ export default async function CommunityCalendarPage({
 
         <form className="mb-5 rounded border border-neutral-200 bg-neutral-50 p-4">
           <input type="hidden" name="view" value={view} />
+          {view === "calendar" && <input type="hidden" name="weeks" value={weeks} />}
+          <div className="mb-4 flex flex-wrap gap-4 text-sm">
+            <label className="grid gap-1">Start date<input className="rounded border bg-white p-2" type="date" name="from" defaultValue={from} /></label>
+            <label className="grid gap-1">End date<input className="rounded border bg-white p-2" type="date" name="to" defaultValue={to} /></label>
+          </div>
           <div className="grid gap-4 md:grid-cols-2">
             {townOptions.length > 0 && (
               <fieldset>
@@ -403,8 +441,8 @@ export default async function CommunityCalendarPage({
           <a href={withParams(resolvedSearchParams, { view: "calendar", offset: 0, week_start: calendarStart, selected_event: undefined })} className={`rounded px-3 py-2 text-sm font-semibold ${view === "calendar" ? "bg-neutral-900 text-white" : "border border-neutral-300"}`}>Calendar</a>
           {view === "calendar" && (
             <>
-              <a href={withParams(resolvedSearchParams, { week_start: addDays(calendarStart, -7), selected_event: undefined })} className="rounded border border-neutral-300 px-3 py-2 text-sm font-semibold">Previous</a>
-              <a href={withParams(resolvedSearchParams, { week_start: addDays(calendarStart, 7), selected_event: undefined })} className="rounded border border-neutral-300 px-3 py-2 text-sm font-semibold">Next</a>
+              {(!firstWeek || calendarStart > firstWeek) && <a href={withParams(resolvedSearchParams, { week_start: addDays(calendarStart, -7), selected_event: undefined })} className="rounded border border-neutral-300 px-3 py-2 text-sm font-semibold">Previous</a>}
+              {(!rangeEnd || calendarEnd < rangeEnd) && <a href={withParams(resolvedSearchParams, { week_start: addDays(calendarStart, 7), selected_event: undefined })} className="rounded border border-neutral-300 px-3 py-2 text-sm font-semibold">Next</a>}
               <a href={withParams(resolvedSearchParams, { weeks: 1, selected_event: undefined })} className="rounded border border-neutral-300 px-3 py-2 text-sm font-semibold">1 Week</a>
               <a href={withParams(resolvedSearchParams, { weeks: 4, selected_event: undefined })} className="hidden rounded border border-neutral-300 px-3 py-2 text-sm font-semibold md:inline-block">4 Weeks</a>
             </>
