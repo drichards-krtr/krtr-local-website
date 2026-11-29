@@ -140,7 +140,7 @@ test('signed agreements, provider-neutral collection, checks and allocation ledg
  await t.test('fake providers drive real SQL through the shared contract for $100/$115 invoices and $30 allocations',async()=>{
  for(const [provider,assets,total] of [['test_one',[],10000],['test_two',[{label:'New Specials graphic'}],11500]]){
  const sale=await sign(await draft({special:true,assets}));assert.equal(sale.invoice.total_cents,total);
- const fact={invoiceId:sale.invoice.id,eventId:'accepted',transactionId:'tx-'+sale.id,kind:'captured',amountCents:total,currency:'USD',occurredAt:new Date().toISOString()};
+ const fact={invoiceId:sale.invoice.id,eventId:'accepted',transactionId:'tx-'+sale.id,kind:'captured',amountCents:total,currency:'USD',isTest:false,occurredAt:new Date().toISOString()};
  const adapter={id:provider,async createHostedCheckout(input){return {sessionId:input.idempotencyKey,url:'https://example.invalid/test'};},async verifyNotification(body,headers){if(headers.verified!=='test-only')throw new Error('Invalid signature');return JSON.parse(body);},async lookupPayment(){return [fact];}};
  const service=createPaymentService(adapter,{async eligibility(id){return asUser(db,customer,()=>rpc(db,'sales_payment_eligibility',id));},async record(e,name){return rpc(db,'sales_record_provider_event',e.invoiceId,name,e.eventId,e.transactionId,e.kind,e.amountCents,e.currency,e.occurredAt);}});
  await service.checkout(sale.invoice.id,'https://example.invalid/return');await assert.rejects(service.notification(JSON.stringify([fact]),{}),/Invalid signature/);

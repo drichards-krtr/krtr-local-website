@@ -27,7 +27,11 @@ Current infrastructure status: the dedicated Sales database is now created,
 the existing migrations and hosted clearance fix are applied, and Dan confirmed
 successful owner sign-in on the live Sales app. Historical connected-check gates
 below are partly satisfied; remaining verification is tracked in
-[the hosted setup record](./hosted-setup-2026-11-18.md). Chunk 5 has not started.
+[the hosted setup record](./hosted-setup-2026-11-18.md). Chunk 5 assets/readiness is implemented and its Sales-only database migration is applied. Connected upload/email acceptance remains a separate verification gate; see `chunk-5-setup.md`.
+
+Test-customer isolation was added before Chunk 5 customer acceptance. See
+[test workspace operating instructions](./test-customer-workspace.md). It preserves
+future Stripe sandbox payments without enabling card checkout early.
 
 ## Chunks and gates
 
@@ -70,8 +74,8 @@ below are partly satisfied; remaining verification is tracked in
     artwork scenario, Chamber handoff/cutover regression, complete edge cases,
     evidence and operational instructions.
 
-Chunk numbering stays stable. From the current pause after Chunk 4, six numbered
-chunks remain (5–10), plus the added 6B work package. Chunk 6B precedes Chunk 7;
+Chunk numbering stays stable. After Chunk 5 acceptance, five numbered
+chunks remain (6–10), plus the added 6B work package. Chunk 6B precedes Chunk 7;
 it does not depend on Stripe and does not define a new catalogue price or billing
 policy. It has its own verified-deployment and explicit-retirement approval gate.
 

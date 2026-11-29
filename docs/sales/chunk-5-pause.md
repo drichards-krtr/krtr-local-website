@@ -1,5 +1,10 @@
 # Chunk 5 pause — November 18, 2026
 
+Historical pause record. Resumed November 28 after Dan confirmed the Resend
+Production settings and redeploy. Both setting names/types were verified.
+Current status and remaining acceptance are in `chunk-5-setup.md`.
+The remaining paragraphs describe the earlier pause, not current deployment state.
+
 Dan explicitly requested stopping here. When he returns asking what's next,
 first ask him to add the existing KRTR `RESEND_API_KEY` as a Sensitive variable
 and `SALES_EMAIL_FROM` with the existing verified sender to Sales Vercel

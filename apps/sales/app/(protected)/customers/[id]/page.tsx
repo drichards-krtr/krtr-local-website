@@ -7,7 +7,7 @@ import Notice from "@/components/Notice";
 import WorkList from "@/components/WorkList";
 export default async function Customer({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ notice?: string; error?: string }> }) {
  const { supabase, user, isSalesStaff } = await requireSalesIdentity(); const { id } = await params; const query = await searchParams;
- const { data: org, error } = await supabase.from("sales_organizations").select("id, company_name, salesperson_id").eq("id",id).maybeSingle();
+ const { data: org, error } = await supabase.from("sales_organizations").select("id, company_name, salesperson_id, is_test").eq("id",id).maybeSingle();
  if (error) throw new Error("Organization unavailable."); if (!org) notFound();
  const { data: permissions, error: permissionError } = await supabase.rpc("sales_organization_permissions",{ p_org:id });
  if (permissionError) throw new Error("Organization permissions unavailable.");
@@ -35,7 +35,7 @@ export default async function Customer({ params, searchParams }: { params: Promi
  const ownership = results[9].data || [];
  const salesContact = results[10].data?.[0];
  const memberName=(userId:string)=>userId===user.id ? "You" : memberNames.find((m:{id:string;display_name:string|null})=>m.id===userId)?.display_name || userId;
- return <><Link href="/customers">All organizations</Link><h1>{org.company_name}</h1>{isSalesStaff&&<Link href={`/quotes/new?organization=${id}`}>Create quote</Link>}<Notice {...query} />
+ return <>{org.is_test&&<p className="notice">TEST CUSTOMER · Permanent test data. No live advertising or payable commission. <Link href="/sandbox">Open test workspace</Link></p>}<Link href="/customers">All organizations</Link><h1>{org.company_name}</h1>{isSalesStaff&&<Link href={`/quotes/new?organization=${id}`}>Create quote</Link>}<Notice {...query} />
  <div className="row">{districts.map(d=><span className="badge" key={d.district_key}>{d.district_key.toUpperCase()}</span>)}</div>
  {salesContact && <p>Your salesperson: {salesContact.display_name || "KRTR sales"}{salesContact.email && <> · <a href={`mailto:${salesContact.email}`}>{salesContact.email}</a></>}</p>}
  {!isSalesStaff && <p className="notice">Campaigns, artwork, agreements, and invoices will become available in later build chunks. Your account permissions are active now.</p>}

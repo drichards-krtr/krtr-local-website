@@ -6,7 +6,7 @@ const origin=process.env.NEXT_PUBLIC_SALES_SUPABASE_URL;
 const key=process.env.NEXT_PUBLIC_SALES_SUPABASE_ANON_KEY;
 assert.ok(origin&&key,'Sales URL and publishable key required.');
 const headers={apikey:key,'Content-Type':'application/json'};
-for(const table of ['sales_profiles','sales_organizations','sales_quotes','sales_agreements','sales_invoices','sales_payment_events','sales_allocations']){
+for(const table of ['sales_profiles','sales_organizations','sales_quotes','sales_agreements','sales_invoices','sales_payment_events','sales_allocations','sales_assets','sales_asset_media','sales_asset_versions','sales_asset_reviews','sales_asset_work','sales_creative_bindings']){
  const response=await fetch(`${origin}/rest/v1/${table}?select=*&limit=1`,{headers});
  assert.ok([401,403].includes(response.status),`${table} must deny anonymous reads (${response.status})`);
  console.log(`${table}: anonymous read denied (${response.status})`);

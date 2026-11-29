@@ -16,8 +16,14 @@ function finish(path: string, error?: { message: string } | null): never {
 }
 export async function createCustomer(form: FormData) {
  const { supabase } = await requireSalesIdentity();
- const { data, error } = await supabase.rpc("sales_create_customer", { p_name: text(form,"company_name"), p_district: text(form,"district_key"), p_contact_name: text(form,"contact_name"), p_contact_email: text(form,"contact_email"), p_contact_phone: text(form,"contact_phone"), p_location: text(form,"business_location") });
+ const { data, error } = await supabase.rpc(checked(form,"is_test")?"sales_create_test_customer":"sales_create_customer", { p_name: text(form,"company_name"), p_district: text(form,"district_key"), p_contact_name: text(form,"contact_name"), p_contact_email: text(form,"contact_email"), p_contact_phone: text(form,"contact_phone"), p_location: text(form,"business_location") });
  finish(error ? "/customers" : `/customers/${data}`, error);
+}
+export async function configureTestTax(form: FormData) {
+ const {supabase,isOwner}=await requireSalesIdentity();
+ if(!isOwner||!checked(form,"confirm"))finish("/sandbox",{message:"Owner confirmation required for test tax settings."});
+ const {error}=await supabase.rpc("sales_configure_test_tax",{p_district:text(form,"district_key"),p_label:"TEST ONLY: "+text(form,"label"),p_bps:Number(form.get("rate_bps")),p_advertising:checked(form,"advertising"),p_assets:checked(form,"assets")});
+ finish("/sandbox",error);
 }
 export async function updateCustomer(form: FormData) {
  const { supabase } = await requireSalesIdentity();
@@ -55,10 +61,10 @@ export async function inviteCustomer(form: FormData) {
  const org = text(form,"organization_id");
  const { data: id, error } = await supabase.rpc("sales_invite_customer", { p_org: org, p_email: email, p_token_hash: invitationHash(token), p_view: checked(form,"can_view"), p_approve: checked(form,"can_approve_assets"), p_sign: checked(form,"can_sign_agreements"), p_owner: checked(form,"is_account_owner"), p_reason: text(form,"reason") });
  if (error) finish(orgPath(form), error);
- const { data: company } = await supabase.from("sales_organizations").select("company_name").eq("id", org).single();
+ const { data: company } = await supabase.from("sales_organizations").select("company_name,is_test").eq("id", org).single();
  let sendError: string | null = null;
  try {
-  const providerId = await sendInvitationEmail({ id, email, company: company?.company_name || "your organization", url: `${getSalesSiteUrl()}/invite?token=${token}` });
+  const providerId = await sendInvitationEmail({ id, email, company: (company?.is_test?"[TEST CUSTOMER] ":"")+(company?.company_name || "your organization"), url: `${getSalesSiteUrl()}/invite?token=${token}` });
   const outcome = await admin.rpc("sales_record_invitation_email", { p_id: id, p_status: "sent", p_provider_id: providerId });
   if (outcome.error) sendError = "Email sent, but its status could not be saved. Check the invitation before reissuing.";
  } catch (e) {

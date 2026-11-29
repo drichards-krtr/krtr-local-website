@@ -1,7 +1,7 @@
 # KRTR Local Sales
 
 Independent Next.js app at `sales.krtrlocal.tv`, with its own Supabase project.
-Chunks 1–4 include setup-aware app shell, email/password sign-in and recovery,
+Chunks 1–5 include setup-aware app shell, email/password sign-in and recovery,
 owner administration, district/region/studio/show foundations, customer organizations,
 secure invitations/member permissions, sales ownership/transfers, customer-specific
 district expansion, district access approvals, pipeline and contact follow-ups.
@@ -9,7 +9,9 @@ Chunk 3 adds the approved catalogue, immutable quotes, scoped tax/exception cont
 and signed-inventory reservation foundation. Chunk 4 adds exact-version signing,
 private paper evidence, invoices, received/deposited/cleared checks, normalized
 payment facts, receipts and commission/owner ledgers. Live card checkout and
-fulfillment remain later chunks.
+fulfillment remain later chunks. Chunk 5 adds asset intake, private Cloudinary
+uploads, immutable versions, explicit customer approvals, separate work charges
+and per-placement readiness.
 
 ## Local development without a Supabase project
 
@@ -38,7 +40,9 @@ using a disposable in-memory PGlite database with minimal Supabase Auth stubs.
 They do not contact or alter any live project. Live Supabase Auth, email delivery,
 Vercel and deployed database behavior must still be checked after setup.
 
-See [Chunk 4 setup and operations](../../docs/sales/chunk-4-setup.md),
+See [test customer workspace](../../docs/sales/test-customer-workspace.md),
+[Chunk 5 setup and acceptance](../../docs/sales/chunk-5-setup.md),
+[Chunk 4 setup and operations](../../docs/sales/chunk-4-setup.md),
 [Chunk 3 setup and operations](../../docs/sales/chunk-3-setup.md),
 [Chunk 2 setup and operations](../../docs/sales/chunk-2-setup.md),
 [foundation setup and operating instructions](../../docs/sales/chunk-1-setup.md),

@@ -434,7 +434,7 @@ export default async function CommunityCalendarPage({
               {calendarDays.map((day) => {
                 const dayEvents = calendarEvents.filter((event) => getNaiveDateText(event.start_at) === day);
                 return (
-                  <div key={day} className="min-h-[120px] rounded border border-neutral-200 p-3">
+                  <div key={day} className="min-h-[120px] min-w-0 rounded border border-neutral-200 p-3">
                     <div className="mb-2 text-sm font-semibold">{day}</div>
                     <div className="grid gap-2">
                       {dayEvents.map((event) => (
@@ -445,10 +445,18 @@ export default async function CommunityCalendarPage({
                             week_start: calendarStart,
                             selected_event: event.id,
                           })}
-                          className={`rounded bg-neutral-50 p-2 text-sm font-medium hover:bg-neutral-100 ${event.chamber_event_label ? "border-2 border-amber-500" : ""}`}
+                          aria-label={`${formatTime(event.start_at)} ${event.title}`}
+                          className={`min-w-0 break-words rounded bg-neutral-50 p-2 text-sm font-medium hover:bg-neutral-100 ${event.chamber_event_label ? "border-2 border-amber-500" : ""}`}
                         >
                           <ChamberLabel event={event} />
-                          {formatTime(event.start_at)} {event.title}
+                          {event.image_url ? (
+                            <>
+                              <img src={event.image_url} alt="" loading="lazy" className="aspect-square w-full max-w-32 rounded object-cover object-top" />
+                              <span className="mt-1 block">{formatTime(event.start_at)}</span>
+                            </>
+                          ) : (
+                            <>{formatTime(event.start_at)} {event.title}</>
+                          )}
                         </a>
                       ))}
                     </div>

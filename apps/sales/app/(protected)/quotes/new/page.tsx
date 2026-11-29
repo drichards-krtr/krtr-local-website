@@ -9,5 +9,5 @@ export default async function NewQuote({searchParams}:{searchParams:Promise<{org
  const p=await searchParams;
  if(!p.organization){const orgs=await allRows((a,b)=>identity.supabase.from("sales_organizations").select("id,company_name").order("company_name").order("id").range(a,b));return <><h1>New quote</h1><p>Choose an organization with district access.</p>{orgs.map(o=><p key={o.id}><Link href={`/quotes/new?organization=${o.id}`}>{o.company_name}</Link></p>)}</>;}
  const data=await quoteEditorData(p.organization);
- return <><h1>Quote for {data.organization.company_name}</h1><QuoteEditor organizationId={p.organization} products={data.products} districts={data.districts} shows={data.shows} studios={data.studios} opportunityId={p.opportunity}/></>;
+ return <>{data.organization.is_test&&<p className="notice">TEST CUSTOMER · This quote cannot create live charges or advertising.</p>}<h1>Quote for {data.organization.company_name}</h1><QuoteEditor organizationId={p.organization} products={data.products} districts={data.districts} shows={data.shows} studios={data.studios} opportunityId={p.opportunity}/></>;
 }

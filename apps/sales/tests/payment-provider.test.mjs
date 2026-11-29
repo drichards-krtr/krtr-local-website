@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import {createPaymentService} from '../lib/payments/contract.mjs';
 const invoice='20000000-0000-4000-8000-000000000001';
-const event={invoiceId:invoice,eventId:'captured-1',transactionId:'transaction-1',kind:'captured',amountCents:10000,currency:'USD',occurredAt:'2030-01-01T12:00:00Z'};
+const event={invoiceId:invoice,eventId:'captured-1',transactionId:'transaction-1',kind:'captured',amountCents:10000,currency:'USD',isTest:false,occurredAt:'2030-01-01T12:00:00Z'};
 // Test-only adapter: never exported by or configured in the application.
 function fake(id){return {id,async createHostedCheckout(input){return {url:'https://example.invalid/test-checkout',sessionId:input.idempotencyKey};},async verifyNotification(body,headers){const expected=createHmac('sha256','test-only-secret').update(body).digest('hex');const signature=headers.signature||'';if(signature.length!==expected.length||!timingSafeEqual(Buffer.from(signature),Buffer.from(expected)))throw new Error('Unverified notification');return JSON.parse(body);},async lookupPayment(){return [event];},async refund(input){return [{...event,eventId:input.idempotencyKey,kind:'refunded',amountCents:input.amountCents}];}};}
 test('two replaceable adapters use the same domain store; signature verification precedes writes',async()=>{

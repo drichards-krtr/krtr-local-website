@@ -95,6 +95,35 @@ test('asset versions, individual revision accounting, approvals and campaign rea
  let state=await as(db,customer,()=>rpc(db,'sales_campaign_readiness',agreement));assert.ok(state[0].blocks.find(b=>b.code==='nrcs_handoff').exception_id);assert.ok(state[1].blocks.find(b=>b.code==='nrcs_handoff').exception_id===null);
  await as(db,manager,()=>rpc(db,'sales_revoke_readiness_exception',id,'Rehearsal finished'));state=await as(db,customer,()=>rpc(db,'sales_campaign_readiness',agreement));assert.equal(state[0].blocks.find(b=>b.code==='nrcs_handoff').exception_id,null);
  });
+ await t.test('ready website placement becomes blocked when intake changes; approvals cannot bypass stale input',async()=>{
+ const q=await act('sales_save_quote',org,JSON.stringify([{product_code:'P01',district_key:'dlpc',start_date:'2030-05-06',end_date:'2030-05-12',assets:[]}]));
+ const qv=(await db.query('select content from sales_quote_versions where quote_id=$1',[q])).rows[0].content;
+ await act('sales_publish_quote',q,1);const g=await as(db,customer,()=>rpc(db,'sales_sign_quote',q,1,uid(seq++),'Customer',true));
+ const inv=(await db.query("select * from sales_invoices where agreement_id=$1 and invoice_kind='agreement'",[g])).rows[0];
+ const id=uid(seq++);await act('sales_create_asset',id,org,'dlpc','Website supplied banner','banner','supplied');
+ const image=await media(id,'artwork',1800,200);const intake={goal:'Website visits',approver:'Customer',logo_media_id:logo};
+ await act('sales_save_asset_intake',id,0,JSON.stringify(intake));await act('sales_publish_asset_version',id,0,image,JSON.stringify({destination_url:'https://example.invalid/offer'}),'initial');
+ await as(db,customer,()=>rpc(db,'sales_review_asset',id,1,uid(seq++),'approved','',g));
+ await act('sales_bind_creative',g,qv.lines[0].line_id,'web_banner',null,id,1);
+ await rpc(db,'sales_record_provider_event',inv.id,'asset_test','web-capture','web-capture','captured',inv.total_cents,'USD',new Date().toISOString());
+ let state=await as(db,customer,()=>rpc(db,'sales_campaign_readiness',g));assert.ok(state.every(r=>r.ready&&!r.has_exception));
+ await act('sales_save_asset_intake',id,1,JSON.stringify({...intake,goal:'Changed offer'}));
+ state=await as(db,customer,()=>rpc(db,'sales_campaign_readiness',g));assert.ok(state.every(r=>!r.ready&&r.blocks.some(b=>b.code==='asset_current')));
+ });
+ await t.test('changed tax terms require fresh customer review; work checks never extend advertising holds',async()=>{
+ const id=uid(seq++);await act('sales_create_asset',id,org,'dlpc','Distinct replacement','display','krtr',asset);
+ const work=uid(seq++);await act('sales_propose_asset_work',id,agreement,work,'creation','Replacement is a new graphic');
+ await as(db,manager,()=>rpc(db,'sales_configure_tax','dlpc','Asset work tax fixture',1000,false,true));
+ await assert.rejects(as(db,customer,()=>rpc(db,'sales_decide_asset_work',work,true,'2030-03-01T17:00:00-06:00',taxId)),/Tax treatment changed/);
+ const terms=await as(db,customer,()=>rpc(db,'sales_asset_work_terms',work));assert.equal(terms.total_cents,1650);
+ await as(db,customer,()=>rpc(db,'sales_decide_asset_work',work,true,'2030-03-01T17:00:00-06:00',terms.tax_id));
+ const inv=(await db.query('select * from sales_invoices where asset_work_id=$1',[work])).rows[0];
+ const before=(await db.query('select state,hold_until from sales_inventory_units where agreement_id=$1 order by id',[agreement])).rows;
+ const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'});
+ await act('sales_receive_check',inv.id,uid(seq++),'Fixture check',today);await act('sales_expire_holds');
+ assert.deepEqual((await db.query('select state,hold_until from sales_inventory_units where agreement_id=$1 order by id',[agreement])).rows,before);
+ assert.equal((await db.query('select advertising_cents from sales_invoices where id=$1',[inv.id])).rows[0].advertising_cents,0);
+ });
  await t.test('removal loses access, private outbox is not exposed, milestones are logically deduplicated',async()=>{
  await as(db,outsider,async()=>{for(const table of ['sales_assets','sales_asset_versions','sales_asset_media','sales_asset_reviews'])assert.equal((await db.query('select * from '+table)).rows.length,0);});
  await assert.rejects(as(db,customer,()=>rpc(db,'sales_claim_asset_notices')),/permission denied/);

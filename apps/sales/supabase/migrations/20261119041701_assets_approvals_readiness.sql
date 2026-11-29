@@ -485,7 +485,7 @@ $$;
 create function public.sales_claim_asset_notices() returns jsonb language plpgsql security definer set search_path='' as $$
  declare result jsonb;
  begin
- with pending as (select o.id from sales_private.asset_notice_outbox o where exists(select 1 from public.sales_profiles p join auth.users u on u.id=p.id where p.id=o.recipient_id and p.active and u.email_confirmed_at is not null) and sent_at is null and attempts<8 and available_at<=now() and (locked_until is null or locked_until<now()) order by available_at,id for update skip locked limit 20), claimed as (
+ with pending as (select o.id from sales_private.asset_notice_outbox o where exists(select 1 from public.sales_profiles p join auth.users u on u.id=p.id where p.id=o.recipient_id and p.active and u.email_confirmed_at is not null) and sent_at is null and attempts<8 and available_at<=now() and (locked_until is null or locked_until<now()) order by available_at,id for update skip locked limit 5), claimed as (
  update sales_private.asset_notice_outbox o set claim_token=gen_random_uuid(),locked_until=now()+interval '2 minutes',attempts=attempts+1 from pending p where o.id=p.id returning o.*)
  select coalesce(jsonb_agg(jsonb_build_object('id',c.id,'claim_token',c.claim_token,'email',u.email,'subject',c.subject,'message',c.message,'action_path',c.action_path)),'[]') into result from claimed c join auth.users u on u.id=c.recipient_id join public.sales_profiles p on p.id=u.id where p.active and u.email_confirmed_at is not null;return result;end;
 $$;

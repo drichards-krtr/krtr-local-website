@@ -9,11 +9,11 @@ import Notice from "@/components/Notice";
 export default async function Finance({searchParams}:{searchParams:Promise<{notice?:string;error?:string}>}){
  const {supabase,isSalesStaff}=await requireSalesIdentity();if(!isSalesStaff)redirect("/agreements");
  const [invoices,checks,events,agreements,units]=await Promise.all([
- allRows((a,b)=>supabase.from("sales_invoices").select("*").order("due_at").order("id").range(a,b)),
- allRows((a,b)=>supabase.from("sales_checks").select("*").order("created_at").order("id").range(a,b)),
- allRows((a,b)=>supabase.from("sales_payment_events").select("kind,amount_cents,id").order("id").range(a,b)),
- allRows((a,b)=>supabase.from("sales_agreements").select("id,snapshot").order("id").range(a,b)),
- allRows((a,b)=>supabase.from("sales_inventory_units").select("agreement_id,state,hold_until,id").order("id").range(a,b))]);
+ allRows((a,b)=>supabase.from("sales_invoices").select("*").eq("is_test",false).order("due_at").order("id").range(a,b)),
+ allRows((a,b)=>supabase.from("sales_checks").select("*").eq("is_test",false).order("created_at").order("id").range(a,b)),
+ allRows((a,b)=>supabase.from("sales_payment_events").select("kind,amount_cents,id").eq("is_test",false).order("id").range(a,b)),
+ allRows((a,b)=>supabase.from("sales_agreements").select("id,snapshot").eq("is_test",false).order("id").range(a,b)),
+ allRows((a,b)=>supabase.from("sales_inventory_units").select("agreement_id,state,hold_until,id").eq("is_test",false).order("id").range(a,b))]);
  const now=Date.now();const live=(id:string)=>units.some(u=>u.agreement_id===id)&&units.filter(u=>u.agreement_id===id).every(u=>u.state==="booked"||(u.state==="held"&&Date.parse(u.hold_until)>now));
  const names=Object.fromEntries(agreements.map(a=>[a.id,a.snapshot.organization_name]));
  return <><h1>Payments &amp; holds</h1><Notice {...await searchParams}/><p>Urgent unpaid invoices, checks awaiting action and paid booking conflicts appear first. Cleared payment is separate from production readiness.</p><form action={expireHolds}><button className="secondary">Release expired holds in my scope</button></form>

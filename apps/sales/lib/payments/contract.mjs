@@ -10,31 +10,40 @@ export function validatePaymentEvent(event,provider){
  return {...event,occurredAt:new Date(event.occurredAt).toISOString()};
 }
 export function createPaymentService(provider,store){
+ const mode=provider.mode||'live';
+ if(!['test','live'].includes(mode))throw new Error('Explicit test or live provider mode required.');
+ const checkMode=invoice=>{if((invoice.payment_mode||'live')!==mode)throw new Error('Payment provider mode does not match invoice.');};
+ const verified=e=>{const event=validatePaymentEvent(e,provider.id);if(typeof event.isTest!=='boolean')throw new Error('Verified event requires explicit payment mode.');if((event.isTest===true)!==(mode==='test'))throw new Error('Verified event mode does not match provider.');return {...event,isTest:mode==='test'};};
  return {
  async checkout(invoiceId,returnUrl){
   const invoice=await store.eligibility(invoiceId);
   if(!invoice.eligible)throw new Error('Invoice is not eligible for a new payment.');
+  checkMode(invoice);
   return provider.createHostedCheckout({invoiceId:invoice.invoice_id,amountCents:invoice.amount_cents,currency:invoice.currency,returnUrl,idempotencyKey:'invoice:'+invoice.invoice_id});
  },
  async notification(rawBody,headers){
   const events=await provider.verifyNotification(rawBody,headers);
-  return Promise.all(events.map(e=>store.record(validatePaymentEvent(e,provider.id),provider.id)));
+  const validated=events.map(verified);
+  return Promise.all(validated.map(e=>store.record(e,provider.id)));
  },
  async reconcile(invoiceId){
   // Ownership/read access is checked even for a read-only reconciliation request.
-  await store.eligibility(invoiceId);
+  checkMode(await store.eligibility(invoiceId));
   const events=await provider.lookupPayment(invoiceId);
   if(events.some(e=>e.invoiceId!==invoiceId))throw new Error('Provider reconciliation returned a different invoice.');
-  return Promise.all(events.map(e=>store.record(validatePaymentEvent(e,provider.id),provider.id)));
+  const validated=events.map(verified);
+  return Promise.all(validated.map(e=>store.record(e,provider.id)));
  },
  async refund(invoiceId,amountCents,requestId){
   if(!store.authorizeRefund)throw new Error('Manager refund authorization is required.');
   await store.authorizeRefund(invoiceId,amountCents);
+  checkMode(await store.eligibility(invoiceId));
   if(!Number.isSafeInteger(amountCents)||amountCents<=0||!uuid.test(requestId))throw new Error('Valid refund amount and stable request identity required.');
   // Caller must authorize the remedy first; only verified returned events affect the ledger.
   const events=await provider.refund({invoiceId,amountCents,idempotencyKey:'refund:'+requestId});
   if(events.some(e=>e.invoiceId!==invoiceId||e.kind!=='refunded'))throw new Error('Provider returned an invalid refund result.');
-  return Promise.all(events.map(e=>store.record(validatePaymentEvent(e,provider.id),provider.id)));
+  const validated=events.map(verified);
+  return Promise.all(validated.map(e=>store.record(e,provider.id)));
  }
  };
 }
