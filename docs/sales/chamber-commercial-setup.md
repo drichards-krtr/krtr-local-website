@@ -1,7 +1,7 @@
 # Chamber commercial integration — November 29, 2026
 
 Implemented after Dan expanded Chunk 6B. This integrates Chamber Highlights with
-existing customers, opportunities, catalogue, quotes, signatures, monthly invoices,
+existing customers, opportunities, catalogue, quotes, signatures, monthly/annual invoices,
 verified collections and commission. It is separate from P06 Calendar banners and
 P11 editorial Events coverage. No Stripe checkout is enabled early.
 
@@ -11,16 +11,18 @@ CH1: $50 per month per district, twelve full consecutive calendar months. Start
 on the first of any month and end on the last day of month twelve. December 1,
 2026 ends November 30, 2027, regardless of 365/366 elapsed days. Each district is
 a separate priced quote line; one agreement can bundle its districts into each
-monthly invoice. Do not mix Chamber lines with other products or other Chamber
+invoice. The proposal selects monthly (twelve invoices) or annual (one invoice)
+billing, consistently across its Chamber district lines. Do not mix Chamber lines with other products or other Chamber
 accounts in one quote. No district-wide exclusive Chamber inventory is invented.
 
-The annual commitment is $600 per district before configured tax. Monthly tax is
-rounded per district line, then multiplied by twelve for the annual total; monthly
-invoices exactly sum to the frozen quote. Tax must be explicitly configured by a
+The annual commitment is $600 per district before configured tax. With monthly billing, tax is
+rounded per monthly district line, then multiplied by twelve for the annual total.
+With annual billing, tax is rounded per annual district line once. In either case,
+the generated invoices exactly sum to the frozen quote. Tax must be explicitly configured by a
 scoped manager/owner, including a deliberate zero rate. Test tax is separate.
 
-Signature creates twelve monthly invoices. It creates no payable annual
-commission or exclusive ad inventory units. Each verified full monthly collection
+Signature creates the chosen twelve monthly invoices or one annual invoice. It creates no payable annual
+commission or exclusive ad inventory units. Each verified full invoice collection
 earns the ordinary 30% of that invoice's advertising, excluding tax and before
 processor fees, attributed to the original signed-sale seller. Owner movement and
 employee payroll controls continue using the existing immutable allocation ledger.
@@ -31,10 +33,12 @@ eligibility without silently clawing back earned commission.
 
 ## Activation and monthly suspension
 
-Normal coverage needs the signed term, fully cleared initial month, and fully
+Monthly coverage needs the signed term, fully cleared initial month, and fully
 cleared current month, with no refund or payment-review block. Subsequent payments
 must clear ahead of the first. Unpaid coverage is suspended at the month boundary;
 late clearance resumes within the original term and never extends its end date.
+Annual coverage requires the signed term and full cleared annual invoice; it
+remains eligible through the fixed term end without artificial monthly arrears.
 A received/deposited check is not clearance. The ordinary manager-verified check
 workflow applies to monthly invoices. The provider-neutral adapter accepts the
 monthly invoice type and matching test/live mode; Stripe remains Chunk 9.
@@ -84,7 +88,8 @@ draft. Do not assume zero, borrow TEST tax or backdate a signature/payment.
 2. Owner or fully scoped manager links the stable CMS Chamber ID to the customer
    in Chamber administration. Shared/private account authority remains unchanged.
 3. Create a CH1 quote from the customer/opportunity. Choose the linked Chamber,
-   one line per district and exact annual calendar dates. A pipeline opportunity
+   one line per district, exact annual calendar dates and the proposal billing
+   frequency. The selection is frozen in the signed version. A pipeline opportunity
    is required so verified signing/payment drive the correct pipeline record.
 4. Review/send the quote. The client signs digitally, or staff uploads the actual
    signed paper PDF through the existing workflow. Never use a verbal agreement
@@ -111,3 +116,18 @@ takeover allocation is invented for an unpaid annual balance.
 NRCS administration remains enabled pending explicit retirement approval. Its
 event assignment/publication and public rendering remain intact. NRCS was not
 redeployed, and unrelated monorepo deployment filters remain unchanged.
+
+
+## Proposal billing choice release
+
+Added at Dan's request after the initial monthly release. Monthly remains the
+default for existing drafts and historical quotes. Edit the draft and choose
+**Chamber proposal billing → Annual** to calculate a new version with one annual
+invoice. No existing quote, signature, payment or goodwill record is silently
+converted. Annual is $600 per district before tax at the current $50 monthly rate,
+with no invented annual discount. The term is still twelve full calendar months.
+
+Annual full collection earns $180 per district at the ordinary 30% rate. Pending
+payment earns nothing. TEST annual invoices remain isolated. Monthly and annual
+quotes cannot be combined within one Chamber proposal. Accepted/signed terms
+cannot be changed through the draft editor.

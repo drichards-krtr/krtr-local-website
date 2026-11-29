@@ -58,3 +58,33 @@ repeated after the earlier unsupported-browser policy stop. Live tax treatment
 must be set and the draft recalculated before it can be shared/signed. A test
 customer can exercise CH1 using an isolated TEST reference, without public delivery.
 NRCS retirement still requires explicit approval.
+
+
+## Monthly/annual proposal choice — November 29, 2026
+
+Sales migration `20261129175643_chamber_annual_billing.sql` is applied, with hosted
+migration metadata aligned. CH1 product version 2 adds the billing choice without
+changing the $50 monthly equivalent or old frozen product/quote versions.
+
+Sales deployment `dpl_FNwqaR1HoET8EonPDnFKEXeYUKjV` contains 99 source/config/package
+files and the proposal selector, unsigned/signed terms, one/twelve invoice display,
+finance labels and billing status. Main/CMS and NRCS do not require redeployment
+for this option; the existing entitlement API accepts the computed annual end.
+
+The full Sales suite passed 132 tests. New cases verify monthly-to-annual draft
+revision preserves the historical monthly version; one annual invoice at $600
+per district; annual tax rounding; mixed/invalid frequency rejection; no uncollected
+commission; $180 allocation on a full $600 advertising collection; continued paid
+coverage across month boundaries; fixed term expiry; accepted quote immutability;
+and TEST annual invoice/payout/public-delivery isolation. Build/typecheck passed.
+
+Hosted checks confirmed product version 2, the new catalogue billing terms, no
+anonymous sync grant, zero real annual invoices, and the existing draft remaining
+monthly until Dan explicitly changes its proposal choice. No real signature,
+invoice, receipt, payment, email or commission was created for this addition.
+Live tax setup remains required before the draft can be sent.
+
+Final annual-choice deployment is READY. Live login returned 200; signed-out edit
+and billing pages redirected to login; unsigned scheduled-job request returned
+401. Post-deployment error/fatal log scan returned no records. Hosted goodwill
+start/expiry remains December 1, 2026 through January 1, 2027 (exclusive).
