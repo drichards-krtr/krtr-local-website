@@ -117,5 +117,8 @@ Include a final Chamber regression in Chunk 10 launch verification.
 
 ## Current state
 
-Planning only. No Chamber application code, database records, secrets, deployment
-settings or retirement flags were changed as part of adding this scope.
+Sales administration is implemented and deployed as of November 29, 2026.
+See [setup](./chunk-6b-setup.md) and [verification](./chunk-6b-verification.md).
+Dan approved owner plus scoped district/regional manager access. Dedicated
+connection and conflict-safe CMS save contract are configured. NRCS controls
+remain enabled pending authenticated UI acceptance and explicit retirement approval.

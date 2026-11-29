@@ -14,3 +14,13 @@ Chamber accounts and per-district sponsorships live in the CMS Supabase project.
 The dedicated Sales Portal bearer token and existing NRCS service token are checked on the CMS server. The CMS database RPC atomically saves the account and coverage. Account rename and status changes refresh all covered district scopes. Existing coverage rows are retained on deactivation so the same save can safely be retried and the affected caches refreshed again. The current 60-second ISR policy is the fallback if invalidation fails. A successful event delivery refreshes its current district and its previous district if it moved. DLPC refreshes also expire the root site's fallback. Existing references survive account and coverage deactivation.
 
 For the exact request shapes, database relationships, authorization rules, and staged retirement procedure, use [chamber-highlight-codex-prompt.md](./sales/chamber-highlight-codex-prompt.md). After Sales Portal verification and explicit approval, set `NRCS_CHAMBER_ADMIN_ENABLED=false` on both public/CMS and NRCS Vercel projects and redeploy. Roll back retirement by reverting the flag on both projects and redeploying if administrative access must return to NRCS.
+
+
+## Sales administration release — November 29, 2026
+
+Sales administration is now deployed at https://sales.krtrlocal.tv/chambers for
+the owner and scoped Sales Managers. See [setup](./sales/chunk-6b-setup.md) and
+[verification](./sales/chunk-6b-verification.md). CMS remains authoritative. Sales
+uses checked revisions and durable save identities; old NRCS admin remains usable
+until authenticated acceptance and explicit retirement approval. Do not disable
+NRCS catalog GET or event assignment/publication during administrative cutover.

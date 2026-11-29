@@ -55,7 +55,9 @@ future Stripe sandbox payments without enabling card checkout early.
 6. **Website migration:** eligible Sales-backed public interfaces, shared
    root/DLPC placement behavior, new sizes/layouts, concurrent-safe rotation,
    tracking, calendar and archived coverage credit; remove obsolete CMS ads.
-   **6B. Chamber Event Highlight administration handoff:** add the authorized
+   **6B. Chamber Event Highlight administration handoff:** Sales administration is
+   deployed; authenticated UI acceptance and explicit NRCS retirement approval
+   remain pending (see `chunk-6b-setup.md`). Add the authorized
    Sales account/contact/status/district-coverage workflows using the existing
    CMS API and dedicated Sales credential. Preserve CMS record authority and IDs,
    NRCS event assignment/publication, and existing calendar presentation. Confirm
