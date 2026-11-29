@@ -124,3 +124,90 @@ using the existing email service. This chunk sends no new email automatically.
 
 All changed code/migrations are Sales-local; deployment isolation checks continue
 to cover main/CMS, NRCS and Sales. No push/deployment was performed.
+
+
+## Paper signing — staff operating steps
+
+The paper workflow applies to every customer/product quote, including monthly
+and annual CH1 Chamber proposals. It does not require the client to sign into
+the portal. Staff must have authority to work the customer's quote.
+
+1. Resolve the current quote's tax/date/availability warnings and use **Share this
+   version with customer** to finalize it for signature (status Sent).
+2. Open **Review printable agreement**, print that exact version, and obtain the
+   client's physical signature. Scan the complete signed version as a PDF.
+3. Return to the current Sent quote and expand **Record an actual paper-signed
+   agreement** near the bottom, just above Quote actions.
+4. Enter the actual signer name and actual signature date, upload the private
+   PDF (up to 10 MB), attest that it accepts that exact version, then submit
+   **Record signed agreement & check inventory**.
+5. Successful recording creates the signed agreement and applicable invoice(s),
+   with ordinary payment/inventory validation still enforced. View the signed
+   PDF through **View private signed paper copy** on the resulting agreement.
+
+Draft, withdrawn, accepted or historical versions do not show a new paper-signing
+form. A paper upload records agreement evidence, not payment clearance. Changes
+written onto the paper must first be reflected in a revised portal agreement;
+staff must not attest to different terms as the original version. Existing
+signature/creation dates and availability still constrain acceptance.
+
+November 29 follow-up: restored the private signed-copy link near the top of the
+Chamber agreement view, matching the ordinary agreement page. The link uses the
+existing user-scoped private Storage client with a 120-second URL. No bucket,
+policy or financial logic changed. Local production build passed; Sales-only
+deployment `dpl_A9dC9eYkyE7Krfkb8avGpFrd9DC8` based on `b3d1c0c` plus this
+display fix. No main/CMS or NRCS release was requested for this correction.
+
+
+## Additional Terms — November 29, 2026
+
+The new/edit quote form has a plain-text **Additional Terms** textarea, up to
+10,000 characters, for negotiated add-ons, barter wording and other nonstandard
+arrangements. The exact wording is stored on the immutable quote version, shown
+on the quote/printable agreement and copied into both digital and paper signed
+agreement snapshots. It is escaped as literal text with line breaks preserved,
+including monthly and annual Chamber agreements. Empty text needs no review.
+
+Saving nonempty words creates a pending Additional Terms review. A manager must
+cover every quoted district. Under the existing exception policy, requesters
+cannot approve their own requests unless they are the owner; owner approval is
+still an explicit recorded action. Review is available on the quote and in
+**Quote exception review → Additional Terms awaiting manager approval**. A
+decision reason and actor/time are recorded. Customer views never expose internal
+review comments or pending review records. TEST reviews are visibly marked.
+
+Sharing is disabled until approval. Both publishing and signing enforce the same
+check in SQL, so clients cannot bypass it by submitting a form/RPC directly. A
+new quote version always needs fresh approval when text is present, including
+product/date/price/billing changes or applying an approved price override. Old
+versions and their exact decisions remain historical; obsolete pending requests
+are superseded. Unlike a price override, approving Additional Terms releases the
+exact saved version for sharing without requiring another version to apply it.
+
+This field records negotiated wording only. It does not parse barter values,
+change invoice totals/tax, waive payment, create free inventory or override
+readiness. Monetary/scheduling changes still require their existing controls and
+customer acceptance. Signed agreements remain immutable.
+
+Migration `apps/sales/supabase/migrations/20261129180952_quote_additional_terms.sql`
+is applied to Sales, with migration metadata aligned. The original save RPC stays
+compatible; a new text-aware wrapper and quote-version triggers cover all creation
+paths without mutating existing snapshots. RLS protects review history; clients
+have no table-write grants and anonymous save/review execution is denied.
+
+Sales-only release `dpl_FMrvdyhtrDyyPkJTFQ9dWCunHugh` is READY at
+https://sales.krtrlocal.tv (100 source/config/package files, based on `b3d1c0c` plus
+local changes, including the earlier paper-link correction). Main/CMS and NRCS were
+not redeployed; deployment filters unchanged. No Git push.
+
+Validation: complete Sales suite 141/141 passed, focused terms suite 9/9 passed,
+production build/typecheck and diff check passed. Tests cover pending/denied
+publish and digital/paper signing rejection, scoped/partial-manager and self-
+approval restrictions, exact historical text, fresh review after edits/legacy
+saves, superseded requests, Chamber invoice variants, TEST isolation, anonymous
+denial and literal HTML escaping in printable terms. A hosted authenticated-owner
+transaction verified pending creation, publish rejection and explicit approval;
+the transaction was rolled back, leaving zero production review rows or fixture
+quotes. No live quote was rewritten, customer notified, agreement signed, invoice
+created or payment recorded. Existing guarded-definer/Auth advisories remain.
+Authenticated browser form acceptance was not claimed.

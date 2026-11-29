@@ -12,7 +12,7 @@ export async function saveQuote(form:FormData){
  const {supabase}=await requireSalesIdentity();let lines;
  try{lines=parseJson(text(form,"lines"));}catch(e){finish("/quotes/new",{message:(e as Error).message});}
  const quote=id(text(form,"quote_id"));
- const {data,error}=await supabase.rpc("sales_save_quote",{p_org:text(form,"organization_id"),p_lines:lines,p_quote:quote||null,p_expected_version:quote?Number(form.get("version")):null,p_opportunity:text(form,"opportunity_id")||null});
+ const {data,error}=await supabase.rpc("sales_save_quote_with_terms",{p_org:text(form,"organization_id"),p_lines:lines,p_additional_terms:text(form,"additional_terms"),p_quote:quote||null,p_expected_version:quote?Number(form.get("version")):null,p_opportunity:text(form,"opportunity_id")||null});
  finish(error?(quote?`/quotes/${quote}`:"/quotes"): `/quotes/${data}`,error);
 }
 export async function applyQuoteOverride(form:FormData){
@@ -30,6 +30,11 @@ export async function requestQuoteOverride(form:FormData){
  const {error}=await supabase.rpc("sales_request_quote_override",{p_quote:quote,p_version:Number(form.get("version")),p_line:text(form,"line_id")||null,p_terms:terms,p_reason:text(form,"reason")});finish(`/quotes/${quote}`,error);
 }
 export async function decideQuoteOverride(form:FormData){const {supabase}=await requireSalesIdentity();const {error}=await supabase.rpc("sales_decide_quote_override",{p_id:text(form,"override_id"),p_approve:text(form,"intent")==="approve",p_reason:text(form,"reason")});finish("/quote-overrides",error);}
+export async function reviewAdditionalTerms(form:FormData){
+ const {supabase}=await requireSalesIdentity();const quote=id(text(form,"quote_id"));
+ const {error}=await supabase.rpc('sales_review_additional_terms',{p_quote:quote,p_version:Number(form.get('version')),p_approve:text(form,'intent')==='approve',p_reason:text(form,'reason')});
+ revalidatePath('/quote-overrides');finish('/quotes/'+quote,error);
+}
 export async function configureTax(form:FormData){
  const {supabase}=await requireSalesIdentity();let bps;
  try{bps=percentToBps(text(form,"percent"));}catch(e){finish("/settings/commercial",{message:(e as Error).message});}
