@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import AdSlot from "@/components/public/AdSlot";
+import SalesPlacement from "@/components/public/SalesPlacement";
 import { createPublicClient } from "@/lib/supabase/public";
-import { createServiceClient } from "@/lib/supabase/admin";
 import StoryRow from "@/components/public/StoryRow";
-import { pickAndTrackAdsForPlacement, type Ad } from "@/lib/ads";
 import { dailyHref, getLatestPublishedDaily, type PublicDaily } from "@/lib/dailys";
 import { formatDateInTimeZone, getDateTextInTimeZone } from "@/lib/dates";
 import { getNominationBannerText } from "@/lib/nominations";
@@ -42,41 +40,6 @@ type HomePageContentProps = {
   deferAds?: boolean;
   previewBanner?: ReactNode;
 };
-
-async function getHomepageAds(siteScopeKey: string, trackAds: boolean) {
-  try {
-    if (trackAds) {
-      const supabase = createServiceClient();
-      return await pickAndTrackAdsForPlacement({
-        supabase,
-        districtKey: siteScopeKey,
-        placement: "homepage",
-        count: 3,
-      });
-    }
-
-    const supabase = createPublicClient();
-    const day = getDateTextInTimeZone();
-    const { data, error } = await supabase
-      .from("ads")
-      .select("id, placement, image_url, link_url, html, weight")
-      .eq("district_key", siteScopeKey)
-      .eq("placement", "homepage")
-      .eq("active", true)
-      .lte("start_date", day)
-      .gte("end_date", day)
-      .limit(3);
-
-    if (error) {
-      throw new Error(`[HomePageContent:getHomepageAds:preview] ${error.message}`);
-    }
-
-    return (data || []) as Ad[];
-  } catch (error) {
-    console.error("[HomePageContent:getHomepageAds] Failed to load ads", error);
-    return [];
-  }
-}
 
 async function getSlotStories(siteScopeKey: string) {
   const supabase = createPublicClient();
@@ -207,10 +170,9 @@ export default async function HomePageContent({
   deferAds = false,
   previewBanner,
 }: HomePageContentProps) {
-  const [{ storiesById, slots }, homepageAds, activeNomination, activeVotingSession, latestDaily, priorityAlert] =
+  const [{ storiesById, slots }, activeNomination, activeVotingSession, latestDaily, priorityAlert] =
     await Promise.all([
       getSlotStories(siteScopeKey),
-      deferAds ? Promise.resolve([] as Ad[]) : getHomepageAds(siteScopeKey, trackAds),
       showDistrictBanners
         ? getCurrentOpenNomination(siteScopeKey as DistrictKey)
         : Promise.resolve(null),
@@ -254,13 +216,13 @@ export default async function HomePageContent({
     recentStoryCount: recentStories.length,
     recentStoryIds: recentStories.map((story) => story.id),
     recentStorySlugs: recentStories.map((story) => story.slug || null),
-    homepageAdCount: homepageAds.length,
   };
   console.info("[HomePageContent] story debug", debugInfo);
 
   return (
     <main className="mx-auto max-w-site px-4 py-6">
       {previewBanner}
+      {trackAds&&<SalesPlacement product="P01"/>}
       {debug && (
         <pre className="mb-6 overflow-auto rounded bg-neutral-900 p-3 text-xs text-white">
           {JSON.stringify(debugInfo, null, 2)}
@@ -353,13 +315,7 @@ export default async function HomePageContent({
         </div>
       </section>
 
-      {homepageAds.length > 0 && (
-        <section className="mb-8 grid gap-4 md:grid-cols-3">
-          {homepageAds.map((ad) => (
-            <AdSlot key={ad.id} ad={ad} />
-          ))}
-        </section>
-      )}
+      {trackAds&&<SalesPlacement product="P03"/>}
     </main>
   );
 }

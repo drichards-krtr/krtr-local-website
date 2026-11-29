@@ -31,10 +31,6 @@ export default async function CmsDashboard({
     storiesPublished,
     storiesDraft,
     storiesUnpublished,
-    adsTotal,
-    adsAllsiteActive,
-    adsHomepageActive,
-    adsStoryActive,
     eventsTotal,
     eventsFromToday,
     alertsActive,
@@ -61,25 +57,6 @@ export default async function CmsDashboard({
       .select("id", { count: "exact", head: true })
       .eq("district_key", districtKey)
       .eq("status", "archived"),
-    supabase.from("ads").select("id", { count: "exact", head: true }).eq("district_key", districtKey),
-    supabase
-      .from("ads")
-      .select("id", { count: "exact", head: true })
-      .eq("district_key", districtKey)
-      .eq("placement", "allsite")
-      .eq("active", true),
-    supabase
-      .from("ads")
-      .select("id", { count: "exact", head: true })
-      .eq("district_key", districtKey)
-      .eq("placement", "homepage")
-      .eq("active", true),
-    supabase
-      .from("ads")
-      .select("id", { count: "exact", head: true })
-      .eq("district_key", districtKey)
-      .eq("placement", "story")
-      .eq("active", true),
     supabase.from("events").select("id", { count: "exact", head: true }).eq("district_key", districtKey),
     supabase
       .from("events")
@@ -192,15 +169,6 @@ export default async function CmsDashboard({
               ["Published", storiesPublished.count || 0],
               ["Draft", storiesDraft.count || 0],
               ["Unpublished", storiesUnpublished.count || 0],
-            ],
-          },
-          {
-            label: "Ads",
-            rows: [
-              ["Total", adsTotal.count || 0],
-              ["Active All-Site", adsAllsiteActive.count || 0],
-              ["Active Homepage", adsHomepageActive.count || 0],
-              ["Active Story", adsStoryActive.count || 0],
             ],
           },
           {

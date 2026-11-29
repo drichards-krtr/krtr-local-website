@@ -1,3 +1,4 @@
+import SalesPlacement from "@/components/public/SalesPlacement";
 import { getDistrictConfig, type DistrictKey } from "@/lib/districts";
 import { createPublicClient } from "@/lib/supabase/public";
 import {
@@ -358,6 +359,7 @@ export default async function CommunityCalendarPage({
             These are just the events we know about. <a href="/calendar/submit" className="font-semibold underline">Click Here</a> to submit an event!
           </p>
         </header>
+        <SalesPlacement product="P06"/>
 
         <form className="mb-5 rounded border border-neutral-200 bg-neutral-50 p-4">
           <input type="hidden" name="view" value={view} />

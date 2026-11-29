@@ -66,7 +66,7 @@ assert.match(proxy(request('https://dlpc.krtrlocal.tv/stories/example')).rewrite
   '@/lib/nrcsPublication':{authorizeNrcsService:req=>req.headers.get('authorization')==='Bearer test-nrcs'},
   '@/lib/districts':districts,'@/lib/publicCache':{invalidatePublicScope:s=>invalidated.push(s)},
   '@/lib/supabase/admin':{createServiceClient:()=>({rpc:async(name,args)=>{
-   assert.equal(name,'save_chamber_account');
+   assert.equal(name,'save_chamber_account_checked');
    assert.deepEqual(args.p_coverage,{dlpc:true});
    return {data:{id:args.p_account.id,affected_districts:['dlpc']},error:null};
   }})},
@@ -76,7 +76,7 @@ assert.match(proxy(request('https://dlpc.krtrlocal.tv/stories/example')).rewrite
  process.env.CMS_SALES_CHAMBER_API_SECRET='test-sales';
  const saveChamber=token=>chambers.POST(new Request('https://example.invalid/api/nrcs/chambers',{
   method:'POST',headers:{authorization:`Bearer ${token}`},
-  body:JSON.stringify({account:{id:event.id,name:'Chamber',city:'La Porte City',active:true},coverage:{dlpc:true}}),
+  body:JSON.stringify({account:{id:event.id,name:'Chamber',city:'La Porte City',active:true},coverage:{dlpc:true},expected_revision:null,request_id:event.id,allowed_districts:null}),
  }));
  assert.equal((await saveChamber('bad-token')).status,401);
  assert.equal((await saveChamber('test-nrcs')).status,401);
@@ -92,7 +92,7 @@ assert.match(proxy(request('https://dlpc.krtrlocal.tv/stories/example')).rewrite
  });
  const adResponse=await ads.POST(new Request('https://example.invalid/api/public/article-ads/bc?placement=homepage',{method:'POST'}),{params:Promise.resolve({scope:'bc'})});
  assert.equal(adResponse.status,200);assert.match(adResponse.headers.get('cache-control'),/no-store/);
- assert.deepEqual(placements,[['bc','allsite',1],['bc','homepage',3]]);
- const adBody=await adResponse.json();assert.equal(adBody.story,null);assert.equal(adBody.homepage[0].id,'homepage');
+ assert.deepEqual(placements,[]);
+ const adBody=await adResponse.json();assert.equal(adBody.story,null);assert.deepEqual(adBody.homepage,[]);
  console.log('PASS: query isolation and normalization, form/API exclusions, host spoof protection, CMS authentication, article routing, scoped invalidation, timed refresh, successful event publish/withdraw invalidation, failed-write preservation');
 })().catch(error=>{console.error(error);process.exitCode=1});

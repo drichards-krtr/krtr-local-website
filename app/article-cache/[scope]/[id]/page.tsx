@@ -1,3 +1,4 @@
+import SalesPlacement from "@/components/public/SalesPlacement";
 import { getCachedArticle, getArticleScope } from "@/lib/articleCache";
 import ArticleChrome from "@/components/public/ArticleChrome";
 import type { Metadata } from "next";
@@ -81,6 +82,9 @@ export default async function StoryPage({ params }: { params: Promise<{ scope: s
       <article className="rounded-lg bg-white p-6">
         <header className="mb-4">
           <h1 className="text-2xl font-semibold">{story.title}</h1>
+          {story.tease && (
+            <p className="mt-2 text-neutral-700">{story.tease}</p>
+          )}
           {story.published_at && (
             <time
               className="text-sm text-muted"
@@ -89,10 +93,9 @@ export default async function StoryPage({ params }: { params: Promise<{ scope: s
               {formatDateInTimeZone(story.published_at)}
             </time>
           )}
-          {story.tease && (
-            <p className="mt-2 text-neutral-700">{story.tease}</p>
-          )}
+
         </header>
+        <SalesPlacement storyId={story.id}/>
         {fallbackImage && (
           <img
             src={fallbackImage}
@@ -107,7 +110,9 @@ export default async function StoryPage({ params }: { params: Promise<{ scope: s
             orientation={story.video_orientation}
           />
         )}
-        {nrcsArticle ? <><NrcsArticleMedia images={story.article_media || []} /><div className="rich-text break-words" dangerouslySetInnerHTML={{ __html: sanitizePublicationHtml(story.body_html || "") }} /></> : <Markdown content={story.body_markdown || ""} />}
+        {nrcsArticle&&<NrcsArticleMedia images={story.article_media || []}/>}
+        <SalesPlacement product="P02"/>
+        {nrcsArticle ? <div className="rich-text break-words" dangerouslySetInnerHTML={{ __html: sanitizePublicationHtml(story.body_html || "") }} /> : <Markdown content={story.body_markdown || ""} />}
       </article>
 
     </main>

@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { label: "Daily's", href: "/cms/dailys" },
   { label: "Stories", href: "/cms/stories" },
   { label: "NRCS Receipts", href: "/cms/nrcs" },
-  { label: "Ads", href: "/cms/ads" },
+  { label: "Sales advertising", href: "https://sales.krtrlocal.tv/website" },
   { label: "Logos", href: "/cms/logos" },
   { label: "Social Links", href: "/cms/social-links" },
   { label: "Calendar", href: "/cms/calendar" },

@@ -31,6 +31,11 @@ export async function GET(request: Request) {
   }
 
   const service = createServiceClient();
+  if (!catalog) {
+    const { data, error } = await service.rpc("chamber_admin_catalog");
+    if (error) return json({ error: "Unable to load Chamber accounts." }, 500);
+    return json(data);
+  }
   const [accounts, coverage, districts] = await Promise.all([
     service.from("chamber_accounts")
       .select(catalog ? "id, name, city, active" : "id, name, city, active, contact_name, contact_email, contact_phone, notes")
@@ -81,12 +86,21 @@ export async function POST(request: Request) {
     account[field] = typeof value === "string" ? value.trim() || null : null;
   }
 
-  const { data, error } = await createServiceClient().rpc("save_chamber_account", {
+  const checked = authorizeSales(request);
+  if (checked && (
+    !(body.expected_revision === null || (Number.isSafeInteger(body.expected_revision) && Number(body.expected_revision) > 0)) ||
+    typeof body.request_id !== "string" || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(body.request_id) ||
+    !(body.allowed_districts === null || (Array.isArray(body.allowed_districts) && body.allowed_districts.every(k => typeof k === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(k))))
+  )) return json({ error: "A revision, save identity and authorized district scope are required." }, 400);
+  const { data, error } = await createServiceClient().rpc(checked ? "save_chamber_account_checked" : "save_chamber_account", {
     p_account: account,
     p_coverage: body.coverage,
+    ...(checked ? { p_expected: body.expected_revision, p_request: body.request_id, p_allowed: body.allowed_districts } : {}),
   });
   if (error) {
-    console.error("[chambers] save failed", error);
+    console.error("[chambers] save failed", { code: error.code });
+    if (error.code === "40001") return json({ error: "This Chamber changed or this save identity was already used. Reload the account before making another change." }, 409);
+    if (error.code === "42501") return json({ error: "Your Chamber authority does not cover every requested change." }, 403);
     return error.code === "23503"
       ? json({ error: "One or more district keys are unknown." }, 400)
       : json({ error: "Unable to save the Chamber account." }, 500);

@@ -20,8 +20,12 @@ Article chrome (header settings, footer, weather and alerts) loads separately
 with a 60-second route cache. Open tabs poll once per minute while visible.
 Changes can therefore take approximately two minutes plus regeneration to
 appear. This is not an instant emergency push channel. Ad selection and tracking
-use a separate uncached POST, once per article mount; rendering and prefetching
-cached article HTML never record impressions. Article content is in initial HTML.
+use the uncached Sales bridge. Each placement mount has an idempotent selection ID;
+foreground rechecks do not advance rotation. Only a loaded image at least half
+visible for one second in a foreground tab reports an impression. Rendering and
+prefetching cached article HTML never record impressions. Original publication
+metadata pins coverage credit; later category changes do not replace it. Article
+content is in initial HTML.
 
 ## Verification
 
@@ -42,8 +46,9 @@ node tests/article-cache.cjs
 ```
 
 Use normal production environment values for hosted builds. Never deploy a local
-fixture build. No new production environment variables or database migrations
-are required.
+fixture build. That applied to the original caching release. The November 29 Sales migration
+requires the server-only bridge secret and publication-ledger migration described
+in `sales/chunk-6-setup.md`.
 
 ### November 15 verification status
 
@@ -72,3 +77,12 @@ On November 16, production article HITs and an NRCS correction were verified on
 both district and main-site URLs: the updated article returned REVALIDATED,
 followed by HIT with identical updated content. Phase-two implementation and
 release status are documented in `public-page-caching.md`.
+
+
+## November 29 Sales integration verification
+
+The production-server integration suite now passes, including the scheduled
+60-second negative-cache boundary, real NRCS publication/correction/withdrawal
+against isolated fixtures, and the signed Sales selection → image → visibility
+event → click flow. Root and district host isolation, cross-origin rejection and
+Sales-outage behavior pass. No production editorial content was changed for tests.

@@ -5,7 +5,6 @@ import Header from "@/components/public/Header";
 import Footer from "@/components/public/Footer";
 import AlertBanner from "@/components/public/AlertBanner";
 import WeatherBar from "@/components/public/WeatherBar";
-import AllSiteAdBanner from "@/components/public/AllSiteAdBanner";
 
 export async function generateMetadata() { return buildPageMetadata(); }
 
@@ -16,7 +15,6 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <Header />
       <AlertBanner />
       <WeatherBar />
-      <AllSiteAdBanner />
       {children}
       <Footer />
     </>
