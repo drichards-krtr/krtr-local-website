@@ -19,7 +19,14 @@ export async function inspectAssetImage(bytes,kind,purpose='artwork'){
  if(!['png','jpeg','webp'].includes(m.format)||!m.width||!m.height||(m.pages||1)>1)throw new Error('Use a static PNG, JPEG or WebP image.');
  const stats=await input.stats();const transparent=!!m.hasAlpha&&!stats.isOpaque;
  const dimensions={banner:[1800,200],display:[1080,1160],social:[1080,1080],logo:[500,500]};
- const expected=dimensions[kind];if(purpose==='artwork'&&(!expected||m.width!==expected[0]||m.height!==expected[1]||(kind==='logo'&&!transparent)))throw new Error('Artwork must match its required source dimensions; logo bugs need a transparent background.');
+ const expected=dimensions[kind];
+ if(purpose==='artwork'){
+  if(!expected)throw new Error('Unknown artwork type. Reload the asset and choose a supported artwork type.');
+  if(m.width!==expected[0]||m.height!==expected[1]||(kind==='logo'&&!transparent)){
+   const label={banner:'Banner',display:'Display',social:'Social',logo:'Logo'}[kind];
+   throw new Error(`${label} artwork requires source dimensions of ${expected[0]} × ${expected[1]} pixels (width × height)${kind==='logo'?' with a transparent background':''}. Uploaded image: ${m.width} × ${m.height} pixels${kind==='logo'&&!transparent?', with no transparent background':''}.`);
+  }
+ }
  return {format:m.format==='jpeg'?'jpg':m.format,width:m.width,height:m.height,transparent,sha256:createHash('sha256').update(bytes).digest('hex')};
 }
 export async function boundedImageBytes(response){
