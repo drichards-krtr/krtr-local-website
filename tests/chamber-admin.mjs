@@ -16,8 +16,18 @@ test('CMS real checked saves preserve identity, reject lost updates and scope by
  create table event_classification_terms(id uuid primary key,district_key text,kind event_classification_kind,name text,enabled boolean,unique(district_key,kind,name));create table event_classification_assignments(event_id uuid,term_id uuid);`);
  await db.exec(await readFile(new URL('../supabase/migrations/20261118000100_chamber_highlights.sql',import.meta.url),'utf8'));
  await db.exec(await readFile(new URL('../supabase/migrations/20261129165020_chamber_concurrency.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../supabase/migrations/20261129172625_chamber_paid_entitlements.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../supabase/migrations/20261129174516_chamber_catalog_flags.sql',import.meta.url),'utf8'));
  let a={id:id(1),name:'Same name',city:'City',active:true,contact_name:null,contact_email:'private@example.invalid',contact_phone:null,notes:'private'};
  const checked=async(account,coverage,revision,request,allowed=null)=>(await db.query('select save_chamber_account_checked($1,$2,$3,$4,$5) value',[JSON.stringify(account),JSON.stringify(coverage),revision,request,allowed])).rows[0].value;
+ // New accounts are not publicly eligible from a raw active flag alone.
+ const probe={...a,id:id(99)};await checked(probe,{dlpc:true},null,id(98));
+ let initialCatalog=(await db.query('select chamber_public_catalog() value')).rows[0].value;assert.equal(initialCatalog.coverage.find(c=>c.chamber_id===probe.id).active,false);
+ await db.query('delete from chamber_admin_mutations where account_id=$1',[probe.id]);
+ await db.query('delete from chamber_district_coverage where chamber_id=$1',[probe.id]);
+ await db.query('delete from chamber_accounts where id=$1',[probe.id]);
+ // The original handoff journey models pre-existing unmanaged coverage.
+ await db.exec('alter table chamber_district_coverage alter column sales_managed set default false');
  const first=await checked(a,{dlpc:true,vs:true},null,id(10));assert.equal(first.id,a.id);
  assert.deepEqual(await checked(a,{dlpc:true,vs:true},null,id(10)),first);
  await assert.rejects(checked({...a,name:'Changed retry'},{dlpc:true,vs:true},null,id(10)),/identity/);
@@ -69,6 +79,13 @@ test('CMS real checked saves preserve identity, reject lost updates and scope by
  event.district_key='dlpc';await publish();assert.match(await render('dlpc'),/Member of the Renamed Journey/);
  await save({...details,active:false},{dlpc:true,vs:true});assert.ok(!(await render('dlpc')).includes('border-amber-500'));
  await save(details,{dlpc:true,vs:true});event.chamber_id=null;event.chamber_highlight_type=null;await publish();assert.ok(!(await render('dlpc')).includes('border-amber-500'));
+ event.chamber_id=id(40);event.chamber_highlight_type='chamber_member';await publish();
+ const future=new Date(Date.now()+3600000).toISOString();
+ await db.query('select apply_chamber_entitlement($1,$2,true,$3,$4,10)',[id(40),'dlpc','2020-01-01',future]);assert.match(await render('dlpc'),/border-amber-500/);
+ await assert.rejects(db.query('select save_chamber_account($1,$2)',[JSON.stringify({...details,id:id(40)}),JSON.stringify({dlpc:false,vs:true})]),/controlled by Sales/);
+ await db.query('select apply_chamber_entitlement($1,$2,true,$3,$4,11)',[id(40),'dlpc','2020-01-01',new Date(Date.now()-1000).toISOString()]);assert.ok(!(await render('dlpc')).includes('border-amber-500'));
+ const stale=(await db.query('select apply_chamber_entitlement($1,$2,true,$3,$4,10) value',[id(40),'dlpc','2020-01-01',future])).rows[0].value;assert.ok(stale.stale);assert.ok(!(await render('dlpc')).includes('border-amber-500'));
+
  }finally{if(oldSecret===undefined)delete process.env.CMS_SALES_CHAMBER_API_SECRET;else process.env.CMS_SALES_CHAMBER_API_SECRET=oldSecret;}
  await db.exec('set role anon');await assert.rejects(db.query('select chamber_admin_catalog()'),/permission denied/);await assert.rejects(db.query('select * from chamber_admin_mutations'),/permission denied/);
  }finally{await db.close();}

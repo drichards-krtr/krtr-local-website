@@ -5,6 +5,10 @@
     {
       "path": "/api/jobs/asset-notices",
       "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/jobs/chamber-coverage",
+      "schedule": "*/5 * * * *"
     }
   ]
 }

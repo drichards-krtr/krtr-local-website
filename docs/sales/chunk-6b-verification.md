@@ -64,3 +64,16 @@ Dan should confirm the existing Chamber opens in Sales and review an authorized
 edit. Then obtain explicit retirement approval and perform the coordinated flag
 cutover described in `chunk-6b-setup.md`. Final event-editor and calendar regression
 remains part of Chunk 10 as well. No Stripe, invoice or commission changes.
+
+
+## Owner acceptance and added commercial scope
+
+Dan confirmed the existing Chamber opens and displays correctly in Sales on
+November 29, 2026. This satisfies the existing-account display acceptance check;
+it is not approval to retire NRCS administration.
+
+Dan requires Chamber Highlights to be integrated into the overall sales pipeline
+before Chunk 7. The administration-only release did not include a priced product,
+quote/agreement/invoice flow or payment/term-controlled coverage. See
+`chamber-commercial-integration-plan.md`. Commercial rules are awaiting Dan
+confirmation; no price, commission, paid status or legacy term is inferred.

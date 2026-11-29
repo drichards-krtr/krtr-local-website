@@ -1,3 +1,4 @@
+import ChamberAgreement from "@/components/ChamberAgreement";
 import {notFound} from "next/navigation";
 import Link from "next/link";
 import {requireSalesIdentity} from "@/lib/auth";
@@ -8,6 +9,7 @@ import PrintButton from "@/components/PrintButton";
 import Notice from "@/components/Notice";
 export default async function Agreement({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{notice?:string;error?:string}>}){
  const {id}=await params;const {supabase,isSalesStaff}=await requireSalesIdentity();const {data:a}=await supabase.from("sales_agreements").select("*").eq("id",id).single();if(!a)notFound();
+ if(['chamber_monthly','chamber_annual'].includes(a.snapshot.billing_mode))return <ChamberAgreement agreement={a} supabase={supabase}/>;
  const {data:invoice,error}=await supabase.from("sales_invoices").select("*").eq("agreement_id",id).eq("invoice_kind","agreement").single();if(error)throw new Error("Invoice unavailable.");
  const [receipts,checks]=await Promise.all([allRows((f,t)=>supabase.from("sales_receipts").select("*").eq("invoice_id",invoice.id).order("occurred_at").order("id").range(f,t)),allRows((f,t)=>supabase.from("sales_checks").select("id,reference,state,received_on,deposited_on,cleared_on").eq("invoice_id",invoice.id).order("created_at").order("id").range(f,t))]);
  const {data:settings}=await supabase.from("sales_finance_settings").select("check_payee,mailing_instructions,dropoff_instructions").single();

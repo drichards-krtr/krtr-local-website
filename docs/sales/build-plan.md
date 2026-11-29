@@ -57,7 +57,11 @@ future Stripe sandbox payments without enabling card checkout early.
    tracking, calendar and archived coverage credit; remove obsolete CMS ads.
    **6B. Chamber Event Highlight administration handoff:** Sales administration is
    deployed; authenticated UI acceptance and explicit NRCS retirement approval
-   remain pending (see `chunk-6b-setup.md`). Add the authorized
+   remain pending (see `chunk-6b-setup.md`). Dan has accepted existing-account
+   display and added full Chamber commercial/pipeline integration as a required
+   gate before Chunk 7. That integration is now deployed; see
+   `chamber-commercial-setup.md` and `chamber-commercial-verification.md`. Live tax
+   setup and authenticated commercial review remain. Add the authorized
    Sales account/contact/status/district-coverage workflows using the existing
    CMS API and dedicated Sales credential. Preserve CMS record authority and IDs,
    NRCS event assignment/publication, and existing calendar presentation. Confirm

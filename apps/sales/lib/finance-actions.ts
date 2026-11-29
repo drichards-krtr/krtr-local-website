@@ -1,4 +1,5 @@
 "use server";
+import {syncChamberCoverage} from "./chamber-commerce";
 import {randomUUID} from "node:crypto";
 import {redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
@@ -24,8 +25,8 @@ export async function recordPaperAgreement(form:FormData){
  const {data,error}=await supabase.rpc("sales_sign_quote",{p_quote:quote,p_version:Number(form.get("version")),p_key:value(form,"request_id"),p_name:value(form,"name"),p_consent:checked(form,"consent"),p_method:"paper",p_signed_on:value(form,"signed_on"),p_paper_ref:objectName});
  finish(error?path:`/agreements/${data}`,error);
 }
-export async function receiveCheck(form:FormData){const {supabase}=await requireSalesIdentity();const {error}=await supabase.rpc("sales_receive_check",{p_invoice:value(form,"invoice_id"),p_key:value(form,"request_id"),p_reference:value(form,"reference"),p_on:value(form,"on_date")});finish("/finance",error);}
-export async function updateCheck(form:FormData){const {supabase}=await requireSalesIdentity();const {error}=await supabase.rpc("sales_update_check",{p_check:value(form,"check_id"),p_action:value(form,"intent"),p_on:value(form,"on_date")});finish("/finance",error);}
+export async function receiveCheck(form:FormData){const {supabase}=await requireSalesIdentity();const {error}=await supabase.rpc("sales_receive_check",{p_invoice:value(form,"invoice_id"),p_key:value(form,"request_id"),p_reference:value(form,"reference"),p_on:value(form,"on_date")});if(!error)try{await syncChamberCoverage();}catch{finish("/finance",{message:"Payment/check facts were saved. Chamber coverage refresh is pending; the scheduled retry will run shortly."});}finish("/finance",error);}
+export async function updateCheck(form:FormData){const {supabase}=await requireSalesIdentity();const {error}=await supabase.rpc("sales_update_check",{p_check:value(form,"check_id"),p_action:value(form,"intent"),p_on:value(form,"on_date")});if(!error)try{await syncChamberCoverage();}catch{finish("/finance",{message:"Payment/check facts were saved. Chamber coverage refresh is pending; the scheduled retry will run shortly."});}finish("/finance",error);}
 export async function expireHolds(){const {supabase}=await requireSalesIdentity();const {error}=await supabase.rpc("sales_expire_holds");finish("/finance",error);}
 export async function ownerMovement(form:FormData){const {supabase}=await requireSalesIdentity();let amount;try{amount=centsFromInput(value(form,"amount"));}catch(e){finish("/ledger",{message:(e as Error).message});}const {error}=await supabase.rpc("sales_record_owner_movement",{p_allocation:value(form,"allocation_id"),p_key:value(form,"request_id"),p_kind:value(form,"kind"),p_cents:amount,p_on:value(form,"on_date"),p_reference:value(form,"reference")});finish("/ledger",error);}
 export async function takeoverAllocation(form:FormData){const {supabase}=await requireSalesIdentity();let basis;try{basis=centsFromInput(value(form,"basis"));}catch(e){finish("/ledger",{message:(e as Error).message});}const {error}=await supabase.rpc("sales_approve_takeover",{p_agreement:value(form,"agreement_id"),p_seller:value(form,"seller_id"),p_basis:basis,p_reason:value(form,"reason")});finish("/ledger",error);}

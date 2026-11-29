@@ -15,7 +15,7 @@ export default async function Opportunity({ params, searchParams }: { params: Pr
  if (companyError || historyError) throw new Error("Opportunity history unavailable.");
  const editable = editableStages.includes(opportunity.stage);
  return <><Link href={`/customers/${opportunity.organization_id}`}>Back to organization</Link><h1>{company?.company_name}</h1><p><span className="badge">{opportunity.district_key.toUpperCase()}</span> {stageLabels[opportunity.stage as keyof typeof stageLabels]}</p><Notice {...query} />
- <section className="card"><h2>Business goal &amp; next action</h2><p>Start with the business&apos;s actual problem. Record what the customer said; do not promise reach or outcomes.</p><form action={updateOpportunity}>
+ <p><Link href={`/quotes/new?organization=${opportunity.organization_id}&opportunity=${id}`}>Create quote for this opportunity (including Chamber Highlights)</Link></p><section className="card"><h2>Business goal &amp; next action</h2><p>Start with the business&apos;s actual problem. Record what the customer said; do not promise reach or outcomes.</p><form action={updateOpportunity}>
  <input type="hidden" name="opportunity_id" value={id} /><input type="hidden" name="version" value={opportunity.version} />
  <label>Stage<select name="stage" defaultValue={opportunity.stage} disabled={!editable}>{editableStages.map(s => <option key={s} value={s}>{stageLabels[s as keyof typeof stageLabels]}</option>)}</select></label>
  <label>Customer&apos;s goal<textarea name="business_goal" maxLength={3000} defaultValue={opportunity.business_goal} /></label>

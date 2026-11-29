@@ -3,6 +3,8 @@ import {redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
 import {loadChambers} from "./chambers";
 import {chamberSave,chamberRequest} from "./chamber-contract.mjs";
+import {createSalesAdminClient} from "./admin";
+import {requireSalesIdentity} from "./auth";
 export async function saveChamber(_previous:{error:string},form:FormData):Promise<{error:string}>{
  let id:string;
  try{
@@ -28,4 +30,23 @@ export async function saveChamber(_previous:{error:string},form:FormData):Promis
  }catch(error){return {error:error instanceof Error?error.message:'Chamber save could not be confirmed.'};}
  revalidatePath('/chambers');revalidatePath('/chambers/'+id);
  redirect('/chambers/'+id+'?notice=saved');
+}
+export async function linkChamberCustomer(form:FormData){
+ const {supabase,user}=await requireSalesIdentity();
+ const {catalog,scope}=await loadChambers();const id=String(form.get('chamber_id')||'');const org=String(form.get('organization_id')||'');
+ if(!catalog.accounts.some(a=>a.id===id))throw new Error('Chamber unavailable.');
+ const districts=catalog.coverage.filter(c=>c.chamber_id===id).map(c=>c.district_key);
+ if(!districts.length&&!scope.owner)throw new Error('Owner must link an unassigned Chamber.');
+ const {data:allowed,error}=await supabase.rpc('sales_authorize_chamber_link',{p_org:org,p_districts:districts.length?districts:scope.districts});
+ if(error||!allowed)throw new Error('Manager authority over this customer and every Chamber district is required.');
+ const {error:saveError}=await createSalesAdminClient().from('sales_chamber_links').insert({chamber_id:id,organization_id:org,linked_by:user.id});
+ if(saveError)throw new Error('Chamber link could not be created. It may already belong to a customer; reload before retrying.');
+ await (await import('./chamber-commerce')).syncChamberCoverage();
+ revalidatePath('/chambers/'+id);redirect('/chambers/'+id+'?notice=linked');
+}
+
+export async function createTestChamber(form:FormData){
+ const {supabase}=await requireSalesIdentity();const org=String(form.get('organization_id')||'');
+ const {error}=await supabase.rpc('sales_create_test_chamber',{p_org:org,p_id:String(form.get('chamber_id')||''),p_label:String(form.get('label')||'TEST Chamber')});
+ if(error)throw new Error(error.message);redirect('/quotes/new?organization='+org);
 }
