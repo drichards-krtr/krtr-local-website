@@ -2,13 +2,14 @@
 
 import { useState, type ReactNode } from "react";
 
-export default function NrcsPrompter({ title, children }: { title: string; children: ReactNode }) {
+export default function NrcsPrompter({ title, children, salesNotice }: { title: string; children: ReactNode; salesNotice?: ReactNode }) {
   const [fontSize, setFontSize] = useState(48);
   const [flipHorizontal, setFlipHorizontal] = useState(false);
   const [flipVertical, setFlipVertical] = useState(false);
 
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-black text-white">
+      {salesNotice&&<aside className="border-b border-amber-500 bg-amber-950 px-4 py-2 text-sm" aria-label="Paid placement production status">{salesNotice}</aside>}
       <main
         aria-label={title}
         tabIndex={0}

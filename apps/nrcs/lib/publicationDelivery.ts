@@ -1,3 +1,4 @@
+import {freezeSalesEvidence,reportSalesPublications} from './salesFulfillment';
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import { canonicalPublication, validatePublication, verifyPublicationReceipt, verifyPublicationConfirmation, type PublicationConfirmation, type ImageReference, type VideoReference, type PublicationEnvelope, type PublicationKind, type PublicationReceipt } from "./editorialContract";
@@ -123,6 +124,7 @@ export async function queuePublication(kind: PublicationKind, sourceId: string, 
     const table = kind === "web" ? "nrcs_web_outputs" : kind === "homepage" ? "nrcs_homepage_lineups" : kind === "daily" ? "nrcs_dailies" : "nrcs_priority_alerts";
     const { data: current, error: currentError } = await supabase.from(table).select("revision").eq(kind === "homepage" ? "district_key" : "id", sourceId).single();
     if (currentError || current?.revision !== revision) throw new Error("Source changed while preparing delivery. Reload before sending.");
+    await freezeSalesEvidence(envelope);
     const hash = createHash("sha256").update(canonicalPublication(envelope)).digest("hex");
     const { error: insertError } = await service.from("nrcs_publication_deliveries").upsert({ request_id: envelope.request_id, kind, source_id: sourceId, revision, district_key: districtKey, package: envelope, content_hash: hash }, { onConflict: "kind,source_id,revision", ignoreDuplicates: true });
     if (insertError) throw new Error(insertError.message);
@@ -150,5 +152,6 @@ export async function processPublicationDelivery(requestId: string) {
 export async function sendPublication(kind: PublicationKind, sourceId: string, districtKey: string, revision: number) {
   const delivery = await queuePublication(kind, sourceId, districtKey, revision);
   await processPublicationDelivery(delivery.request_id);
+  if(kind==="daily")await reportSalesPublications();
   return getDelivery(kind, sourceId, revision, districtKey);
 }

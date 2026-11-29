@@ -1,3 +1,5 @@
+import NrcsSalesPlacements from '@/components/NrcsSalesPlacements';
+import {syncSalesEdition} from '@/lib/salesFulfillment';
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import RichTextEditor from "@/components/RichTextEditor";
@@ -64,6 +66,11 @@ export default async function NrcsEditionPage({ params, searchParams }: PageProp
   const canDeleteItems = hasNrcsRoleAtLeast(profile.role, "editor");
   const supabase = await createNrcsServerClient();
 
+  let salesSyncError: string | undefined;
+  // Check the edition with the signed-in user's RLS before server integration access.
+  const {data:visibleEdition}=await supabase.from('nrcs_editions').select('id').eq('id',id).maybeSingle();
+  if(!visibleEdition)notFound();
+  try { await syncSalesEdition(id); } catch { salesSyncError='unconfirmed'; }
   const [{ data: edition, error: editionError }, itemRows] = await Promise.all([
     supabase
       .from("nrcs_editions")
@@ -95,6 +102,7 @@ export default async function NrcsEditionPage({ params, searchParams }: PageProp
 
   return (
     <div className="grid gap-6">
+      <NrcsSalesPlacements editionId={id} syncError={salesSyncError}/>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">{editionRow.title}</h1>

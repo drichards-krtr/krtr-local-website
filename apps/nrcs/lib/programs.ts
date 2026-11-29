@@ -1,3 +1,4 @@
+import {syncSalesEdition} from './salesFulfillment';
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireNrcsStaff } from "./auth";
@@ -164,6 +165,7 @@ export async function createEdition(formData: FormData) {
   }
 
   revalidatePath("/programs");
+  try { await syncSalesEdition(edition.id); } catch { redirect(`/editions/${edition.id}?error=${encodeURIComponent('Edition created. Sales handoff needs retry; use Refresh from Sales.')}`); }
   redirect(`/editions/${edition.id}?success=created`);
 }
 

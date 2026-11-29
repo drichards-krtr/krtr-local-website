@@ -9,6 +9,10 @@
     {
       "path": "/api/jobs/chamber-coverage",
       "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/jobs/broadcast",
+      "schedule": "*/5 * * * *"
     }
   ]
 }
