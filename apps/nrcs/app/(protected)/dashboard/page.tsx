@@ -1,5 +1,6 @@
 import Link from "next/link";
 import NrcsLiveRundownAlert from "@/components/NrcsLiveRundownAlert";
+import NrcsSalesQueue from '@/components/NrcsSalesQueue';
 import { requireNrcsStaff } from "@/lib/auth";
 import { getNrcsDistrictContext } from "@/lib/districts";
 import { getNextLiveEditionToday } from "@/lib/programs";
@@ -162,6 +163,8 @@ export default async function NrcsDashboardPage() {
           <Link href="/follow-ups" className="rounded border border-neutral-300 px-3 py-2 text-sm font-semibold">Follow-Ups</Link>
         </div>
       </header>
+
+      {hasNrcsRoleAtLeast(profile.role,'producer')&&<NrcsSalesQueue districtKey={districtKey}/>}
 
       {nextLiveEdition && (
         <NrcsLiveRundownAlert

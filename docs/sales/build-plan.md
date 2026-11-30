@@ -71,6 +71,9 @@ future Stripe sandbox payments without enabling card checkout early.
    through the flags on both apps and verify that event highlights still work.
 7. **NRCS fulfillment:** agreed video layouts, authenticated idempotent contracts,
    rundown insertion/order/picker, persistent alerts, restore and delivery reports.
+   Implemented and connected; see `chunk-7-setup.md` and
+   `chunk-7-verification.md` for release evidence and the first real-booking
+   acceptance boundary. TEST customers remain excluded from live production.
 8. **Operations:** cancellation, refunds/make-goods, renewals, source-aware metrics,
    reliable scheduled notices and dashboards. Evaluate social automation with Dan
    without blocking unrelated work; manual entry remains an available fallback.

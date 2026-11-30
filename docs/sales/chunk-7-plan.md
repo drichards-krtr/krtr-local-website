@@ -1,8 +1,8 @@
 # Chunk 7: NRCS fulfillment
 
-Status: layouts approved by Dan November 29, 2026; implementation in progress.
-Approval covers the four treatments below. Deployment and verification results
-will be recorded separately.
+Status: layouts approved by Dan November 29, 2026; implementation deployed.
+See chunk-7-setup.md and chunk-7-verification.md for operation, release evidence
+and the first real-booking acceptance boundary.
 
 Authority: Phase 1 specification sections 18 and 30–34, plus the accepted
 clarification in build-plan.md requiring review of show/studio video layouts.

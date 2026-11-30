@@ -20,5 +20,6 @@ test('coverage uses the editorial primary category and excludes ambiguous legacy
  const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  vm.runInThisContext(`(function(require,module,exports){${code}\n})`)(name=>name==='server-only'?{}:require(name),module,module.exports);
  const map=module.exports.coverageProduct;
+ assert.equal(map({slug:'sports-leagues'},['ucsd']),'P08');
  assert.equal(map({slug:'school-sports'},['ucsd']),'P08');assert.equal(map({slug:'elections'},['ucsd','sports']),'P07');assert.equal(map({slug:'ucsd'},['sports']),'P10');assert.equal(map({slug:'dysart'},['sports']),null);assert.equal(map(null,['ucsd','sports']),null);assert.equal(map(null,['sports']),'P08');
 });

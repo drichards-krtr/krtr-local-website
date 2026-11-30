@@ -30,7 +30,10 @@ export async function syncSalesEpisode(program:string,date:string){
  if(b?.item_id){const {error:de}=await db.from('nrcs_rundown_items').delete().eq('id',b.item_id).eq('item_type','script').like('segment_kind','Sales %');if(de)throw de;}
  if(b?.material_ids?.length){const {error:ae}=await db.from('nrcs_edition_assets').delete().eq('edition_id',edition.id).in('asset_id',b.material_ids);if(ae)throw ae;}continue;
  }
- await verifyArtwork(p);
+ try{await verifyArtwork(p);}catch{
+ await sales({op:'ack',id:p.id,revision:p.revision,status:'missing',evidence:{edition_id:edition.id,missing:'Retained artwork could not be verified; production recovery is required.'}});
+ throw new Error('Retained artwork unavailable. Sales now shows the missing material.');
+ }
  const {data:binding,error:be}=await db.from('nrcs_sales_bindings').select('placement_id,revision').eq('placement_id',p.id).eq('edition_id',edition.id).maybeSingle();if(be)throw be;
  // First arrival and explicit revised instructions apply automatically. Deletion
  // at the same revision stays visible until the producer chooses Restore.
