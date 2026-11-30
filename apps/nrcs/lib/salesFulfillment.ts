@@ -63,7 +63,7 @@ export async function reportSalesPublications(){
  const {data:delivery,error:de}=await db.from('nrcs_publication_deliveries').select('source_id,revision,status,package').eq('request_id',row.event_id).maybeSingle();if(de)throw de;if(delivery?.status!=='received')continue;
  const r=await fetch(cms.baseUrl+'/api/nrcs/episode-status?'+new URLSearchParams({edition_id:row.edition_id}),{headers:{Authorization:'Bearer '+cms.secret},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error('CMS episode confirmation unavailable');const proof=await r.json();
  if(proof.published!==true)continue;if(proof.edition_id!==row.edition_id||proof.source_id!==delivery.source_id||proof.revision!==delivery.revision||proof.episode_url!==`https://www.krtrlocal.tv/episodes/${row.edition_id}`)throw new Error('Published episode revision does not match frozen evidence');
- await sales({op:'publication',event_id:row.event_id,episode_id:row.edition_id,episode_url:proof.episode_url,placements:row.evidence});
+ await sales({op:'publication',event_id:row.event_id,episode_id:row.edition_id,episode_url:proof.episode_url,placements:row.evidence.map((e:Record<string,unknown>)=>({...e,published_at:proof.published_at}))});
  const {error:update}=await db.from('nrcs_sales_publications').update({reported_at:new Date().toISOString(),episode_url:proof.episode_url,last_error:null}).eq('event_id',row.event_id);if(update)throw update;reported++;
  }catch{await db.from('nrcs_sales_publications').update({last_error:'Published delivery reporting needs retry; original evidence is retained.'}).eq('event_id',row.event_id);}}
  return {reported};

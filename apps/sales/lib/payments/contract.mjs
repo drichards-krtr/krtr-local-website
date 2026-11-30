@@ -36,9 +36,9 @@ export function createPaymentService(provider,store){
  },
  async refund(invoiceId,amountCents,requestId){
   if(!store.authorizeRefund)throw new Error('Manager refund authorization is required.');
-  await store.authorizeRefund(invoiceId,amountCents);
-  checkMode(await store.eligibility(invoiceId));
   if(!Number.isSafeInteger(amountCents)||amountCents<=0||!uuid.test(requestId))throw new Error('Valid refund amount and stable request identity required.');
+  await store.authorizeRefund(invoiceId,amountCents,requestId);
+  checkMode(await store.eligibility(invoiceId));
   // Caller must authorize the remedy first; only verified returned events affect the ledger.
   const events=await provider.refund({invoiceId,amountCents,idempotencyKey:'refund:'+requestId});
   if(events.some(e=>e.invoiceId!==invoiceId||e.kind!=='refunded'))throw new Error('Provider returned an invalid refund result.');

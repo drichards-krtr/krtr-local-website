@@ -3,6 +3,10 @@
   "ignoreCommand": "git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- .",
   "crons": [
     {
+      "path": "/api/jobs/operations",
+      "schedule": "*/5 * * * *"
+    },
+    {
       "path": "/api/jobs/asset-notices",
       "schedule": "0 13 * * *"
     },

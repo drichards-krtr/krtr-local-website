@@ -18,6 +18,17 @@ subsequent clarifications in this chat. The original PDF remains at
 - Provider-neutral financial domain comes early; Stripe adapter near the end.
 - Sales is a separate Vercel app in this repository; app-only commits must not
   redeploy unrelated projects.
+- Chunk 8 decisions approved November 29, 2026: salesperson renewal reminders
+  begin seven days before the end of campaigns lasting four weeks or less, and
+  thirty days before longer agreements end; timing remains configurable.
+- A monthly-billed Chamber cancellation after launch stops service while the
+  remaining installments under the signed one-year agreement remain due, unless
+  an authorized manager explicitly approves a release. Do not silently accelerate
+  installment due dates or fabricate a refund/payment.
+- Chunk 8 social reporting: automatic Publer imports are the default; manual
+  reporting remains available with source, period, as-of and correction history.
+  Dan already has Publer Business. Sales needs its own server-side reporting key;
+  the Codex connector is not the application's unattended credential.
 - Added November 18, 2026: include the existing Chamber Event Highlight
   administration handoff to Sales. Schedule it as Chunk 6B below; this scope
   addition authorizes planning now, not immediate implementation or retirement

@@ -51,6 +51,12 @@ const db=new PGlite();try{
  const historical=next.placements.map(x=>({id:x.id,revision:x.revision,complete:x.id===entry.id}));await rpc(db,'sales_record_broadcast_publication',uid(71),uid(81),'https://www.krtrlocal.tv/episodes/'+uid(81),JSON.stringify(historical));
  assert.equal((await db.query('select status from sales_broadcast_deliveries where placement_id=$1',[entry.id])).rows[0].status,'delivered');assert.equal((await db.query('select count(*) n from sales_allocations')).rows[0].n,commissions);assert((await db.query("select count(*) n from sales_private.asset_notice_outbox where event_key like 'broadcast-exception:%'")).rows[0].n>0);
  });
+ await t.test('cancellation before scheduled publication prevents stale frozen evidence counting as delivery',async()=>{
+ const fresh=await booking();await pay(fresh);const old=await prepare('2030-03-05');const placement=old.placements.find(x=>x.agreement_id===fresh.g);assert(placement.payload.eligible);
+ const operation=uid(seq++);await as(db,customer,()=>rpc(db,'sales_request_operation',operation,fresh.g,fresh.line,'cancel','advertiser',['2030-03-05'],'{}','Cancel before scheduled publication'));await act('sales_decide_operation',operation,true,'Verified cancellation before publication',false,false);
+ const proof={id:placement.id,revision:placement.revision,complete:true,published_at:new Date(Date.now()+1000).toISOString()};await rpc(db,'sales_record_broadcast_publication',uid(72),uid(82),'https://www.krtrlocal.tv/episodes/'+uid(82),JSON.stringify([proof]));
+ assert.equal((await db.query('select status from sales_broadcast_deliveries where placement_id=$1',[placement.id])).rows[0].status,'withdrawn');assert.deepEqual(await as(db,customer,()=>rpc(db,'sales_customer_episode_links',fresh.g)),[]);
+ });
 }finally{await db.close();}});
 
 test('NRCS insertion, copy/graphic detection, restore, coverage and protected identity',async t=>{
