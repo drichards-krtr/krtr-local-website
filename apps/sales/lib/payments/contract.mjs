@@ -24,7 +24,7 @@ export function createPaymentService(provider,store){
  async notification(rawBody,headers){
   const events=await provider.verifyNotification(rawBody,headers);
   const validated=events.map(verified);
-  return Promise.all(validated.map(e=>store.record(e,provider.id)));
+  const results=[];for(const e of validated)results.push(await store.record(e,provider.id));if(events.retryRequired)throw new Error('Provider confirmation is incomplete; verified money facts were retained for retry.');return results;
  },
  async reconcile(invoiceId){
   // Ownership/read access is checked even for a read-only reconciliation request.
@@ -32,18 +32,18 @@ export function createPaymentService(provider,store){
   const events=await provider.lookupPayment(invoiceId);
   if(events.some(e=>e.invoiceId!==invoiceId))throw new Error('Provider reconciliation returned a different invoice.');
   const validated=events.map(verified);
-  return Promise.all(validated.map(e=>store.record(e,provider.id)));
+  const results=[];for(const e of validated)results.push(await store.record(e,provider.id));if(events.retryRequired)throw new Error('Provider confirmation is incomplete; verified money facts were retained for retry.');return results;
  },
  async refund(invoiceId,amountCents,requestId){
   if(!store.authorizeRefund)throw new Error('Manager refund authorization is required.');
   if(!Number.isSafeInteger(amountCents)||amountCents<=0||!uuid.test(requestId))throw new Error('Valid refund amount and stable request identity required.');
-  await store.authorizeRefund(invoiceId,amountCents,requestId);
   checkMode(await store.eligibility(invoiceId));
+  const authorization=await store.authorizeRefund(invoiceId,amountCents,requestId);
   // Caller must authorize the remedy first; only verified returned events affect the ledger.
-  const events=await provider.refund({invoiceId,amountCents,idempotencyKey:'refund:'+requestId});
+  const events=await provider.refund({invoiceId,amountCents,idempotencyKey:'refund:'+requestId,authorization});
   if(events.some(e=>e.invoiceId!==invoiceId||e.kind!=='refunded'))throw new Error('Provider returned an invalid refund result.');
   const validated=events.map(verified);
-  return Promise.all(validated.map(e=>store.record(e,provider.id)));
+  const results=[];for(const e of validated)results.push(await store.record(e,provider.id));if(events.retryRequired)throw new Error('Provider confirmation is incomplete; verified money facts were retained for retry.');return results;
  }
  };
 }

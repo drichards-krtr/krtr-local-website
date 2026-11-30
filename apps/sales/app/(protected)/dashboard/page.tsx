@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CustomerDashboard from "@/components/CustomerDashboard";
 import { allRows } from "@/lib/collections";
 import { requireSalesIdentity } from "@/lib/auth";
 import { readNotification } from "@/lib/customer-actions";
@@ -7,6 +8,7 @@ import Notice from "@/components/Notice";
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ notice?: string; error?: string }> }) {
  const { supabase, isSalesStaff, isProductionAgent } = await requireSalesIdentity();
  const params = await searchParams;
+ if(!isSalesStaff&&!isProductionAgent)return <><Notice {...params}/><CustomerDashboard/></>;
  const [companies, work, notices] = await Promise.all([
  allRows((from,to) => supabase.from("sales_organizations").select("id, company_name").eq("is_test",false).order("id").range(from,to)),
  allRows((from,to) => supabase.from("sales_opportunities").select("id, organization_id, district_key, stage, next_action, next_action_on, business_goal, proposed_product, last_contact_at").eq("is_test",false).order("id").range(from,to)),
