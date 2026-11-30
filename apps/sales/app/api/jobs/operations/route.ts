@@ -2,7 +2,7 @@ import {timingSafeEqual} from 'node:crypto';
 import {readSigned} from '@/lib/broadcast-contract.mjs';
 import {createSalesAdminClient} from '@/lib/admin';
 import {deliverAssetNotices} from '@/lib/asset-notices';
-import {syncSocialReporting} from '@/lib/social-reporting';
+import {syncSocialReporting,inspectSocialReporting} from '@/lib/social-reporting';
 export const runtime='nodejs';
 export const maxDuration=300;
 const headers={'Cache-Control':'no-store'};
@@ -15,6 +15,7 @@ export async function POST(request:Request){
  const key=process.env.SALES_OPERATIONS_JOB_SECRET;
  if(!key||key.length<32)return Response.json({error:'Unauthorized'},{status:401,headers});
  let body;try{body=await readSigned(request,key);}catch{return Response.json({error:'Unauthorized'},{status:401,headers});}
+ if(body?.op==='social-diagnostics'&&Object.keys(body).length===1){try{return Response.json(await inspectSocialReporting(),{headers});}catch{return Response.json({error:'Reporting inspection failed.'},{status:503,headers});}}
  if(body?.op!=='social'||body.force!==true||Object.keys(body).some(k=>!['op','force'].includes(k)))return Response.json({error:'Invalid reporting operation'},{status:400,headers});
  return run(true);
 }

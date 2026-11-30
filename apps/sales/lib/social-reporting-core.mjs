@@ -48,11 +48,19 @@ export function normalizeInsights(response, accountId) {
     const caption = post.text ?? post.title ?? '';
     if (typeof caption !== 'string' || caption.length > 10000) throw new Error('Invalid post caption');
     const metrics = Object.fromEntries(metricNames.map(metric => {
-      const value = post.analytics?.[metric];
+      const entry = post.analytics?.[metric];
+      let value = entry && typeof entry === 'object' && !Array.isArray(entry) ? entry.value : entry;
+      // The live API wraps counts in {name,value,tooltip}; the documented
+      // numeric form remains supported. Never turn rounded "1.2K" into an
+      // exact count, and never interpret an unavailable marker as zero.
+      if (entry && typeof entry === 'object' && typeof value === 'string' && /^(?:0|[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)$/.test(value.trim())) value=Number(value.replaceAll(',',''));
       // Missing, unsupported and imprecise counts stay unavailable, never zero.
       return [metric, Number.isSafeInteger(value) && value >= 0 ? value : null];
     }));
-    return {id:String(post.id),caption,published_at:published.toISOString(),published_url:null,post_type:typeof post.post_type === 'string' ? post.post_type.slice(0,100) : '',metrics};
+    let publishedUrl=null;
+    if(typeof post.post_link==='string')try{const url=new URL(post.post_link);if(url.protocol==='https:'&&!url.username&&!url.password&&['facebook.com','www.facebook.com','fb.watch','instagram.com','www.instagram.com','tiktok.com','www.tiktok.com'].includes(url.hostname))publishedUrl=url.href;}catch{/* A missing or invalid public link remains unavailable. */}
+    const type=post.post_type??post.type;
+    return {id:String(post.id),caption,published_at:published.toISOString(),published_url:publishedUrl,post_type:typeof type === 'string' ? type.slice(0,100) : '',metrics};
   });
   return {posts,total:response.total};
 }

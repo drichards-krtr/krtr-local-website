@@ -23,3 +23,8 @@ test('real zero, unavailable metrics, exact post identity and publication dates 
   assert.throws(()=>normalizeInsights(raw,'69c05f461bb2b63db2f2cf6c'));
   assert.throws(()=>normalizeInsights({...raw,posts:[{...raw.posts[0],scheduled_at:null}]},account));
 });
+test('live Publer wrapped counts retain exact zeros and do not invent counts from rounded labels',()=>{
+ const response={total:1,posts:[{id:42,account_id:account,scheduled_at:'2026-11-28T12:00:00Z',text:'Fixture',type:'video',post_link:'https://www.facebook.com/example/posts/42',analytics:{video_views:{name:'Views',value:0},reach:{name:'Reach',value:'1,234'},likes:{value:'7'},comments:{value:null},shares:{value:'N/A'},saves:{value:'1.2K'},post_clicks:{value:'9007199254740992'},link_clicks:{value:'0'}}}]};
+ const result=normalizeInsights(response,account).posts[0];assert.equal(result.metrics.video_views,0);assert.equal(result.metrics.reach,1234);assert.equal(result.metrics.likes,7);assert.equal(result.metrics.link_clicks,0);for(const key of ['comments','shares','saves','post_clicks'])assert.equal(result.metrics[key],null);assert.equal(result.post_type,'video');assert.equal(result.published_url,response.posts[0].post_link);
+ response.posts[0].post_link='https://untrusted.example/';assert.equal(normalizeInsights(response,account).posts[0].published_url,null);
+});

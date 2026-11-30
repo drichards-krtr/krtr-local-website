@@ -15,6 +15,25 @@ async function publerGet(path:string,key:string,workspace?:string){
  return parseProviderJson(body);
 }
 
+// Restricted connection check: schema and metric samples, never credentials,
+// captions, workspace owners or arbitrary provider response bodies.
+export async function inspectSocialReporting(){
+ const key=process.env.PUBLER_API_KEY;if(!key)return {state:'unconfigured'};
+ const db=createSalesAdminClient();const {data:settings,error}=await db.from('sales_reporting_settings').select('workspace_name,workspace_id').single();if(error)throw new Error('Reporting settings unavailable.');
+ const workspace=verifiedWorkspace(await publerGet('/workspaces',key),settings);
+ const accounts=reportingAccounts(await publerGet('/accounts',key,workspace));
+ const shapes=[];
+ const to=new Date().toISOString().slice(0,10),from=new Date(Date.now()-90*86400000).toISOString().slice(0,10);
+ for(const account of accounts){
+  const query=new URLSearchParams({from,to,page:'0',sort_by:'scheduled_at',sort_type:'ASC'});
+  let response;try{response=await publerGet(`/analytics/${account.id}/post_insights?${query}`,key,workspace);}catch(error){shapes.push({channel:account.provider,error:error instanceof ReportingError?error.message:'Provider data could not be inspected.'});continue;}
+  const post=response?.posts?.[0];
+  const shape=(value:unknown):unknown=>Array.isArray(value)?{type:'array',length:value.length,first:value[0]&&typeof value[0]==='object'?Object.keys(value[0]):typeof value[0]}:value&&typeof value==='object'?Object.fromEntries(Object.entries(value).slice(0,30).map(([k,v])=>[k,typeof v==='number'?v:v===null?'null':typeof v==='object'?{type:Array.isArray(v)?'array':'object',keys:Object.keys(v).slice(0,20),...(['video_views','reach','likes','comments','shares','saves','link_clicks','post_clicks','engagement'].includes(k)&&'value' in v?{value_type:typeof (v as {value:unknown}).value,value:(v as {value:unknown}).value}: {})}:typeof v])):typeof value;
+  shapes.push({channel:account.provider,post_keys:post?Object.keys(post):[],analytics:shape(post?.analytics),metrics:shape(post?.metrics),insights:shape(post?.insights)});
+ }
+ return {state:'inspected',shapes};
+}
+
 export async function syncSocialReporting(force=false){
  const key=process.env.PUBLER_API_KEY;
  if(!key)return {state:'unconfigured',checked:0};

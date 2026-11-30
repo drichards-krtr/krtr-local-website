@@ -86,8 +86,10 @@ future Stripe sandbox payments without enabling card checkout early.
    `chunk-7-verification.md` for release evidence and the first real-booking
    acceptance boundary. TEST customers remain excluded from live production.
 8. **Operations:** cancellation, refunds/make-goods, renewals, source-aware metrics,
-   reliable scheduled notices and dashboards. Evaluate social automation with Dan
-   without blocking unrelated work; manual entry remains an available fallback.
+   reliable scheduled notices and dashboards. Implemented and connected; see
+   `chunk-8-setup.md` and `chunk-8-verification.md`. Publer reporting is automatic
+   by default with sourced manual fallback and explicit per-metric preferences.
+   First live campaign acceptance remains part of Chunk 10.
 9. **Stripe plugin:** hosted checkout, verified webhooks, return verification,
    reconciliation, refunds, idempotency and late-payment conflict handling.
 10. **Launch verification:** required four-Tuesday acceptance scenario, paid

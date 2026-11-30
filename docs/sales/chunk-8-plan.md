@@ -33,3 +33,9 @@ Implementation sequence:
 The one requested external setup step is a Sensitive Production `PUBLER_API_KEY`
 on the Sales Vercel project, with Workspaces/Accounts/Posts/Analytics access and
 read-only permissions wherever offered. Do not store or print the key in source.
+
+Completed implementation and connected checks November 30, 2026. Dan saved the
+key; the live import verified all three KRTR Local channels and 82 published
+posts. The live API's wrapped metric format is covered by regression tests.
+See `chunk-8-setup.md` for operation/testing instructions and
+`chunk-8-verification.md` for release evidence and acceptance boundaries.
