@@ -1,3 +1,4 @@
+import CustomWorkAgreement from "@/components/CustomWorkAgreement";
 import InvoicePayment from "@/components/InvoicePayment";
 import ChamberAgreement from "@/components/ChamberAgreement";
 import {notFound} from "next/navigation";
@@ -10,6 +11,7 @@ import PrintButton from "@/components/PrintButton";
 import Notice from "@/components/Notice";
 export default async function Agreement({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{notice?:string;error?:string}>}){
  const {id}=await params;const {supabase,isSalesStaff}=await requireSalesIdentity();const {data:a}=await supabase.from("sales_agreements").select("*").eq("id",id).single();if(!a)notFound();
+ if(a.snapshot.custom_work)return <CustomWorkAgreement agreement={a} supabase={supabase} notice={await searchParams}/>;
  if(['chamber_monthly','chamber_annual'].includes(a.snapshot.billing_mode))return <ChamberAgreement agreement={a} supabase={supabase} isSalesStaff={isSalesStaff}/>;
  const {data:invoice,error}=await supabase.from("sales_invoices").select("*").eq("agreement_id",id).eq("invoice_kind","agreement").single();if(error)throw new Error("Invoice unavailable.");
  const {data:balances,error:balanceError}=await supabase.rpc("sales_invoice_balances",{p_agreement:id});if(balanceError)throw new Error("Invoice balance unavailable.");const balance=balances.find((b:{invoice_id:string})=>b.invoice_id===invoice.id);

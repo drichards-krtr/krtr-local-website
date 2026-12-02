@@ -1,7 +1,7 @@
 import {issueStripeRefund} from '@/lib/payments/actions';
 import Link from 'next/link';
 import {randomUUID} from 'node:crypto';
-import {notFound} from 'next/navigation';
+import {notFound,redirect} from 'next/navigation';
 import {requireSalesIdentity} from '@/lib/auth';
 import {allRows} from '@/lib/collections';
 import {money,centralTime} from '@/lib/quote-format.mjs';
@@ -11,9 +11,8 @@ type Line={line_id:string;product_code:string;product_name:string;district_key:s
 type Status={id:string;line_id:string;kind:string;state:string;affected_dates:string[];proposed_dates:string[]|null;accepted_name:string|null;accepted_at:string|null;requested_at:string;chamber_obligation_continues:boolean};
 export default async function Operations({searchParams}:{searchParams:Promise<{agreement?:string;notice?:string;error?:string}>}){
  const p=await searchParams;const {supabase,isSalesStaff}=await requireSalesIdentity();
- if(!p.agreement){const [agreements,requests]=await Promise.all([allRows((f,t)=>supabase.from('sales_agreements').select('id,snapshot').order('created_at',{ascending:false}).order('id').range(f,t)),isSalesStaff?allRows((f,t)=>supabase.from('sales_operation_requests').select('id,agreement_id,kind,state,district_key,is_test').in('state',['requested','awaiting_customer']).order('requested_at').order('id').range(f,t)):Promise.resolve([]),
- isSalesStaff?allRows((f,t)=>supabase.from('sales_invoices').select('id,payment_review_required,invoice_number').eq('agreement_id',id).order('id').range(f,t)):Promise.resolve([])]);return <><h1>Campaign changes &amp; renewals</h1><Notice {...p}/>{isSalesStaff&&<section className="card"><h2>Open requests</h2>{requests.map(r=><p key={r.id}><Link href={'/operations?agreement='+r.agreement_id}>{r.is_test?'TEST · ':''}{r.district_key} · {r.kind} · {r.state.replaceAll('_',' ')}</Link></p>)}{!requests.length&&<p>No pending campaign changes.</p>}</section>}<section className="card"><h2>Choose an agreement</h2>{agreements.map(g=><p key={g.id}><Link href={'/operations?agreement='+g.id}>{g.snapshot.is_test?'TEST · ':''}{g.snapshot.organization_name} · {g.snapshot.lines.map((l:Line)=>l.product_code).join(', ')}</Link></p>)}</section></>;}
- const id=p.agreement;const {data:g}=await supabase.from('sales_agreements').select('id,organization_id,snapshot,is_test').eq('id',id).single();if(!g)notFound();
+ if(!p.agreement){const [agreements,requests]=await Promise.all([allRows((f,t)=>supabase.from('sales_agreements').select('id,snapshot').order('created_at',{ascending:false}).order('id').range(f,t)),isSalesStaff?allRows((f,t)=>supabase.from('sales_operation_requests').select('id,agreement_id,kind,state,district_key,is_test').in('state',['requested','awaiting_customer']).order('requested_at').order('id').range(f,t)):Promise.resolve([])]);return <><h1>Campaign changes &amp; renewals</h1><Notice {...p}/>{isSalesStaff&&<section className="card"><h2>Open requests</h2>{requests.map(r=><p key={r.id}><Link href={'/operations?agreement='+r.agreement_id}>{r.is_test?'TEST · ':''}{r.district_key} · {r.kind} · {r.state.replaceAll('_',' ')}</Link></p>)}{!requests.length&&<p>No pending campaign changes.</p>}</section>}<section className="card"><h2>Choose an agreement</h2>{agreements.map(g=><p key={g.id}><Link href={'/operations?agreement='+g.id}>{g.snapshot.is_test?'TEST · ':''}{g.snapshot.organization_name} · {g.snapshot.lines.map((l:Line)=>l.product_code).join(', ')}</Link></p>)}</section></>;}
+ const id=p.agreement;const {data:g}=await supabase.from('sales_agreements').select('id,organization_id,snapshot,is_test').eq('id',id).single();if(!g)notFound();if(g.snapshot.custom_work)redirect('/agreements/'+id);
  const [effective,status,balance,requests,refunds,renewals,quotes,invoices]=await Promise.all([
  supabase.rpc('sales_effective_campaign',{p_agreement:id}),supabase.rpc('sales_operation_status',{p_agreement:id}),supabase.rpc('sales_invoice_balances',{p_agreement:id}),
  isSalesStaff?allRows((f,t)=>supabase.from('sales_operation_requests').select('*').eq('agreement_id',id).order('requested_at').order('id').range(f,t)):Promise.resolve([]),

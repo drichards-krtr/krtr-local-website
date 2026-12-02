@@ -12,3 +12,5 @@ test('upcoming and current products reveal only their relevant sections; dates e
  assert.equal(customerNavigation([agreement('P05','2026-11-30')],'2026-12-01').active.length,0);
  const chamber=agreement('CH1');chamber.snapshot.billing_mode='chamber_monthly';const links=paths(customerNavigation([chamber],'2026-11-30'));assert(links.includes('/chamber-sales'));assert(!links.includes('/website'));assert(!links.includes('/broadcast'));assert(!links.includes('/reporting'));
 });
+
+test('custom services have their own navigation without ad delivery or readiness menus',()=>{const custom=agreement('CUSTOM');custom.snapshot.custom_work=true;const result=customerNavigation([custom],'2026-11-30');assert.equal(result.active.length,0);const links=paths(result);assert(links.includes('/client-services'));assert(!links.includes('/website'));assert(!links.includes('/broadcast'));assert(!links.includes('/campaigns'));});

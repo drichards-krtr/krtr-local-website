@@ -6,7 +6,7 @@ import Notice from '@/components/Notice';
 import {centralTime} from '@/lib/quote-format.mjs';
 export default async function Reporting({searchParams}:{searchParams:Promise<{notice?:string;error?:string}>}){
  const {supabase,isOwner,isSalesStaff}=await requireSalesIdentity();
- const {data:agreements,error}=await supabase.from('sales_agreements').select('id,snapshot,created_at').order('created_at',{ascending:false}).limit(100);if(error)throw new Error('Campaign reports are unavailable.');
+ const {data:allAgreements,error}=await supabase.from('sales_agreements').select('id,snapshot,created_at').order('created_at',{ascending:false}).limit(100);if(error)throw new Error('Campaign reports are unavailable.');const agreements=allAgreements?.filter(g=>!g.snapshot.custom_work);
  const {data:settings}=isOwner?await supabase.from('sales_reporting_settings').select('*').single():{data:null};
  const {data:operations}=isOwner?await supabase.from('sales_operation_settings').select('*').single():{data:null};
  const {data:jobs}=isSalesStaff?await supabase.from('sales_social_sync_runs').select('id,state,started_at,finished_at,last_error,posts_checked').order('created_at',{ascending:false}).limit(5):{data:null};

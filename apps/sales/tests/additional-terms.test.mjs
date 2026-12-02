@@ -89,9 +89,11 @@ test('Additional Terms render as literal multiline text, including in printable 
  assert.match(html,/>Additional Terms</);assert.match(html,/white-space:pre-wrap/);assert.match(html,/&lt;script&gt;/);assert.ok(!html.includes('<script>'));assert.ok(html.includes('Extra service\nBarter'));
  assert.equal(renderToStaticMarkup(React.createElement(module.exports.default,{text:''})), '');
  const format=await import('../lib/quote-format.mjs');const agreement={exports:{}};
+ const custom={exports:{}};const customSource=await readFile(new URL('../components/CustomWorkTerms.tsx',import.meta.url),'utf8');const customJs=ts.transpileModule(customSource,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;new Function('require','module','exports',customJs)(name=>name==='./AdditionalTerms'?module.exports:name==='@/lib/quote-format.mjs'?format:require(name),custom,custom.exports);
  const agreementSource=await readFile(new URL('../components/AgreementTerms.tsx',import.meta.url),'utf8');const agreementJs=ts.transpileModule(agreementSource,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
- new Function('require','module','exports',agreementJs)(name=>name==='./AdditionalTerms'?module.exports:name==='@/lib/quote-format.mjs'?format:require(name),agreement,agreement.exports);
+ new Function('require','module','exports',agreementJs)(name=>name==='./CustomWorkTerms'?custom.exports:name==='./AdditionalTerms'?module.exports:name==='@/lib/quote-format.mjs'?format:require(name),agreement,agreement.exports);
  const content={additional_terms:words,lines:[],policy_terms:{},total_cents:10000,advertising_cents:10000,asset_cents:0,tax_cents:0};
  const printed=renderToStaticMarkup(React.createElement(agreement.exports.default,{content}));assert.match(printed,/>Additional Terms</);assert.match(printed,/&lt;script&gt;/);assert.ok(printed.includes('Extra service\nBarter'));
+ const customPrinted=renderToStaticMarkup(React.createElement(agreement.exports.default,{content:{...content,custom_work:true,title:'Website services',custom_tax:{label:'No tax'},payment_due_at:'2030-12-01T23:00:00Z',lines:[{line_id:'fixture',description:'Safe <script> description',rate_cents:5000,quantity:2,advertising_cents:10000}]}}));assert.match(customPrinted,/Item description/);assert.match(customPrinted,/&lt;script&gt;/);assert.match(customPrinted,/>Additional Terms</);assert.ok(!customPrinted.includes('<script>'));
 
 });

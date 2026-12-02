@@ -1,9 +1,10 @@
 const web=new Set(['P01','P02','P03','P06','P07','P08','P09','P10','P11']);
 const broadcast=new Set(['P04','P05','P07','P08','P09','P10','P11','P13']);
 export function customerNavigation(agreements,today,{hasQuotes=false}={}){
- const active=agreements.filter(a=>(a.snapshot?.lines||[]).some(l=>l.end_date>=today));
+ const active=agreements.filter(a=>!a.snapshot?.custom_work&&(a.snapshot?.lines||[]).some(l=>l.end_date>=today));
  const lines=active.flatMap(a=>a.snapshot.lines.filter(l=>l.end_date>=today));
  const links=[{href:'/dashboard',label:'Home'},{href:'/billing',label:'Invoices & receipts'}];
+ if(agreements.some(a=>a.snapshot?.custom_work))links.push({href:'/client-services',label:'Client services'});
  if(hasQuotes)links.push({href:'/quotes',label:'Quotes'});
  if(active.length)links.push({href:'/campaigns',label:'Your campaigns'});
  if(lines.some(l=>l.assets?.length))links.push({href:'/assets',label:'Artwork & approvals'});

@@ -7,7 +7,8 @@ import {withdrawWebsiteLine} from "@/lib/website-actions";
 import Notice from "@/components/Notice";
 export default async function Website({searchParams}:{searchParams:Promise<{agreement?:string;from?:string;until?:string;notice?:string;error?:string}>}){
  const {supabase,isProductionAgent,isSalesStaff}=await requireSalesIdentity();if(isProductionAgent)redirect('/assets');const p=await searchParams;
- const agreements=await allRows((a,b)=>supabase.from('sales_agreements').select('id,snapshot').in('is_test',isSalesStaff||isProductionAgent?[false]:[false,true]).order('id').range(a,b));
+ const allAgreements=await allRows((a,b)=>supabase.from('sales_agreements').select('id,snapshot').in('is_test',isSalesStaff||isProductionAgent?[false]:[false,true]).order('id').range(a,b));
+ const agreements=allAgreements.filter(g=>!g.snapshot.custom_work);
  const chosen=agreements.find(g=>g.id===p.agreement);const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'});
  const from=p.from||today,until=p.until||today;
  const result=chosen?await supabase.rpc('sales_web_report',{p_agreement:chosen.id,p_from:from,p_until:until}):null;const report=result?.data;

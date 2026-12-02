@@ -101,11 +101,11 @@ future Stripe sandbox payments without enabling card checkout early.
    Implemented and deployed; sandbox checkout passed end to end. Remaining:
    complete acceptance testing and configure/verify/enable live Stripe.
 
-**9.5. KRTR Local Market Products — deferred custom-work workflow:** client
+**9.5. KRTR Local Market Products — custom-work workflow:** client
 website building and social media management, without placing ads on or changing
 KRTR Local's website/social channels. Initial requirements were agreed December 1,
-2026; Dan explicitly kept implementation on hold. Complete before Chunks 10 and
-11. See the custom-work requirements below.
+2026. Dan subsequently authorized implementation and commit/push. Implemented;
+custom-work customer acceptance remains before Chunks 10 and 11. See below.
 
 **9.6. Nav Cleanup — implemented and deployed December 1, 2026:** replaced
 the crowded link bar with intuitive dropdown groups.
@@ -126,14 +126,15 @@ navigation, small-screen usability and access to every permitted destination.
 Updated sequence: Chunk 8 testing is complete and approved. Finish Chunk 9
 testing/live setup, then
 Chunk 9.5, Chunk 10 launch verification, and Chunk 11 deferred email features.
-Chunk 9.6 navigation cleanup is independent of the deferred custom-work build.
+Chunk 9.6 navigation cleanup is independent of custom-work acceptance.
 Dan restored this separation on November 30, 2026. Chunk 6B precedes Chunk 7;
 it does not depend on Stripe and does not define a new catalogue price or billing
 policy. It has its own verified-deployment and explicit-retirement approval gate.
 
-## Chunk 9.5 custom work — agreed scope, implementation on hold
+## Chunk 9.5 custom work — implemented, customer acceptance pending
 
-Dan confirmed December 1, 2026 that this remains documentation for later.
+Dan authorized the build after initially deferring it. The itemized proposal,
+signing, invoice, payment/receipt and commission integration are implemented.
 
 - Provide an invoice-style itemized editor for custom client services. Each row
   has an item description, rate, quantity and calculated total, with a document
@@ -155,12 +156,44 @@ Dan confirmed December 1, 2026 that this remains documentation for later.
 - When prices are standardized, add established products to the catalogue and
   select them during normal quote building. Preserve earlier accepted custom
   prices and documents rather than recalculating them against the new catalogue.
-- Confirm the remaining custom-work details before implementation: service/tax
-  categories, quantity precision/rounding, payment deadlines, delivery dates,
-  one-time versus recurring services, changes/refunds and any special billing
-  schedule. Do not invent standardized rates or recurring-charge mandates now.
+- Initial implementation is one invoice per accepted custom proposal, due at the
+  explicitly entered date (5pm Central), with no automatic recurring debit.
+  Quantities support three decimals; USD rates use cents, and each row rounds to
+  cents before subtotal and configured tax. Signed versions remain immutable.
+- Custom-service tax is separately configured by a scoped manager, per district
+  and TEST/live workspace; it is never inferred from advertising tax. A proposal
+  cannot be saved until its custom-work tax treatment is configured.
+- Manager-approved service/tax credits use existing credit and remedy records.
+  Refund execution is separate (Stripe or a recorded actual manual refund).
+  Pre-payment credits adjust unearned commission; earned commission is retained.
 - Chunk 11 automatic document emails remain deferred; defining custom work does
   not authorize those email features early.
+
+### Chunk 9.5 setup and acceptance
+
+1. Open Sales → Custom-work proposals. A scoped manager configures custom-work
+   tax treatment for the district. Configure TEST and live separately; no tax
+   treatment or standardized service rates were invented during implementation.
+2. Choose an authorized customer, title and district; enter item descriptions,
+   USD rates, quantities, payment due date and optional Additional Terms. Save
+   the draft, review totals, obtain any Additional Terms approval, then share.
+3. The client's authorized signer accepts the current exact version; alternatively,
+   staff record an actual paper-signed PDF using the existing private workflow.
+   Acceptance creates one invoice; retries cannot duplicate it.
+4. Open the invoice via Billing. Existing check/Stripe payment handling, receipts
+   and clearance rules apply. A paid custom invoice earns the standard 30 percent
+   service-sales allocation, excluding tax, to the original seller. Test records
+   never create payable allocations or KRTR fulfillment.
+5. Clients find accepted work under Client services. Staff use the agreement's
+   manager credit/refund controls if a negotiated adjustment is needed.
+
+Validation: 191 Sales checks and production build passed, including exact totals,
+quantity rounding, tax/version freeze, signing permission, no invoice on draft,
+Additional Terms approval, no ad inventory/broadcast placement, Stripe checkout
+eligibility, credits/refunds, immutable commission and TEST isolation. Existing
+advertising, Chamber, operations and Stripe checks remain passing. Connected
+customer acceptance is still required; no real customer charge or custom quote
+was fabricated for verification. Chunk 10/11 remain on hold as previously directed.
 
 ## Chunk 11 additional features — saved for later
 

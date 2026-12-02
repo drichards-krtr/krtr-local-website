@@ -43,3 +43,5 @@ header .portal-nav-panel a:hover,header .portal-nav-panel a:focus-visible { back
 .portal-nav a[aria-current="page"] { font-weight:700; text-decoration:underline; text-underline-offset:4px; }
 .portal-signout { margin-left:auto; }
 @media(max-width:700px) { .portal-nav-group { position:static; } header .portal-nav { position:relative; gap:8px 14px; } .portal-nav-panel { top:100%; left:0; width:100%; max-width:none; max-height:65vh; overflow-y:auto; } .portal-signout { margin-left:0; } }
+
+.item-table { overflow-x:auto; } .item-table table { border-collapse:collapse; width:100%; } .item-table th,.item-table td { padding:12px 8px; text-align:left; border-bottom:1px solid #d4dfe2; vertical-align:top; } .item-table th:first-child { min-width:220px; } .item-table input { width:120px; } .item-table textarea { min-width:220px; }

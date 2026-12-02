@@ -1,3 +1,4 @@
+import CustomWorkQuote from "@/components/CustomWorkQuote";
 import AdditionalTerms from "@/components/AdditionalTerms";
 import {randomUUID} from "node:crypto";
 import {signAgreement,recordPaperAgreement} from "@/lib/finance-actions";
@@ -9,10 +10,11 @@ import {money,centralTime,warningLabels} from "@/lib/quote-format.mjs";
 import {publishQuote,withdrawQuote,applyQuoteOverride,requestQuoteOverride,reviewAdditionalTerms} from "@/lib/quote-actions";
 import Notice from "@/components/Notice";
 export default async function Quote({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{version?:string;notice?:string;error?:string}>}){
- const {id}=await params;const p=await searchParams;const {supabase,isSalesStaff,user}=await requireSalesIdentity();
+ const {id}=await params;const p=await searchParams;const identity=await requireSalesIdentity();const {supabase,isSalesStaff,user}=identity;
  const {data:q}=await supabase.from("sales_quotes").select("organization_id,current_version,status").eq("id",id).single();if(!q)notFound();
  const versions=await allRows((a,b)=>supabase.from("sales_quote_versions").select("version,content").eq("quote_id",id).order("version",{ascending:false}).range(a,b));
  const v=p.version?versions.find(x=>x.version===Number(p.version)):versions[0];if(!v)notFound();const c=v.content;
+ if(c.custom_work)return <CustomWorkQuote id={id} q={q} v={v} identity={identity} notice={p}/>;
  const {data:org}=await supabase.from("sales_organizations").select("company_name").eq("id",q.organization_id).single();
  const {data:availability,error:availabilityError}=await supabase.rpc("sales_quote_availability",{p_quote:id,p_version:v.version});
  if(availabilityError)throw new Error("Availability unavailable.");
