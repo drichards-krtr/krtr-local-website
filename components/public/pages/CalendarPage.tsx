@@ -49,8 +49,11 @@ type EventItem = {
 };
 
 function includeOnCalendar(event: EventItem, nowText: string, todayDate: string) {
+  const startDay = getNaiveDateText(event.start_at);
+  const endDay = getNaiveDateText(event.end_at);
+  if (endDay && endDay > startDay) return endDay >= todayDate;
   if (event.end_at) return getNaiveDateTimeText(event.end_at) >= nowText;
-  return getNaiveDateText(event.start_at) >= todayDate;
+  return startDay >= todayDate;
 }
 
 function getClassification(event: EventItem) {
@@ -276,6 +279,7 @@ export default async function CommunityCalendarPage({
     .select(selectColumns)
     .eq("district_key", districtKey)
     .eq("status", "published")
+    .or(`start_at.gte.${todayDate},end_at.gte.${todayDate}`)
     .order("start_at", { ascending: true })
     .limit(FILTER_LOOKAHEAD_LIMIT);
 
@@ -311,14 +315,13 @@ export default async function CommunityCalendarPage({
     const term = getClassification(event);
     return event.is_school_sports || term?.kind === "sport";
   });
-  let displayEvents = upcomingEvents;
-  if (view === "calendar" || from || to) {
-    displayEvents = [];
-    const start = view === "calendar" ? calendarStart : from;
+  const displayEvents: EventItem[] = [];
+  {
+    const start = view === "calendar" ? calendarStart : from || (to ? "" : todayDate);
     const end = view === "calendar" ? calendarEnd : to ? addDays(to, 1) : "";
     for (let index = 0; ; index += FILTER_LOOKAHEAD_LIMIT) {
       let query = supabase.from("events").select(selectColumns).eq("district_key", districtKey).eq("status", "published");
-      if (start) query = query.gte("start_at", start);
+      if (start) query = query.or(`start_at.gte.${start},end_at.gte.${start}`);
       if (end) query = query.lt("start_at", end);
       const { data: rows, error: rangeError } = await query.order("start_at").order("id").range(index, index + FILTER_LOOKAHEAD_LIMIT - 1);
       if (rangeError) throw new Error(`[CommunityCalendarPage] ${rangeError.message}`);
@@ -327,6 +330,7 @@ export default async function CommunityCalendarPage({
     }
   }
   const filteredEvents = displayEvents.filter((event) =>
+    (view !== "list" || Boolean(from || to) || includeOnCalendar(event, nowText, todayDate)) &&
     eventMatchesFilters(
       event,
       selectedTowns,
@@ -339,8 +343,9 @@ export default async function CommunityCalendarPage({
   const pageEvents = view === "list" ? filteredEvents.slice(0, offset + PAGE_SIZE) : filteredEvents;
   const hasMore = view === "list" && filteredEvents.length > offset + PAGE_SIZE;
   const calendarEvents = filteredEvents.filter((event) => {
-    const date = getNaiveDateText(event.start_at);
-    return date >= calendarStart && date < calendarEnd;
+    const startDay = getNaiveDateText(event.start_at);
+    const endDay = getNaiveDateText(event.end_at) || startDay;
+    return startDay < calendarEnd && endDay >= calendarStart;
   });
   const calendarDays = Array.from({ length: weeks * 7 }, (_value, index) => addDays(calendarStart, index))
     .filter((day) => day < calendarEnd);
@@ -472,7 +477,11 @@ export default async function CommunityCalendarPage({
           <>
             <div className={`grid gap-2 ${weeks === 4 ? "md:grid-cols-7" : "grid-cols-1 md:grid-cols-7"}`}>
               {calendarDays.map((day) => {
-                const dayEvents = calendarEvents.filter((event) => getNaiveDateText(event.start_at) === day);
+                const dayEvents = calendarEvents.filter((event) => {
+                  const startDay = getNaiveDateText(event.start_at);
+                  const endDay = getNaiveDateText(event.end_at) || startDay;
+                  return startDay <= day && day <= endDay;
+                });
                 return (
                   <div key={day} className="min-h-[120px] min-w-0 rounded border border-neutral-200 p-3">
                     <div className="mb-2 text-sm font-semibold">{day}</div>
