@@ -60,3 +60,30 @@ live checkout remains disabled.
 
 Validation: navigation boundary/date tests, existing financial privacy tests,
 Stripe tests and production build. The update is deployed to Sales only.
+
+
+## Remaining connected acceptance before live enablement
+
+Completed: TEST-3 captured $25 once; both Stripe success webhooks processed;
+Sales return verified; $1.03 processor fee recorded separately; test inventory
+booked; no production allocation created. Automated tests also cover financial
+permissions, mode isolation, duplicate facts, late payment, disputes and refunds.
+These local tests do not establish connected acceptance for every scenario below.
+
+- Verify the new automatic receipt redirect after the customer-portal update,
+  and open/print/save both invoice and receipt using the client account.
+- Exercise declined payment, abandoned/canceled checkout and safe resume; verify
+  no false paid status, duplicate charge or duplicate receipt on retries.
+- Execute an approved sandbox refund through Sales and verify the refund receipt,
+  amount, remedy state and retry protection. No real refunds are authorized here.
+- Verify sandbox webhook replay/reconciliation recovers the same payment without
+  duplicate receipts. Check the scheduled retry worker and failure visibility.
+- Exercise Chamber monthly and annual invoice checkout, preserving invoice amount,
+  twelve-month term and installment behavior. If delayed payment methods are
+  enabled, verify pending status and eventual success/failure before live use.
+
+After these tests, finish live-account readiness, restricted runtime credentials,
+required live webhook and connection verification, then explicitly enable live
+checkout. Live settings work is distinct from sandbox acceptance; no real money
+movement is authorized by this checklist. Chunk 9.5 remains on hold, Chunk 10
+remains on hold pending 9.5, and Chunk 11 remains deferred.

@@ -33,6 +33,11 @@ subsequent clarifications in this chat. The original PDF remains at
   administration handoff to Sales. Schedule it as Chunk 6B below; this scope
   addition authorizes planning now, not immediate implementation or retirement
   of the existing NRCS controls. See [the handoff plan](./chamber-highlight-handoff-plan.md).
+- Added November 30, 2026: reserve Chunk 11 for the deferred client-email
+  features below. Dan reports that the Resend connector is integrated. This is
+  documentation only; implementation, provider changes and deployment are not
+  authorized by this scope note. Launch verification is Chunk 10; deferred email features are not a launch
+  prerequisite. Chunk 9.5 must precede both Chunk 10 and Chunk 11.
 
 Current infrastructure status: the dedicated Sales database is now created,
 the existing migrations and hosted clearance fix are applied, and Dan confirmed
@@ -89,17 +94,138 @@ future Stripe sandbox payments without enabling card checkout early.
    reliable scheduled notices and dashboards. Implemented and connected; see
    `chunk-8-setup.md` and `chunk-8-verification.md`. Publer reporting is automatic
    by default with sourced manual fallback and explicit per-metric preferences.
-   First live campaign acceptance remains part of Chunk 10.
+   Dan completed testing and approved Chunk 8. First live campaign acceptance
+   remains part of Chunk 10 launch verification.
 9. **Stripe plugin:** hosted checkout, verified webhooks, return verification,
    reconciliation, refunds, idempotency and late-payment conflict handling.
+   Implemented and deployed; sandbox checkout passed end to end. Remaining:
+   complete acceptance testing and configure/verify/enable live Stripe.
+
+**9.5. KRTR Local Market Products — deferred custom-work workflow:** client
+website building and social media management, without placing ads on or changing
+KRTR Local's website/social channels. Initial requirements were agreed December 1,
+2026; Dan explicitly kept implementation on hold. Complete before Chunks 10 and
+11. See the custom-work requirements below.
+
+**9.6. Nav Cleanup — implemented and deployed December 1, 2026:** replaced
+the crowded link bar with intuitive dropdown groups.
+Staff navigation groups Sales, Campaigns/Production, Billing and Administration;
+Home and Sign out remain easy to find. Customer navigation keeps its existing
+product filtering and groups campaign links. Preserve role/scope access, keyboard
+navigation, small-screen usability and access to every permitted destination.
+
 10. **Launch verification:** required four-Tuesday acceptance scenario, paid
     artwork scenario, Chamber handoff/cutover regression, complete edge cases,
-    evidence and operational instructions.
+    evidence and operational instructions. Not yet started as a dedicated chunk;
+    on hold pending Chunk 9.5.
+11. **Additional features — deferred:** salesperson-specific client emails,
+    automatic document notifications with client preferences, and an in-portal
+    contact form. Detailed requirements are recorded below. Start this work only
+    when Dan explicitly resumes Chunk 11 at a later date, after Chunk 9.5.
 
-Chunk numbering stays stable. After Chunk 6, four numbered
-chunks remain (7–10), plus the added 6B work package. Chunk 6B precedes Chunk 7;
+Updated sequence: Chunk 8 testing is complete and approved. Finish Chunk 9
+testing/live setup, then
+Chunk 9.5, Chunk 10 launch verification, and Chunk 11 deferred email features.
+Chunk 9.6 navigation cleanup is independent of the deferred custom-work build.
+Dan restored this separation on November 30, 2026. Chunk 6B precedes Chunk 7;
 it does not depend on Stripe and does not define a new catalogue price or billing
 policy. It has its own verified-deployment and explicit-retirement approval gate.
+
+## Chunk 9.5 custom work — agreed scope, implementation on hold
+
+Dan confirmed December 1, 2026 that this remains documentation for later.
+
+- Provide an invoice-style itemized editor for custom client services. Each row
+  has an item description, rate, quantity and calculated total, with a document
+  subtotal, configured tax treatment and overall total. Support multiple rows.
+  Pricing is entered per proposal while initial client pricing is being learned.
+- Staff prepare the itemized proposal; an authorized client reviews and approves
+  it before Sales creates the invoice. Do not create a payable invoice merely
+  because staff saved a draft. Freeze the exact accepted description, rates,
+  quantities and totals; subsequent changes require an explicit revision.
+- Use the same commission treatment as other sales. Preserve original seller
+  attribution and existing clearance, tax exclusion, refund and TEST-isolation
+  rules; this is not asset work that silently bypasses sales commission.
+- Apply existing customer/staff scope, signing permissions, physical-agreement
+  evidence and Additional Terms manager approval where relevant. Keep invoices,
+  payments and receipts easy to find through the existing Billing workflow.
+- Custom client website/social work must not reserve KRTR ad inventory, change
+  KRTR website displays, enter NRCS rundown fulfillment or publish to KRTR social
+  accounts. Client-service delivery details are separate from advertising slots.
+- When prices are standardized, add established products to the catalogue and
+  select them during normal quote building. Preserve earlier accepted custom
+  prices and documents rather than recalculating them against the new catalogue.
+- Confirm the remaining custom-work details before implementation: service/tax
+  categories, quantity precision/rounding, payment deadlines, delivery dates,
+  one-time versus recurring services, changes/refunds and any special billing
+  schedule. Do not invent standardized rates or recurring-charge mandates now.
+- Chunk 11 automatic document emails remain deferred; defining custom work does
+  not authorize those email features early.
+
+## Chunk 11 additional features — saved for later
+
+Status: requested November 30, 2026; **on hold / deferred; not started**. Document these requirements
+now without changing email behavior, provisioning senders, modifying Vercel
+environment variables, sending emails or deploying application changes.
+
+### Salesperson sender identity and setup
+
+- Adding a salesperson at any staff permission level must automatically trigger
+  the necessary Resend setup and Sales Vercel email configuration. This includes
+  salespeople who also have manager or owner permissions; sending identity must
+  not depend on a single salesperson role.
+- Client-facing portal emails must use that client's assigned salesperson as
+  both the visible sender and reply destination, rather than the generic
+  `sales@krtrlocal.tv` identity. For example, Max Muscle Company's assigned
+  salesperson Jake McOwen sends as Jake McOwen <jmcowen@krtrlocal.tv>, with
+  replies directed to jmcowen@krtrlocal.tv. The example is illustrative; it does
+  not authorize creating that user or mailbox now.
+- At implementation, confirm verified-domain/sender requirements, mailbox reply
+  delivery, existing staff addresses and assignment transfers. Automatically
+  manage required Resend/Vercel setup; determine which settings belong in shared
+  server-side environment configuration versus per-salesperson records. Do not
+  assume the Codex Resend connector supplies unattended application credentials
+  or that a verified sender automatically creates an email inbox.
+- Expose setup failures for administrator resolution. Do not silently present a
+  generic sender as the salesperson or alter staff permissions to enable email.
+
+### Automatic client document emails and preferences
+
+- Email clients when a quote is shared and ready for review, an agreement is
+  actually signed (digital or recorded physical signature), a new invoice is
+  created, or a new payment/refund receipt is recorded.
+- Apply this across customers and products, including Chamber monthly/annual
+  invoicing and separately approved asset-work invoices. Use the actual approved
+  document/version and confirmed financial event; a draft, failed payment or
+  duplicate webhook must not produce a misleading document notification.
+- Clients can disable these automatic document emails within their portal.
+  Decide the preference scope and defaults when implementing; disabling delivery
+  must not hide documents in the portal or change signed obligations. Keep
+  account/security email requirements distinct from these document preferences.
+- Use private authenticated document links; decide whether printable attachments
+  are also needed during implementation. Preserve retry/deduplication and delivery
+  status so repeated jobs do not send duplicate notices. Keep TEST/training
+  delivery isolated from production recipients and business records.
+
+### Contact the salesperson inside the portal
+
+- Provide a simple authenticated form so a client can email their assigned
+  salesperson without opening an external email application, using Resend.
+- Resolve the recipient from the client's authorized account and salesperson
+  assignment, with the client's verified address as the reply destination. The
+  form must not accept arbitrary recipients or impersonated sender addresses.
+- Show a clear send result and keep failed sends actionable. Decide placement,
+  message history and any attachment needs when this chunk resumes; an automated
+  inbound email processor is not included in this request.
+
+## Chunk 10 launch verification — retained scope
+
+Before live launch, retain the required four-Tuesday acceptance scenario, paid
+artwork scenario, Chamber handoff/cutover regression, complete edge cases,
+evidence and operational instructions. Chunk 9.5 must be completed first.
+Chunk 11 email enhancements are deferred
+and do not replace this gate. Live Stripe enablement and real campaign acceptance
+remain distinct from the completed sandbox checkout test.
 
 Security, audits, meaningful tests and recovery are part of each chunk. Test
 records/payments precede live campaigns. Employee payroll stays inactive until

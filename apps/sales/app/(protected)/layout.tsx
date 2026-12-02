@@ -1,12 +1,46 @@
-import Link from "next/link";
 import {customerWorkspace} from "@/lib/customer-workspace";
-import { requireSalesIdentity } from "@/lib/auth";
-import { signOut } from "@/lib/actions";
-export const dynamic = "force-dynamic";
-export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {
-  const identity = await requireSalesIdentity();
-  if(!identity.isSalesStaff&&!identity.isProductionAgent){const {links}=await customerWorkspace();return <><header><p className="eyebrow">KRTR Local Sales</p><strong>{identity.profile.display_name||identity.user.email}</strong><nav aria-label="Customer navigation">{links.map(l=><Link key={l.href} href={l.href}>{l.label}</Link>)}<form action={signOut}><button>Sign out</button></form></nav></header><main>{children}</main></>;}
-  const {data:chamberScope}=await identity.supabase.rpc("sales_chamber_admin_scope");
+import {requireSalesIdentity} from "@/lib/auth";
+import {signOut} from "@/lib/actions";
+import PortalNavigation,{type NavGroup} from "@/components/PortalNavigation";
+export const dynamic="force-dynamic";
+export default async function ProtectedLayout({children}:{children:React.ReactNode}){
+ const identity=await requireSalesIdentity();
+ const {isOwner,isSalesStaff,isProductionAgent}=identity;
+ let links=[{href:'/dashboard',label:'Home'}];let groups:NavGroup[]=[];
+ if(!isSalesStaff&&!isProductionAgent){
+  const workspace=await customerWorkspace();
+  links=workspace.links.filter(l=>['/dashboard','/billing','/quotes','/customers'].includes(l.href));
+  groups=[{id:'campaigns',label:'Campaigns',links:workspace.links.filter(l=>!['/dashboard','/billing','/quotes','/customers'].includes(l.href))}];
+ }else{
+  const {data:chamberScope}=await identity.supabase.rpc('sales_chamber_admin_scope');
   const chamberAdmin=chamberScope?.owner===true||chamberScope?.districts?.length>0;
-  return <><header><p className="eyebrow">KRTR Local Sales</p><div className="row"><strong>{identity.profile.display_name || identity.user.email}</strong>{identity.isOwner && <span>Owner</span>}</div><nav>{chamberAdmin&&<Link href="/chambers">Chamber Event Highlights</Link>}<Link href="/sandbox">Test workspace</Link><Link href="/dashboard">Dashboard</Link><Link href="/assets">Assets &amp; approvals</Link>{!identity.isProductionAgent&&<Link href="/campaigns">Campaign readiness</Link>}{!identity.isProductionAgent&&<Link href="/website">Website advertising</Link>}{!identity.isProductionAgent&&<Link href="/broadcast">Broadcast fulfillment</Link>}<Link href="/quotes">Quotes</Link><Link href="/chamber-sales">Chamber sales</Link>{!identity.isProductionAgent&&<><Link href="/reporting">Campaign reporting</Link><Link href="/operations">Changes &amp; renewals</Link></>}<Link href="/agreements">Agreements &amp; invoices</Link><Link href="/customers">{identity.isSalesStaff ? "Customers" : "Your organizations"}</Link>{identity.isSalesStaff && <><Link href="/pipeline">Pipeline</Link><Link href="/catalogue">Catalogue</Link><Link href="/inventory">Inventory</Link><Link href="/finance">Payments &amp; holds</Link><Link href="/ledger">Allocations</Link><Link href="/quote-overrides">Quote exceptions</Link><Link href="/settings/commercial">Commercial settings</Link><Link href="/access-requests">District access</Link></>}{(identity.isSalesStaff || identity.isProductionAgent) && <Link href="/districts">Districts &amp; shows</Link>}{identity.isOwner && <><Link href="/settings/regions">Regions &amp; assignments</Link><Link href="/settings/access">Staff access</Link><Link href="/settings/finance">Finance settings</Link><Link href="/settings/payments">Stripe payments</Link></>}<form action={signOut}><button>Sign out</button></form></nav></header><main>{children}</main></>;
+  groups=[
+   {id:'sales',label:'Sales',links:isSalesStaff?[
+    {href:'/customers',label:'Customers'},{href:'/pipeline',label:'Pipeline'},
+    {href:'/quotes',label:'Quotes'},{href:'/chamber-sales',label:'Chamber sales'},
+    {href:'/catalogue',label:'Product catalogue'},{href:'/inventory',label:'Ad inventory'},
+    {href:'/quote-overrides',label:'Quote exceptions'},{href:'/access-requests',label:'District access requests'},
+   ]:[]},
+   {id:'campaigns',label:isProductionAgent?'Production':'Campaigns',links:[
+    {href:'/assets',label:'Assets & approvals'},
+    ...(!isProductionAgent?[{href:'/campaigns',label:'Campaign readiness'},
+     {href:'/website',label:'Website advertising'},{href:'/broadcast',label:'Broadcast fulfillment'},
+     {href:'/reporting',label:'Results & reporting'},{href:'/operations',label:'Changes & renewals'}]:[]),
+    ...(chamberAdmin?[{href:'/chambers',label:'Chamber Event Highlights'}]:[]),
+   ]},
+   {id:'billing',label:'Billing',links:isSalesStaff?[
+    {href:'/billing',label:'Invoices & receipts'},{href:'/agreements',label:'Signed agreements'},
+    {href:'/finance',label:'Payments & holds'},{href:'/ledger',label:'Sales allocations'},
+   ]:[]},
+   {id:'admin',label:'Administration',links:[
+    {href:'/districts',label:'Districts & shows'},
+    ...(isSalesStaff?[{href:'/settings/commercial',label:'Commercial settings'}]:[]),
+    ...(isOwner?[{href:'/settings/regions',label:'Regions & assignments'},
+     {href:'/settings/access',label:'Staff access'},{href:'/settings/finance',label:'Finance settings'},
+     {href:'/settings/payments',label:'Stripe payments'}]:[]),
+    {href:'/sandbox',label:'Test workspace'},
+   ]},
+  ];
+ }
+ return <><header><p className="eyebrow">KRTR Local Sales</p><div className="row"><strong>{identity.profile.display_name||identity.user.email}</strong>{isOwner&&<span>Owner</span>}</div><PortalNavigation links={links} groups={groups} signOut={signOut}/></header><main>{children}</main></>;
 }
