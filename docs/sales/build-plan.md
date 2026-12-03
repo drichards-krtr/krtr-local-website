@@ -98,9 +98,9 @@ future Stripe sandbox payments without enabling card checkout early.
    remains part of Chunk 10 launch verification.
 9. **Stripe plugin:** hosted checkout, verified webhooks, return verification,
    reconciliation, refunds, idempotency and late-payment conflict handling.
-   Implemented and deployed; Dan reported Chunk 9 testing complete December 3,
-   2026. Remaining: configure/verify/enable live Stripe. Live credential preparation
-   is next; Chunk 12 planning does not interrupt or replace that work.
+   Complete: Dan reported testing finished and enabled live checkout on December
+   3, 2026. Saved-key connection verification and live webhook configuration are
+   confirmed. First actual live campaign/payment acceptance remains in Chunk 10.
 
 **9.5. KRTR Local Market Products — custom-work workflow:** client
 website building and social media management, without placing ads on or changing
@@ -130,9 +130,8 @@ navigation, small-screen usability and access to every permitted destination.
     Dan explicitly directed that implementation must not start now.
 
 
-Updated sequence: Chunk 8 testing is complete and approved; Chunk 9 testing is
-complete. Finish live Stripe setup, then
-Chunk 9.5 acceptance, Chunk 10 launch verification, and Chunk 11 deferred email
+Updated sequence: Chunks 8 and 9 are complete. Next are Chunk 9.5 customer
+acceptance, Chunk 10 launch verification, and Chunk 11 deferred email
 features. Chunk 12 is separately deferred and is not a prerequisite for live Stripe
 or the existing Sales launch.
 Chunk 9.6 navigation cleanup is independent of custom-work acceptance.

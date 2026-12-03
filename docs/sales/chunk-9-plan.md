@@ -66,7 +66,8 @@ Stripe tests and production build. The update is deployed to Sales only.
 
 Status December 3, 2026: Dan reported Chunk 9 testing complete. The checklist
 below is retained as the coverage record; it is not a claim that the agent
-independently observed every manual scenario. Live Stripe setup remains next.
+independently observed every manual scenario. Live setup and owner activation
+were subsequently completed; see the December 3 record below.
 
 Completed: TEST-3 captured $25 once; both Stripe success webhooks processed;
 Sales return verified; $1.03 processor fee recorded separately; test inventory
@@ -86,8 +87,33 @@ These local tests do not establish connected acceptance for every scenario below
   twelve-month term and installment behavior. If delayed payment methods are
   enabled, verify pending status and eventual success/failure before live use.
 
-Next, finish live-account readiness, restricted runtime credentials,
-required live webhook and connection verification, then explicitly enable live
-checkout. Live settings work is distinct from sandbox acceptance; no real money
-movement is authorized by this checklist. Chunk 9.5 remains on hold, Chunk 10
-remains on hold pending 9.5, and Chunk 11 remains deferred.
+Live configuration and activation are recorded below. The checklist itself did
+not authorize test charges with real money. Custom-work implementation has since
+completed; its customer acceptance remains. Chunk 10 remains on hold pending that
+acceptance, and Chunk 11 remains deferred.
+
+
+## Live configuration and owner activation — December 3, 2026
+
+Chunk 9 is complete: Dan reported testing finished, then used the owner-only
+Verify saved connection and Enable live checkout controls. The saved production
+record confirms `enabled=true` for `acct_1Uh9saDBmIbBFtiP`, with connection
+verification at 2026-12-03 21:41:33 UTC (3:41pm Central).
+
+- The connected live Stripe account reports charges and payouts enabled.
+- `SALES_STRIPE_LIVE_API_KEY` is configured as Sensitive, Production only.
+- Dedicated live webhook `we_1UihgoDBmIbBFtiPDSV5sqlA` sends to
+  `https://sales.krtrlocal.tv/api/payments/stripe/live`, API 2026-11-18.endive,
+  with the adapter's checkout/payment/refund/dispute/payout event subscriptions.
+- Its signing secret is saved as Sensitive Production variable
+  `SALES_STRIPE_LIVE_WEBHOOK_SECRET`; no credentials belong in this repository.
+- Deployment `dpl_EKvrUgzXq2FHgu5eDeePf5Php4eP` is READY and serves Sales with
+  both live credentials. The unsigned live webhook probe was correctly rejected
+  with HTTP 400. No live signature delivery or live money movement was fabricated.
+- TEST remains enabled against `acct_1Uh9AzD86i6c27zL`, with its separate key,
+  webhook and immutable customer/invoice mode selection. Enabling live does not
+  move training customers to live Stripe.
+
+The first real customer payment/delivery remains part of Chunk 10 launch
+verification. This activation does not release the holds on Chunks 10–12 or
+claim that a live transaction has already been exercised end to end.
