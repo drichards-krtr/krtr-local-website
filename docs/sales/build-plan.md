@@ -98,8 +98,9 @@ future Stripe sandbox payments without enabling card checkout early.
    remains part of Chunk 10 launch verification.
 9. **Stripe plugin:** hosted checkout, verified webhooks, return verification,
    reconciliation, refunds, idempotency and late-payment conflict handling.
-   Implemented and deployed; sandbox checkout passed end to end. Remaining:
-   complete acceptance testing and configure/verify/enable live Stripe.
+   Implemented and deployed; Dan reported Chunk 9 testing complete December 3,
+   2026. Remaining: configure/verify/enable live Stripe. Live credential preparation
+   is next; Chunk 12 planning does not interrupt or replace that work.
 
 **9.5. KRTR Local Market Products — custom-work workflow:** client
 website building and social media management, without placing ads on or changing
@@ -122,10 +123,18 @@ navigation, small-screen usability and access to every permitted destination.
     automatic document notifications with client preferences, and an in-portal
     contact form. Detailed requirements are recorded below. Start this work only
     when Dan explicitly resumes Chunk 11 at a later date, after Chunk 9.5.
+12. **Campaigns & Tracking — deferred / not started:** internal marketing campaigns,
+    permanent tracking links at `go.krtrlocal.tv`, downloadable QR codes,
+    privacy-conscious request analytics, internal client association, dashboards
+    and exports. See sub-chunks below and the [complete supplied request](./chunk-12-feature-request.md).
+    Dan explicitly directed that implementation must not start now.
 
-Updated sequence: Chunk 8 testing is complete and approved. Finish Chunk 9
-testing/live setup, then
-Chunk 9.5, Chunk 10 launch verification, and Chunk 11 deferred email features.
+
+Updated sequence: Chunk 8 testing is complete and approved; Chunk 9 testing is
+complete. Finish live Stripe setup, then
+Chunk 9.5 acceptance, Chunk 10 launch verification, and Chunk 11 deferred email
+features. Chunk 12 is separately deferred and is not a prerequisite for live Stripe
+or the existing Sales launch.
 Chunk 9.6 navigation cleanup is independent of custom-work acceptance.
 Dan restored this separation on November 30, 2026. Chunk 6B precedes Chunk 7;
 it does not depend on Stripe and does not define a new catalogue price or billing
@@ -265,3 +274,136 @@ records/payments precede live campaigns. Employee payroll stays inactive until
 its prerequisites; owner draw is available when the financial chunk is built.
 No customer billing, external service provisioning or live advertising occurs
 as part of the foundation build.
+
+
+## Chunk 12 Campaigns & Tracking — deferred, not started
+
+Added December 3, 2026. Authority: the [complete supplied feature request](./chunk-12-feature-request.md),
+including its acceptance and handoff requirements. The attachment's implementation
+instructions apply only when Dan explicitly resumes this chunk. This update
+creates planning documents only: no campaigns, tracking links, DNS records,
+Workers, database changes, QR artifacts, accounts or paid services are created.
+
+The initial audience is authorized KRTR internal personnel. Existing Sales client
+logins continue to function, but clients receive no access to this new module.
+This is a distinct marketing tracking module; preserve existing advertising
+campaign readiness, fulfillment and reporting workflows. Do not modify NRCS.
+
+### 12A — Discovery, ownership and permission foundation
+
+Inspect existing Sales authentication, role/scope conventions, client records,
+schema and UI before designing changes. Reuse client identities; a campaign is
+Internal (no client required) or Client (existing client required), with many
+campaigns per client and many links per campaign. Links/events inherit ownership
+through their parent campaign, not browser-supplied client IDs. Plan scoped
+internal permissions, RLS, server checks, constraints, indexes, audit history,
+TEST/development separation and future client access without enabling it.
+
+Review current Cloudflare/Supabase/Vercel capabilities, anticipated request volume,
+quotas, retention and cost thresholds. The requirement is no additional paid
+subscriptions/upgrades at anticipated usage; verify feasibility rather than
+assuming unlimited free usage. Do not automatically upgrade infrastructure.
+
+### 12B — Internal campaign and tracking-link management
+
+Add Campaigns & Tracking within the existing grouped Sales navigation and internal
+client detail pages where practical. Implement the supplied campaign fields,
+types, draft/active/archived states, ownership filters, notes, creator/timestamps,
+and multiple links per campaign with names, destination types and placements.
+
+Public links use `https://go.krtrlocal.tv/{campaign-slug}/{link-slug}`. Destinations
+remain editable while activated public identifiers stay permanent. Prevent
+renaming, deleting or reusing activated URLs; audit changes. Archiving campaigns
+or clients must not silently break links, and campaign dates are informational
+unless an explicit future policy says otherwise. Disabling an activated link
+requires confirmation explaining its impact on distributed printed materials.
+
+### 12C — Independent public redirects and UTM attribution
+
+Build the lightweight Cloudflare Worker at `go.krtrlocal.tv`: HTTPS, HTTP 302,
+no browser/CDN caching of redirect responses, validated stored HTTP/HTTPS targets,
+no arbitrary public destination parameters and no tracking-domain redirect loops.
+Invalid/disabled links receive a branded error page with a KRTRLocal.tv link.
+Resolve destinations independently of Sales Portal availability wherever practical;
+use Worker secrets and narrow database access/functions, not browser credentials
+or unrestricted privileged access.
+
+Support all five supplied UTM fields. Define collision/override behavior explicitly
+while preserving unrelated query parameters and fragments. Website attribution
+can use the destination site's Google Analytics; external social redirects do
+not require GA and must not claim follows or conversions.
+
+### 12D — Privacy-conscious analytics and operational resilience
+
+Record unique event IDs, campaign/link IDs, UTC timestamps, sanitized referrers,
+reasonable device/browser categories and suspected automated-traffic indicators.
+Optional coarse country/region/OS categories must remain privacy-conscious.
+Never persist raw IPs, precise location, PII, fingerprints, unnecessary raw headers
+or sensitive referrer query parameters. Exclude HEAD and clearly non-visitor
+requests from primary metrics; distinguish total from estimated human requests.
+A request is not a unique visitor, confirmed QR scan, follower or conversion.
+
+Use asynchronous recording (`waitUntil` where appropriate); analytics failure
+must not block a valid redirect. Define database-outage behavior, privacy-safe
+logs, retention/deletion, backup/recovery and quota monitoring. Preserve printed
+URLs through application deployments and client archival/deletion. Display UTC
+records in America/Chicago, including correct date-range boundaries.
+
+### 12E — Local QR generation and downloads
+
+Use an open-source library, with no external/paid QR API. Encode permanent tracking
+URLs, not editable final destinations. Provide previews, URL copying, PNG and true
+vector SVG downloads, adjustable resolution, black-on-white defaults, optional
+transparency, proper quiet zones and configurable error correction. Default PNG
+is at least 1200 × 1200. Give contrast/quiet-zone guidance for transparent exports.
+
+### 12F — Internal dashboards and secure CSV exports
+
+Build global, campaign and client aggregate views for requests, estimated humans,
+active campaigns/links, activity over time, top campaigns/links, destination types,
+placements and internal/client ownership. Include the supplied date presets,
+custom ranges, client/type/status filters and human/all-request selection.
+Aggregate in the database rather than downloading raw event history to browsers.
+
+Export link/campaign histories and campaign/client/global summaries, respecting
+all authorization, date and ownership filters. Include relevant non-sensitive
+fields and neutralize spreadsheet formulas in configurable text. Client-specific
+views/exports must never include another client's records. No public raw analytics
+or public administrative endpoints.
+
+### 12G — Internal flyer pilot, verification and handoff
+
+After implementation, create KRTR Local Community Flyers (`flyer`) idempotently:
+Internal ownership, no client, Community Flyers type, with the supplied description.
+Verify the destinations before activation; retain these exact requested mappings:
+
+| Tracking path | Destination |
+| --- | --- |
+| `/flyer/web` | `https://krtrlocal.tv/` |
+| `/flyer/fb` | `https://www.facebook.com/KRTRLocal` |
+| `/flyer/ig` | `https://www.instagram.com/krtr_local/` |
+| `/flyer/tt` | `https://www.tiktok.com/@krtr.local` |
+
+The website link uses `utm_source=community_flyer`, `utm_medium=qr`,
+`utm_campaign=audience_growth`, `utm_content=website`. Generate PNG/SVG QR exports
+for all four links and test real scanning/redirects end to end.
+
+Verify permissions/cross-client isolation, database-side aggregation, filters,
+CSV safety, UTMs, disabled/invalid targets, bot/HEAD handling, analytics-failure
+resilience, destination edits and campaign/client archival without breaking
+printed links. Retain development/production separation. Provide schema/source
+changes, environment/secrets requirements, Worker/DNS/custom-domain instructions,
+backup/retention guidance, quota/cost thresholds, actual test/deployment evidence,
+limitations and any remaining user actions. Never claim unperformed deployment
+or end-to-end tests.
+
+### Explicit exclusions and future readiness
+
+No commercial products, catalogue entries, packages, rates, invoices, Stripe or
+subscription changes, entitlements, usage billing, client self-service/access,
+automated client reports, expense/CPA/conversion tracking, branded QR customization
+or extra/custom domains in this phase. Preserve the attachment's future-expansion
+list as architecture considerations only. KRTR tests the internal module before
+choosing a commercial offer. Required paid services, destructive database changes
+or material architectural departures require Dan's decision when this chunk is
+resumed; none are authorized now.

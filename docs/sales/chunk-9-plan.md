@@ -62,7 +62,11 @@ Validation: navigation boundary/date tests, existing financial privacy tests,
 Stripe tests and production build. The update is deployed to Sales only.
 
 
-## Remaining connected acceptance before live enablement
+## Connected acceptance checklist before live enablement
+
+Status December 3, 2026: Dan reported Chunk 9 testing complete. The checklist
+below is retained as the coverage record; it is not a claim that the agent
+independently observed every manual scenario. Live Stripe setup remains next.
 
 Completed: TEST-3 captured $25 once; both Stripe success webhooks processed;
 Sales return verified; $1.03 processor fee recorded separately; test inventory
@@ -82,7 +86,7 @@ These local tests do not establish connected acceptance for every scenario below
   twelve-month term and installment behavior. If delayed payment methods are
   enabled, verify pending status and eventual success/failure before live use.
 
-After these tests, finish live-account readiness, restricted runtime credentials,
+Next, finish live-account readiness, restricted runtime credentials,
 required live webhook and connection verification, then explicitly enable live
 checkout. Live settings work is distinct from sandbox acceptance; no real money
 movement is authorized by this checklist. Chunk 9.5 remains on hold, Chunk 10
