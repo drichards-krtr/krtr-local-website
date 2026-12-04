@@ -1,0 +1,16 @@
+{
+  "name": "krtr-sales-tracking",
+  "main_module": "worker.mjs",
+  "compatibility_date": "2026-12-04",
+  "bindings": [
+    {"type":"plain_text","name":"PUBLIC_HOST","text":"go.krtrlocal.tv"},
+    {"type":"plain_text","name":"SUPABASE_URL","text":"https://vhmvhfhzklqrtaowiqkh.supabase.co"}
+  ],
+  "required_secrets": ["SUPABASE_ANON_KEY","TRACKING_ACCESS_TOKEN"],
+  "observability": {
+    "enabled":true,
+    "redact_query_string":true,
+    "logs":{"enabled":true,"invocation_logs":false,"head_sampling_rate":1},
+    "traces":{"enabled":true,"persist":false,"head_sampling_rate":0.01}
+  }
+}

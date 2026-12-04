@@ -9,9 +9,10 @@ export default async function ProtectedLayout({children}:{children:React.ReactNo
  let links=[{href:'/dashboard',label:'Home'}];let groups:NavGroup[]=[];
  if(!isSalesStaff&&!isProductionAgent){
   const workspace=await customerWorkspace();
-  links=workspace.links.filter(l=>['/dashboard','/billing','/quotes','/customers'].includes(l.href));
-  groups=[{id:'campaigns',label:'Campaigns',links:workspace.links.filter(l=>!['/dashboard','/billing','/quotes','/customers'].includes(l.href))}];
+  links=workspace.links.filter(l=>['/dashboard','/billing','/quotes'].includes(l.href));
+  groups=[{id:'campaigns',label:'Campaigns',links:workspace.links.filter(l=>!['/dashboard','/billing','/quotes','/customers'].includes(l.href))},{id:'account',label:'Account',links:[{href:'/customers',label:'Your organizations'},{href:'/email-preferences',label:'Email preferences'},{href:'/contact-sales',label:'Contact your salesperson'}]}];
  }else{
+  const {data:trackingScope}=await identity.supabase.rpc('sales_tracking_context');
   const {data:chamberScope}=await identity.supabase.rpc('sales_chamber_admin_scope');
   const chamberAdmin=chamberScope?.owner===true||chamberScope?.districts?.length>0;
   groups=[
@@ -23,6 +24,7 @@ export default async function ProtectedLayout({children}:{children:React.ReactNo
    ]:[]},
    {id:'campaigns',label:isProductionAgent?'Production':'Campaigns',links:[
     {href:'/assets',label:'Assets & approvals'},
+    ...(trackingScope?.has_access?[{href:'/tracking',label:'Campaigns & tracking'}]:[]),
     ...(!isProductionAgent?[{href:'/campaigns',label:'Campaign readiness'},
      {href:'/website',label:'Website advertising'},{href:'/broadcast',label:'Broadcast fulfillment'},
      {href:'/reporting',label:'Results & reporting'},{href:'/operations',label:'Changes & renewals'}]:[]),
@@ -37,7 +39,7 @@ export default async function ProtectedLayout({children}:{children:React.ReactNo
     ...(isSalesStaff?[{href:'/settings/commercial',label:'Commercial settings'}]:[]),
     ...(isOwner?[{href:'/settings/regions',label:'Regions & assignments'},
      {href:'/settings/access',label:'Staff access'},{href:'/settings/finance',label:'Finance settings'},
-     {href:'/settings/payments',label:'Stripe payments'}]:[]),
+     {href:'/settings/payments',label:'Stripe payments'},{href:'/settings/email',label:'Client email setup'}]:[]),
     {href:'/sandbox',label:'Test workspace'},
    ]},
   ];

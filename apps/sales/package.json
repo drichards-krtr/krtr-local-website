@@ -11,19 +11,25 @@
     "test:smoke": "node tests/smoke.mjs"
   },
   "dependencies": {
+    "@react-email/render": "2.3.1",
     "@supabase/ssr": "^0.12.5",
     "@supabase/supabase-js": "^2.48.1",
     "next": "16.4.6",
+    "qrcode": "1.5.4",
     "react": "18.2.0",
     "react-dom": "18.2.0",
+    "react-email": "6.11.18",
     "sharp": "0.35.5",
-    "stripe": "23.2.0"
+    "stripe": "23.2.0",
+    "svix": "2.11.2"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.14",
     "@types/node": "^26.3.0",
+    "@types/qrcode": "1.5.6",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
+    "jsqr": "1.4.0",
     "typescript": "^5.5.4"
   }
 }

@@ -45,3 +45,5 @@ header .portal-nav-panel a:hover,header .portal-nav-panel a:focus-visible { back
 @media(max-width:700px) { .portal-nav-group { position:static; } header .portal-nav { position:relative; gap:8px 14px; } .portal-nav-panel { top:100%; left:0; width:100%; max-width:none; max-height:65vh; overflow-y:auto; } .portal-signout { margin-left:0; } }
 
 .item-table { overflow-x:auto; } .item-table table { border-collapse:collapse; width:100%; } .item-table th,.item-table td { padding:12px 8px; text-align:left; border-bottom:1px solid #d4dfe2; vertical-align:top; } .item-table th:first-child { min-width:220px; } .item-table input { width:120px; } .item-table textarea { min-width:220px; }
+
+.tracking-chart-row{display:grid;grid-template-columns:7rem minmax(0,1fr) 5rem;align-items:center;gap:.75rem;margin:.4rem 0}.tracking-bar{height:1rem;background:#087c80;min-width:0;border-radius:.2rem}.tracking-chart-row strong{text-align:right}

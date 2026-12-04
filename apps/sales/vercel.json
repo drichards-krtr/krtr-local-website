@@ -21,6 +21,14 @@
     {
       "path": "/api/jobs/broadcast",
       "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/jobs/client-emails",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/jobs/tracking-retention",
+      "schedule": "20 10 * * *"
     }
   ]
 }

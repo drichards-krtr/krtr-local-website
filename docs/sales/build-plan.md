@@ -118,22 +118,21 @@ navigation, small-screen usability and access to every permitted destination.
 10. **Launch verification:** required four-Tuesday acceptance scenario, paid
     artwork scenario, Chamber handoff/cutover regression, complete edge cases,
     evidence and operational instructions. Not yet started as a dedicated chunk;
-    ready to begin: Dan completed Chunk 9.5 testing December 4, 2026.
-11. **Additional features — deferred:** salesperson-specific client emails,
+    on hold for a genuine client use case after Chunk 9.5 acceptance December 4, 2026.
+11. **Additional features — implemented:** salesperson-specific client emails,
     automatic document notifications with client preferences, and an in-portal
-    contact form. Detailed requirements are recorded below. Start this work only
-    when Dan explicitly resumes Chunk 11 at a later date, after Chunk 9.5.
-12. **Campaigns & Tracking — deferred / not started:** internal marketing campaigns,
+    contact form. Detailed requirements are recorded below. Dan resumed this work December 4.
+12. **Campaigns & Tracking — implemented:** internal marketing campaigns,
     permanent tracking links at `go.krtrlocal.tv`, downloadable QR codes,
     privacy-conscious request analytics, internal client association, dashboards
     and exports. See sub-chunks below and the [complete supplied request](./chunk-12-feature-request.md).
-    Dan explicitly directed that implementation must not start now.
+    Dan subsequently authorized implementation alongside Chunk 11.
 
 
-Updated sequence: Chunks 8, 9 and 9.5 are complete. Next is Chunk 10 launch
-verification; Chunk 11 remains deferred email
-features. Chunk 12 is separately deferred and is not a prerequisite for live Stripe
-or the existing Sales launch.
+Updated December 4: Chunks 8, 9 and 9.5 are complete. Chunk 10 remains on hold
+for a genuine client use case. Dan explicitly authorized Chunks 11 and 12; their
+implementation and operations are recorded in [the handoff](./chunk-11-12-setup.md).
+Earlier deferral notes below are historical and superseded by that authorization.
 Chunk 9.6 navigation cleanup is independent of custom-work acceptance.
 Dan restored this separation on November 30, 2026. Chunk 6B precedes Chunk 7;
 it does not depend on Stripe and does not define a new catalogue price or billing
@@ -202,13 +201,11 @@ eligibility, credits/refunds, immutable commission and TEST isolation. Existing
 advertising, Chamber, operations and Stripe checks remain passing. Connected
 customer acceptance was subsequently completed by Dan on December 4, 2026. No
 real customer charge or custom quote was fabricated by the agent for verification.
-Chunk 10 is ready to begin; Chunks 11 and 12 remain deferred.
+Chunk 10 is on hold for a genuine client use case; Chunks 11 and 12 are implemented.
 
-## Chunk 11 additional features — saved for later
+## Chunk 11 additional features — implemented December 4, 2026
 
-Status: requested November 30, 2026; **on hold / deferred; not started**. Document these requirements
-now without changing email behavior, provisioning senders, modifying Vercel
-environment variables, sending emails or deploying application changes.
+Status: resumed and implemented December 4, 2026. See [the handoff](./chunk-11-12-setup.md).
 
 ### Salesperson sender identity and setup
 
@@ -265,9 +262,8 @@ environment variables, sending emails or deploying application changes.
 Before live launch, retain the required four-Tuesday acceptance scenario, paid
 artwork scenario, Chamber handoff/cutover regression, complete edge cases,
 evidence and operational instructions. Its Chunk 9.5 prerequisite was satisfied
-December 4, 2026; Chunk 10 is ready to begin but is not yet executed.
-Chunk 11 email enhancements are deferred
-and do not replace this gate. Live Stripe enablement and real campaign acceptance
+December 4, 2026; Chunk 10 is on hold for a genuine client use case.
+Chunk 11 email enhancements do not replace this gate. Live Stripe enablement and real campaign acceptance
 remain distinct from the completed sandbox checkout test.
 
 Security, audits, meaningful tests and recovery are part of each chunk. Test
@@ -277,13 +273,11 @@ No customer billing, external service provisioning or live advertising occurs
 as part of the foundation build.
 
 
-## Chunk 12 Campaigns & Tracking — deferred, not started
+## Chunk 12 Campaigns & Tracking — implemented December 4, 2026
 
-Added December 3, 2026. Authority: the [complete supplied feature request](./chunk-12-feature-request.md),
-including its acceptance and handoff requirements. The attachment's implementation
-instructions apply only when Dan explicitly resumes this chunk. This update
-creates planning documents only: no campaigns, tracking links, DNS records,
-Workers, database changes, QR artifacts, accounts or paid services are created.
+Added December 3; resumed December 4, 2026. The [original supplied request](./chunk-12-feature-request.md)
+is preserved as received. Later chat authorization supersedes its original deferral.
+See [the implementation and operations guide](./chunk-11-12-setup.md).
 
 The initial audience is authorized KRTR internal personnel. Existing Sales client
 logins continue to function, but clients receive no access to this new module.

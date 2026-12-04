@@ -1,8 +1,9 @@
 "use client";
+import {authDestination} from "@/lib/redirects.mjs";
 import { useState, type FormEvent } from "react";
 import { createSalesBrowserClient } from "@/lib/browser";
 import { getSalesSiteUrl } from "@/lib/env";
-export default function AuthForm({ mode }: { mode: "login" | "reset" | "password" }) {
+export default function AuthForm({ mode,next }: { mode: "login" | "reset" | "password";next?:string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
@@ -27,7 +28,7 @@ export default function AuthForm({ mode }: { mode: "login" | "reset" | "password
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        window.location.assign("/dashboard");
+        window.location.assign(authDestination(next));
       }
     } catch (error) { setFailed(true); setMessage(error instanceof Error ? error.message : "Unable to complete this request."); }
     finally { setBusy(false); }

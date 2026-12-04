@@ -64,7 +64,7 @@ export async function inviteCustomer(form: FormData) {
  const { data: company } = await supabase.from("sales_organizations").select("company_name,is_test").eq("id", org).single();
  let sendError: string | null = null;
  try {
-  const providerId = await sendInvitationEmail({ id, email, company: (company?.is_test?"[TEST CUSTOMER] ":"")+(company?.company_name || "your organization"), url: `${getSalesSiteUrl()}/invite?token=${token}` });
+  const providerId = await sendInvitationEmail({ id, email, organizationId:org,company: (company?.is_test?"[TEST CUSTOMER] ":"")+(company?.company_name || "your organization"), url: `${getSalesSiteUrl()}/invite?token=${token}` });
   const outcome = await admin.rpc("sales_record_invitation_email", { p_id: id, p_status: "sent", p_provider_id: providerId });
   if (outcome.error) sendError = "Email sent, but its status could not be saved. Check the invitation before reissuing.";
  } catch (e) {

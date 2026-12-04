@@ -1,0 +1,4 @@
+import {receiveClientEmailEvent} from '@/lib/client-email';
+import {EmailWebhookError} from '@/lib/client-email-core.mjs';
+export const runtime='nodejs';
+export async function POST(request:Request){if(Number(request.headers.get('content-length')||0)>1000000)return Response.json({error:'Request too large'},{status:413});const body=await request.text();if(Buffer.byteLength(body)>1000000)return Response.json({error:'Request too large'},{status:413});try{await receiveClientEmailEvent(body,{'svix-id':request.headers.get('svix-id')||'','svix-timestamp':request.headers.get('svix-timestamp')||'','svix-signature':request.headers.get('svix-signature')||''});return Response.json({received:true});}catch(error){return Response.json({error:'Email verification or recording failed.'},{status:error instanceof EmailWebhookError?400:503});}}

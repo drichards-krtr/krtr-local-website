@@ -34,8 +34,11 @@ export default async function Customer({ params, searchParams }: { params: Promi
  const expansion = results[8].data || [];
  const ownership = results[9].data || [];
  const salesContact = results[10].data?.[0];
+ const {data:trackingClients}=isSalesStaff?await supabase.rpc('sales_tracking_clients'):{data:[]};
+ const canTrack=(trackingClients||[]).some((o:{id:string})=>o.id===id);
  const memberName=(userId:string)=>userId===user.id ? "You" : memberNames.find((m:{id:string;display_name:string|null})=>m.id===userId)?.display_name || userId;
- return <>{org.is_test&&<p className="notice">TEST CUSTOMER · Permanent test data. No live advertising or payable commission. <Link href="/sandbox">Open test workspace</Link></p>}<Link href="/customers">All organizations</Link><h1>{org.company_name}</h1>{isSalesStaff&&<Link href={`/quotes/new?organization=${id}`}>Create quote</Link>}<Notice {...query} />
+ return <>{org.is_test&&<p className="notice">TEST CUSTOMER · Permanent test data. No live advertising or payable commission. <Link href="/sandbox">Open test workspace</Link></p>}<Link href="/customers">All organizations</Link><h1>{org.company_name}</h1>{isSalesStaff&&<Link href={`/quotes/new?organization=${id}`}>Create quote</Link>}<Notice {...query} />{!isSalesStaff&&<p><Link href={`/contact-sales?organization=${id}`}>Contact your salesperson</Link> · <Link href="/email-preferences">Email preferences</Link></p>}
+ {canTrack&&<section className="card"><h2>Campaigns &amp; Tracking</h2><p><Link href={`/tracking?client=${id}`}>View this client’s marketing campaigns and performance</Link></p></section>}
  <div className="row">{districts.map(d=><span className="badge" key={d.district_key}>{d.district_key.toUpperCase()}</span>)}</div>
  {salesContact && <p>Your salesperson: {salesContact.display_name || "KRTR sales"}{salesContact.email && <> · <a href={`mailto:${salesContact.email}`}>{salesContact.email}</a></>}</p>}
  {!isSalesStaff && <p className="notice">Campaigns, artwork, agreements, and invoices will become available in later build chunks. Your account permissions are active now.</p>}
