@@ -147,7 +147,7 @@ never production DNS or secrets. TEST client campaigns cannot activate public li
 
 ## Verification
 
-197 regression checks passed, then the additional QR decoder test passed for all
+All 198 regression checks passed, including QR decoding for all
 16 URL/error-correction combinations. Production build and TypeScript checks passed.
 Coverage includes scopes, client isolation, permanent URLs, archive/disable behavior,
 destination edits, UTMs, dates, CSV safety, event deduplication, bot distinction,
@@ -156,6 +156,40 @@ and signed webhook verification. Private deny-all RLS and intentionally callable
 SECURITY DEFINER advisor notices were reviewed: the new anonymous functions require
 the dedicated Worker token. Existing leaked-password protection warning is unchanged.
 
-Release evidence is appended after deployment. Physical print/phone scanning and
+Physical print/phone scanning and
 actual future client mail receipt remain acceptance activities. No ad-hoc real-client
 email was sent for testing.
+
+## Connected release evidence — December 4, 2026
+
+- Code commit 877710000c8ceeee5045ed1aa51024cead160da6 was pushed to main.
+- Sales production deployment dpl_CzMo4EUNo1x8PNxgA5VaD64zE6k1 reached READY
+  and is assigned to sales.krtrlocal.tv. Main/CMS and NRCS builds were CANCELED
+  by their existing ignore guards for that exact commit.
+- Sales-only migrations 20261204174119_client_email_workflows and
+  20261204174125_campaigns_tracking were applied successfully; local filenames
+  match hosted migration versions.
+- Cloudflare Worker upload de90423ab31e482a88ac56a5e27eb0ef serves the custom
+  domain. Read-back confirmed secret bindings, query redaction, disabled invocation
+  logs and non-persisted request traces.
+- All four live flyer URLs returned correct uncached 302s. An invalid link returned
+  404. HEAD returned 302 without increasing event counts; an arbitrary incoming
+  destination query did not alter the configured redirect.
+- Owner-scoped live database reports show one campaign, four requests, zero estimated
+  humans and four history rows. These are labeled automated verification requests.
+- Protected tracking, QR/export, preferences, contact and owner setup routes redirect
+  unsigned visitors to login. Both new job endpoints reject unauthorized calls (401).
+- The deployed Resend endpoint accepted a correctly signed ignored verification
+  event (200) and rejected a bad signature (400), without sending mail or adding
+  a fabricated delivery record. The new signing secret is configured in Production.
+- Automatic email processing is enabled; owner sender is ready. Initial outbox
+  count is zero, confirming no historical documents were backfilled.
+- Eight initial flyer artifacts were generated at
+  C:/Users/Dan/Downloads/KRTR-Flyer-QR (web/fb/ig/tt, PNG and SVG). Portal downloads
+  provide the same permanent URLs and can be regenerated at any time.
+- Authenticated visual browser verification was unavailable because the current
+  Windows browser does not support the computer-use URL policy. No authentication
+  was bypassed. Automated application/database tests and deployed route/service
+  checks passed; do not interpret them as completed client UI acceptance.
+
+No new manual DNS, Vercel or Resend setup is required from Dan for this release.
