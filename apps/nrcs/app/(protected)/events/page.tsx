@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { requireNrcsStaff } from "@/lib/auth";
 import { hasNrcsRoleAtLeast } from "@/lib/roles";
 import { getNrcsDistrictContext } from "@/lib/districts";
-import { formatNaiveDateTime } from "@/lib/localDates";
+import { formatNaiveDateTime, getDateTextInTimeZone } from "@/lib/localDates";
 import { createNrcsServiceClient } from "@/lib/server";
 import { syncNrcsEventById } from "@/lib/eventSyncServer";
 
@@ -156,6 +156,11 @@ export default async function NrcsEventsPage({
     query = query.eq("status", status === "upcoming" ? "published" : status);
   }
   if (startDate) query = query.gte("start_at", `${startDate}T00:00:00`);
+  if ((status === "published" || status === "upcoming") && !startDate && !endDate) {
+    const timezone = allowedDistricts.find((district) => district.district_key === districtKey)?.timezone;
+    const today = getDateTextInTimeZone(new Date(), timezone);
+    query = query.or(`start_at.gte.${today}T00:00:00,end_at.gte.${today}T00:00:00`);
+  }
   if (endDate) query = query.lt("start_at", `${nextDate(endDate)}T00:00:00`);
 
   const { data, error, count } = dateError

@@ -10,6 +10,7 @@ import {
   getDescendantSlugs,
 } from "@/lib/tags";
 import { findPublicTag } from "@/lib/publicTaxonomy";
+import { storyListSize } from "@/lib/storyListSize";
 
 
 type Story = {
@@ -21,8 +22,9 @@ type Story = {
   published_at: string | null;
 };
 
-export default async function TagPage({ params, districtKey }: { params: Promise<{ slug: string }>; districtKey: DistrictKey }) {
+export default async function TagPage({ params, districtKey, storyCount }: { params: Promise<{ slug: string }>; districtKey: DistrictKey; storyCount?: string | string[] }) {
   const { slug } = await params;
+  const count = storyListSize(storyCount, 30);
 
   const districtUcsdTag = districtKey === "dlpc" ? "ucsd" : districtKey === "vs" ? "vscsd" : "bcsd";
   const districtSchoolChildren =
@@ -63,7 +65,8 @@ export default async function TagPage({ params, districtKey }: { params: Promise
     .or(publishVisibilityFilter)
     .overlaps("tags", tagFilters)
     .order("published_at", { ascending: false })
-    .limit(30);
+    .order("id")
+    .limit(count + 1);
 
   if (error) {
     console.error("[TagPage] story query failed", { tag: slug, error });
@@ -106,14 +109,17 @@ export default async function TagPage({ params, districtKey }: { params: Promise
         <h1 className="mb-3 text-2xl font-semibold">{tag.label}</h1>
         {stories.length > 0 ? (
           <div className="grid gap-4">
-            {stories.map((story) => (
-              <StoryRow key={story.id} story={story} />
+            {stories.slice(0, count).map((story, index) => (
+              <div key={story.id} id={`category-story-${index}`} className="scroll-mt-6"><StoryRow story={story} /></div>
             ))}
           </div>
         ) : (
           <p className="rounded bg-white p-4 text-sm text-neutral-600">
             No published stories found for this tag yet.
           </p>
+        )}
+        {stories.length > count && count < 900 && (
+          <a href={`/tags/${encodeURIComponent(slug)}?stories=${count + 30}#category-story-${count}`} className="mt-4 inline-block rounded border bg-white px-4 py-2 text-sm font-semibold">Load more stories</a>
         )}
       </section>
     </main>

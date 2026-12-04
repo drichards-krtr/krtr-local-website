@@ -32,7 +32,10 @@ function withResolvedStoryImage(story: Story): Story {
   return { ...story, image_url: story.image_url || articleImage };
 }
 
+import { storyListSize } from "@/lib/storyListSize";
+
 type HomePageContentProps = {
+  storyCount?: string | string[];
   siteScopeKey: SiteScopeKey;
   debug?: boolean;
   showDistrictBanners?: boolean;
@@ -81,7 +84,7 @@ async function getSlotStories(siteScopeKey: string) {
   return { storiesById, slots: slots || [] };
 }
 
-async function getRecentStories(siteScopeKey: string, skipIds: string[]) {
+async function getRecentStories(siteScopeKey: string, skipIds: string[], count: number) {
   const supabase = createPublicClient();
   const publishVisibilityFilter = `published_at.is.null,published_at.lte.${new Date().toISOString()}`;
   const { data, error } = await supabase
@@ -91,7 +94,8 @@ async function getRecentStories(siteScopeKey: string, skipIds: string[]) {
     .eq("status", "published")
     .or(publishVisibilityFilter)
     .order("published_at", { ascending: false })
-    .limit(16);
+    .order("id")
+    .limit(count + skipIds.length + 1);
 
   if (error) {
     console.error("[HomePageContent:getRecentStories] Supabase query failed", error);
@@ -108,7 +112,8 @@ async function getRecentStories(siteScopeKey: string, skipIds: string[]) {
       .eq("status", "published")
       .or(publishVisibilityFilter)
       .order("created_at", { ascending: false })
-      .limit(16);
+      .order("id")
+      .limit(count + skipIds.length + 1);
 
     if (fallbackError) {
       console.error(
@@ -169,6 +174,7 @@ export default async function HomePageContent({
   trackAds = true,
   deferAds = false,
   previewBanner,
+  storyCount,
 }: HomePageContentProps) {
   const [{ storiesById, slots }, activeNomination, activeVotingSession, latestDaily, priorityAlert] =
     await Promise.all([
@@ -201,7 +207,8 @@ export default async function HomePageContent({
     ...(heroStory?.id ? [heroStory.id] : []),
     ...topStories.map((story) => story.id),
   ];
-  const recentStories = await getRecentStories(siteScopeKey, skipIds);
+  const count = storyListSize(storyCount, 16);
+  const recentStories = await getRecentStories(siteScopeKey, skipIds, count);
   const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
     ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).host
     : "missing";
@@ -304,8 +311,8 @@ export default async function HomePageContent({
       <section className="mb-8">
         <h2 className="mb-3 text-lg font-semibold">Recent Stories</h2>
         <div className="grid gap-4">
-          {recentStories.map((story) => (
-            <StoryRow key={story.id} story={story} />
+          {recentStories.slice(0, count).map((story, index) => (
+            <div key={story.id} id={`recent-story-${index}`} className="scroll-mt-6"><StoryRow story={story} /></div>
           ))}
           {recentStories.length === 0 && (
             <p className="rounded bg-white p-4 text-sm text-neutral-600">
@@ -313,6 +320,9 @@ export default async function HomePageContent({
             </p>
           )}
         </div>
+        {recentStories.length > count && count < 900 && (
+          <a href={`/?stories=${count + 16}#recent-story-${count}`} className="mt-4 inline-block rounded border bg-white px-4 py-2 text-sm font-semibold">Load more stories</a>
+        )}
       </section>
 
       {trackAds&&<SalesPlacement product="P03"/>}

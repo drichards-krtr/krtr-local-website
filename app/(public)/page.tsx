@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export default async function HomePage({
   searchParams: searchParamsPromise,
 }: {
-  searchParams?: Promise<{ debug?: string }>;
+  searchParams?: Promise<{ debug?: string; stories?: string | string[] }>;
 }) {
   const searchParams = await searchParamsPromise;
   const siteScopeKey = await getCurrentDistrictKey();
@@ -14,6 +14,7 @@ export default async function HomePage({
     <HomePageContent
       siteScopeKey={siteScopeKey}
       debug={searchParams?.debug === "1"}
+      storyCount={searchParams?.stories}
     />
   );
 }

@@ -3,15 +3,15 @@ export const CALENDAR_QUERY_KEYS = new Set([
   "weeks", "selected_event", "include_school_sports", "from", "to",
 ]);
 const STATIC_VIEWS = new Set(["about", "advertise", "termsprivacy", "festival-of-trails", "vote", "weather", "watch-live"]);
-const DYNAMIC_PREFIXES = new Set(["api", "cms", "_next", "stories", "article-cache", "public-cache", "nominations", "submit-story", "tags", "calendar", "garage-sales"]);
+const DYNAMIC_PREFIXES = new Set(["api", "cms", "_next", "stories", "article-cache", "public-cache", "nominations", "submit-story", "tags", "calendar", "garage-sales", "search"]);
 
 export function publicCacheDestination(pathname: string, query: URLSearchParams) {
   const segments = pathname.split("/").filter(Boolean);
   if (!segments.length) {
-    if (query.get("debug") === "1") return null;
+    if (query.get("debug") === "1" || query.has("stories")) return null;
     return { view: "home", parts: [] as string[] };
   }
-  if (segments.length === 2 && segments[0] === "tags") return { view: "tag", parts: [segments[1]] };
+  if (segments.length === 2 && segments[0] === "tags") return query.has("stories") ? null : { view: "tag", parts: [segments[1]] };
   if (segments.length !== 1) return null;
   const name = segments[0];
   if (name === "calendar" || name === "garage-sales") {
