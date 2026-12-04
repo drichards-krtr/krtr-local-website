@@ -106,7 +106,7 @@ future Stripe sandbox payments without enabling card checkout early.
 website building and social media management, without placing ads on or changing
 KRTR Local's website/social channels. Initial requirements were agreed December 1,
 2026. Dan subsequently authorized implementation and commit/push. Implemented;
-custom-work customer acceptance remains before Chunks 10 and 11. See below.
+Dan reported custom-work testing complete December 4, 2026. Chunk 9.5 is complete.
 
 **9.6. Nav Cleanup — implemented and deployed December 1, 2026:** replaced
 the crowded link bar with intuitive dropdown groups.
@@ -118,7 +118,7 @@ navigation, small-screen usability and access to every permitted destination.
 10. **Launch verification:** required four-Tuesday acceptance scenario, paid
     artwork scenario, Chamber handoff/cutover regression, complete edge cases,
     evidence and operational instructions. Not yet started as a dedicated chunk;
-    on hold pending Chunk 9.5.
+    ready to begin: Dan completed Chunk 9.5 testing December 4, 2026.
 11. **Additional features — deferred:** salesperson-specific client emails,
     automatic document notifications with client preferences, and an in-portal
     contact form. Detailed requirements are recorded below. Start this work only
@@ -130,8 +130,8 @@ navigation, small-screen usability and access to every permitted destination.
     Dan explicitly directed that implementation must not start now.
 
 
-Updated sequence: Chunks 8 and 9 are complete. Next are Chunk 9.5 customer
-acceptance, Chunk 10 launch verification, and Chunk 11 deferred email
+Updated sequence: Chunks 8, 9 and 9.5 are complete. Next is Chunk 10 launch
+verification; Chunk 11 remains deferred email
 features. Chunk 12 is separately deferred and is not a prerequisite for live Stripe
 or the existing Sales launch.
 Chunk 9.6 navigation cleanup is independent of custom-work acceptance.
@@ -139,7 +139,7 @@ Dan restored this separation on November 30, 2026. Chunk 6B precedes Chunk 7;
 it does not depend on Stripe and does not define a new catalogue price or billing
 policy. It has its own verified-deployment and explicit-retirement approval gate.
 
-## Chunk 9.5 custom work — implemented, customer acceptance pending
+## Chunk 9.5 custom work — complete
 
 Dan authorized the build after initially deferring it. The itemized proposal,
 signing, invoice, payment/receipt and commission integration are implemented.
@@ -200,8 +200,9 @@ quantity rounding, tax/version freeze, signing permission, no invoice on draft,
 Additional Terms approval, no ad inventory/broadcast placement, Stripe checkout
 eligibility, credits/refunds, immutable commission and TEST isolation. Existing
 advertising, Chamber, operations and Stripe checks remain passing. Connected
-customer acceptance is still required; no real customer charge or custom quote
-was fabricated for verification. Chunk 10/11 remain on hold as previously directed.
+customer acceptance was subsequently completed by Dan on December 4, 2026. No
+real customer charge or custom quote was fabricated by the agent for verification.
+Chunk 10 is ready to begin; Chunks 11 and 12 remain deferred.
 
 ## Chunk 11 additional features — saved for later
 
@@ -263,7 +264,8 @@ environment variables, sending emails or deploying application changes.
 
 Before live launch, retain the required four-Tuesday acceptance scenario, paid
 artwork scenario, Chamber handoff/cutover regression, complete edge cases,
-evidence and operational instructions. Chunk 9.5 must be completed first.
+evidence and operational instructions. Its Chunk 9.5 prerequisite was satisfied
+December 4, 2026; Chunk 10 is ready to begin but is not yet executed.
 Chunk 11 email enhancements are deferred
 and do not replace this gate. Live Stripe enablement and real campaign acceptance
 remain distinct from the completed sandbox checkout test.
