@@ -15,6 +15,9 @@ export type DeskParams = {
   page?: string;
   error?: string;
   entry?: string;
+  update?: string;
+  storyQuery?: string;
+  assignmentSaved?: string;
 };
 type Mode = "assignments" | "radar";
 type Entry = {
@@ -88,6 +91,29 @@ export default async function NrcsAssignmentDesk({ mode, params }: { mode: Mode;
     producer && !radar ? supabase.rpc("nrcs_assignment_owners", { p_district: districtKey }) : null,
   ]);
   const owners: { id: string; name: string }[] = ownerResult?.data ?? [];
+  const canUpdateAssignment = producer && !radar;
+  const showUpdateAssignment = canUpdateAssignment && params.update === "1";
+  const returnUrl = page > 1 ? `${base}&page=${page}` : base;
+  const storyTerm = typeof params.storyQuery === "string" ? params.storyQuery.trim().slice(0, 150) : "";
+  const storyPattern = storyTerm.replace(/[\\%_*]/g, "\\$&");
+  const storyQuery = supabase.from("nrcs_stories").select("id,title,created_by")
+    .eq("district_key", districtKey).order("created_at", { ascending: false }).order("id").limit(storyTerm ? 50 : 10);
+  const storyResult = showUpdateAssignment
+    ? await (storyTerm ? storyQuery.ilike("title", `%${storyPattern}%`) : storyQuery)
+    : null;
+
+  async function updateAssignment(form: FormData) {
+    "use server";
+    await requireNrcsStaff("producer");
+    const story = String(form.get("story") || "");
+    const owner = String(form.get("owner") || "");
+    if (!story || !owner) redirect(`${returnUrl}&error=${encodeURIComponent("Choose a story and an owner.")}`);
+    const db = await createNrcsServerClient();
+    const { error } = await db.rpc("nrcs_update_story_assignment", {
+      p_district: districtKey, p_story: story, p_owner: owner,
+    });
+    redirect(error ? `${returnUrl}&error=${encodeURIComponent(error.message)}` : `${returnUrl}&assignmentSaved=1`);
+  }
 
   async function create(form: FormData) {
     "use server";
@@ -129,7 +155,55 @@ export default async function NrcsAssignmentDesk({ mode, params }: { mode: Mode;
   const dates = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: district.timezone });
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <h1 className="text-2xl font-semibold">{heading}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">{heading}</h1>
+        {canUpdateAssignment && <Link href={`${returnUrl}&update=1`} className={button}>Update Assignment</Link>}
+      </div>
+      {canUpdateAssignment && params.assignmentSaved === "1" && (
+        <p role="status" className="rounded bg-green-50 p-3 text-green-800">Assignment Change Saved</p>
+      )}
+      {showUpdateAssignment && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
+          <Link href={returnUrl} aria-label="Close assignment update" className="absolute inset-0" />
+          <section role="dialog" aria-modal="true" aria-labelledby="assignment-update-title" className="relative max-h-[90vh] w-full max-w-lg space-y-4 overflow-auto rounded bg-white p-5 shadow-xl">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="assignment-update-title" className="text-xl font-semibold">Update Assignment</h2>
+              <Link href={returnUrl} className={button}>Close</Link>
+            </div>
+            <form className="flex flex-wrap items-end gap-2">
+              {Array.from(new URLSearchParams(returnUrl.split("?")[1])).map(([key, value]) => (
+                <input key={key} type="hidden" name={key} value={value} />
+              ))}
+              <input type="hidden" name="update" value="1" />
+              <label className="grid flex-1 gap-1">Search story titles
+                <input type="search" name="storyQuery" defaultValue={storyTerm} maxLength={150} className={input} />
+              </label>
+              <button className={button}>Search</button>
+            </form>
+            {storyResult?.error && <p role="alert">Could not load stories. {storyResult.error.message}</p>}
+            {storyResult?.data?.length ? (
+              <form action={updateAssignment} className="grid gap-3">
+                <label className="grid gap-1">Story
+                  <select name="story" defaultValue="" required className={input}>
+                    <option value="" disabled>{storyTerm ? "Choose a matching story" : "Choose from the 10 most recent stories"}</option>
+                    {storyResult.data.map(story => (
+                      <option key={story.id} value={story.id}>{story.title} · {owners.find(owner => owner.id === story.created_by)?.name || "Owner unavailable"}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="grid gap-1">New owner
+                  <select name="owner" defaultValue="" required className={input}>
+                    <option value="" disabled>Choose an owner</option>
+                    {owners.map(owner => <option key={owner.id} value={owner.id}>{owner.name}</option>)}
+                  </select>
+                </label>
+                {owners.length === 0 && <p>No eligible owners are available in this district.</p>}
+                <button disabled={owners.length === 0} className={`${button} justify-self-start disabled:opacity-50`}>Save Assignment Change</button>
+              </form>
+            ) : !storyResult?.error && <p>No stories found.</p>}
+          </section>
+        </div>
+      )}
       <form className="flex flex-wrap items-end gap-3 text-sm">
         <label className="grid gap-1">District
           <select name="district" className={input} defaultValue={districtKey}>
