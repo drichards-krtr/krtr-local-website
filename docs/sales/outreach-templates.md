@@ -130,3 +130,16 @@ no contact data. Existing leaked-password protection remains outside this releas
 
 Actual client delivery and physical printed letters remain acceptance activities;
 local tests simulate provider acceptance/errors rather than emailing real contacts.
+
+Code was committed and pushed as 946f8f901238f51a5b945e2caad52ed2cdbbd1e9.
+Sales production deployment dpl_CPS8SBe8EyATNtAEC5bBC8ttS8sA reached READY and is
+assigned to sales.krtrlocal.tv. Main/CMS and NRCS builds for this commit were CANCELED
+by their existing guards. Unrelated working-tree changes were not committed.
+
+Deployed library/admin/create/compose routes redirect unsigned visitors to sign-in;
+the outreach job rejects unsigned callers (401). The unsubscribe confirmation is
+public (200), and POST with a nonexistent token returns the same generic success
+without exposing a contact or inserting an opt-out. Hosted grants confirmed no
+anonymous template access, no direct authenticated template writes, and no client
+access to queue claims. The initial private queue is empty. The deployment’s error/
+fatal runtime-log scan returned no entries during these release checks.
