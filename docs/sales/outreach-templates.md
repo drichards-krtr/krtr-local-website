@@ -10,6 +10,15 @@ by category or search, choose **Use template**, then select an existing prospect
 customer opportunity. Each message belongs to that opportunity’s contact log. If a
 customer has no opportunity, create one on its existing customer file first.
 
+The composer includes a search box for existing prospects/customers by business,
+contact name or address. Selecting a result immediately displays business name,
+contact name, the selected opportunity’s customer goal, and saved address. A single
+available opportunity is selected automatically; for multiple opportunities, choose
+the one whose goal/contact log applies. Missing information is labeled Not recorded.
+The customer file link lets staff update the saved information. Results honor existing
+customer/contact permissions. Changing the selected customer, opportunity or template
+hides the old editor until the new personalized copy is loaded.
+
 Reusable fields: `{{business_name}}`, `{{contact_name}}`, `{{salesperson_name}}`,
 `{{salesperson_email}}`, `{{district_name}}`, `{{date}}`. The salesperson fields use
 the person preparing the message, including managers/owner. Dates use Central time.

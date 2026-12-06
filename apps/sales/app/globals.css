@@ -52,4 +52,6 @@ header .portal-nav-panel a:hover,header .portal-nav-panel a:focus-visible { back
 .outreach-compose { align-items:start; }
 .outreach-letter { max-width:800px; margin:24px auto; padding:40px; }
 .outreach-letterhead { margin-bottom:32px; }
+.outreach-search-results { list-style:none; padding:0; display:grid; gap:8px; }
+.outreach-search-results button { width:100%; text-align:left; }
 @media print { .outreach-letter { margin:0; max-width:none; padding:0; border:0; border-radius:0; } .outreach-letter h2 { font-size:16pt; } }
