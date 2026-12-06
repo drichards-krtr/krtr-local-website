@@ -17,5 +17,6 @@ export async function deliverClientEmails(){
  }return {state:failed?'retry_required':'processed',sent,failed};
 }
 export async function receiveClientEmailEvent(body:string,headers:Record<string,string>){const secret=process.env.SALES_RESEND_WEBHOOK_SECRET;if(!secret)throw Error('Webhook is not configured.');const event=verifyDeliveryEvent(body,headers,secret);if(!event)return;
- if(!event.data?.email_id||!Number.isFinite(Date.parse(event.created_at)))throw Error('Invalid email event.');const {error}=await createSalesAdminClient().rpc('sales_client_email_event',{p_id:headers['svix-id'],p_provider:event.data.email_id,p_type:event.type,p_occurred:event.created_at});if(error)throw Error('Email event recording failed.');
+ if(!event.data?.email_id||!Number.isFinite(Date.parse(event.created_at)))throw Error('Invalid email event.');const admin=createSalesAdminClient();const {error}=await admin.rpc('sales_client_email_event',{p_id:headers['svix-id'],p_provider:event.data.email_id,p_type:event.type,p_occurred:event.created_at});if(error)throw Error('Email event recording failed.');
+ const {error:outreachError}=await admin.rpc('sales_outreach_email_event',{p_provider:event.data.email_id,p_type:event.type});if(outreachError)throw Error('Outreach event recording failed.');
 }

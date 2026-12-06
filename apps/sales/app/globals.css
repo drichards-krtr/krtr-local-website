@@ -47,3 +47,9 @@ header .portal-nav-panel a:hover,header .portal-nav-panel a:focus-visible { back
 .item-table { overflow-x:auto; } .item-table table { border-collapse:collapse; width:100%; } .item-table th,.item-table td { padding:12px 8px; text-align:left; border-bottom:1px solid #d4dfe2; vertical-align:top; } .item-table th:first-child { min-width:220px; } .item-table input { width:120px; } .item-table textarea { min-width:220px; }
 
 .tracking-chart-row{display:grid;grid-template-columns:7rem minmax(0,1fr) 5rem;align-items:center;gap:.75rem;margin:.4rem 0}.tracking-bar{height:1rem;background:#087c80;min-width:0;border-radius:.2rem}.tracking-chart-row strong{text-align:right}
+
+.outreach-text { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.65; }
+.outreach-compose { align-items:start; }
+.outreach-letter { max-width:800px; margin:24px auto; padding:40px; }
+.outreach-letterhead { margin-bottom:32px; }
+@media print { .outreach-letter { margin:0; max-width:none; padding:0; border:0; border-radius:0; } .outreach-letter h2 { font-size:16pt; } }

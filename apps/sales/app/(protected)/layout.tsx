@@ -17,7 +17,7 @@ export default async function ProtectedLayout({children}:{children:React.ReactNo
   const chamberAdmin=chamberScope?.owner===true||chamberScope?.districts?.length>0;
   groups=[
    {id:'sales',label:'Sales',links:isSalesStaff?[
-    {href:'/customers',label:'Customers'},{href:'/pipeline',label:'Pipeline'},
+    {href:'/customers',label:'Customers'},{href:'/pipeline',label:'Pipeline'},{href:'/outreach',label:'Outreach Templates'},
     {href:'/quotes',label:'Quotes'},{href:'/custom-work',label:'Custom-work proposals'},{href:'/client-services',label:'Client services'},{href:'/chamber-sales',label:'Chamber sales'},
     {href:'/catalogue',label:'Product catalogue'},{href:'/inventory',label:'Ad inventory'},
     {href:'/quote-overrides',label:'Quote exceptions'},{href:'/access-requests',label:'District access requests'},
