@@ -497,7 +497,6 @@ export default async function CommunityCalendarPage({
                           aria-label={`${formatTime(event.start_at)} ${event.title}`}
                           className={`min-w-0 break-words rounded bg-neutral-50 p-2 text-sm font-medium hover:bg-neutral-100 ${event.chamber_event_label ? "border-2 border-amber-500" : ""}`}
                         >
-                          <ChamberLabel event={event} />
                           {event.image_url ? (
                             <>
                               <img src={event.image_url} alt="" loading="lazy" className="aspect-square w-full max-w-32 rounded object-cover object-top" />
