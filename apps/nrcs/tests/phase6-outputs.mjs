@@ -12,6 +12,8 @@ function loadTs(filename, mocks = {}) {
   const source = ts.transpileModule(readFileSync(filename, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText;
   const localRequire = name => {
     if (name in mocks) return mocks[name];
+    if(name.endsWith('.json'))return JSON.parse(readFileSync(path.resolve(path.dirname(filename),name),'utf8'));
+    if(name.startsWith('@/'))return loadTs(path.join(root,name.slice(2)+'.ts'),mocks);
     if (name.startsWith(".")) return loadTs(path.resolve(path.dirname(filename), name + ".ts"), mocks);
     return require(name);
   };
