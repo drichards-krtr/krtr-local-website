@@ -1,4 +1,5 @@
 import { cache } from "react";
+import type { ContentTaxonomy } from './contentTaxonomy';
 import { createPublicClient } from "@/lib/supabase/public";
 import type { DistrictKey } from "@/lib/districts";
 import type { ImageReference } from "@/apps/nrcs/lib/editorialContract";
@@ -8,6 +9,7 @@ const UUID_PATTERN =
 
 export type PublishedStory = {
   id: string;
+  content_taxonomy?: ContentTaxonomy | null;
   slug: string | null;
   title: string;
   tease: string | null;
@@ -24,7 +26,7 @@ export type PublishedStory = {
 };
 
 const STORY_SELECT =
-  "id, slug, title, tease, body_markdown, published_at, image_url, mux_playback_id, video_orientation,body_html,editorial_origin,article_media,seo_title,seo_description";
+  "id, slug, title, tease, body_markdown, published_at, image_url, mux_playback_id, video_orientation,body_html,editorial_origin,article_media,seo_title,seo_description,content_taxonomy";
 
 const DATED_SLUG_SUFFIX_PATTERN = /-\d{2}-[a-z]+-\d{4}$/;
 

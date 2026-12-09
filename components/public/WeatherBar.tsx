@@ -11,7 +11,8 @@ export default async function WeatherBar() {
       <div className="mx-auto flex max-w-site flex-wrap items-center justify-center gap-2 px-4 py-2 text-sm">
         {weather ? (
           <span>
-            <strong>Current Conditions</strong>: {weather.temperatureText} - {weather.condition}
+            <strong>{weather.sourceKind==='observation'?'Observed Conditions':'Forecast (observations unavailable)'}</strong>: {weather.temperatureText} - {weather.condition}
+            {weather.observedAt&&<> · {weather.station} · {new Date(weather.observedAt).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit',timeZoneName:'short'})}</>}
           </span>
         ) : (
           <span>Current weather unavailable.</span>

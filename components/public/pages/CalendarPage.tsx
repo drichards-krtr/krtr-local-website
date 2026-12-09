@@ -1,3 +1,4 @@
+import {eventDisplayTitle,cancellationIsVisible} from '@/lib/eventPresentation';
 import SalesPlacement from "@/components/public/SalesPlacement";
 import { getDistrictConfig, type DistrictKey } from "@/lib/districts";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -42,6 +43,8 @@ type EventItem = {
   state: string | null;
   zip: string | null;
   is_school_sports: boolean;
+  real_world_status?: string | null;
+  cancellation_visible_until?: string | null;
   chamber_event_label?: string | null;
   event_classification_assignments?: Array<{
     event_classification_terms: ClassificationTerm | ClassificationTerm[] | null;
@@ -49,6 +52,7 @@ type EventItem = {
 };
 
 function includeOnCalendar(event: EventItem, nowText: string, todayDate: string) {
+  if (event.real_world_status === "canceled") return cancellationIsVisible(event,nowText);
   const startDay = getNaiveDateText(event.start_at);
   const endDay = getNaiveDateText(event.end_at);
   if (endDay && endDay > startDay) return endDay >= todayDate;
@@ -272,14 +276,14 @@ export default async function CommunityCalendarPage({
   const calendarEnd = rangeEnd && rangeEnd < windowEnd ? rangeEnd : windowEnd;
   const selectedEventId = String(resolvedSearchParams.selected_event || "");
   const selectColumns =
-      "id, title, description, body_html, location, location_name, address, city, state, zip, start_at, end_at, image_url, link_1_url, link_1_text, link_2_url, link_2_text, is_school_sports, chamber_event_label, event_classification_assignments(event_classification_terms(id, kind, name, enabled))";
+      "id, title, description, body_html, location, location_name, address, city, state, zip, start_at, end_at, image_url, link_1_url, link_1_text, link_2_url, link_2_text, is_school_sports, real_world_status, cancellation_visible_until, chamber_event_label, event_classification_assignments(event_classification_terms(id, kind, name, enabled))";
 
   const { data, error } = await supabase
     .from("events")
     .select(selectColumns)
     .eq("district_key", districtKey)
     .eq("status", "published")
-    .or(`start_at.gte.${todayDate},end_at.gte.${todayDate}`)
+    .or(`start_at.gte.${todayDate},end_at.gte.${todayDate},cancellation_visible_until.gte.${todayDate}`)
     .order("start_at", { ascending: true })
     .limit(FILTER_LOOKAHEAD_LIMIT);
 
@@ -321,7 +325,7 @@ export default async function CommunityCalendarPage({
     const end = view === "calendar" ? calendarEnd : to ? addDays(to, 1) : "";
     for (let index = 0; ; index += FILTER_LOOKAHEAD_LIMIT) {
       let query = supabase.from("events").select(selectColumns).eq("district_key", districtKey).eq("status", "published");
-      if (start) query = query.or(`start_at.gte.${start},end_at.gte.${start}`);
+      if (start) query = query.or(`start_at.gte.${start},end_at.gte.${start},cancellation_visible_until.gte.${start}`);
       if (end) query = query.lt("start_at", end);
       const { data: rows, error: rangeError } = await query.order("start_at").order("id").range(index, index + FILTER_LOOKAHEAD_LIMIT - 1);
       if (rangeError) throw new Error(`[CommunityCalendarPage] ${rangeError.message}`);
@@ -330,7 +334,7 @@ export default async function CommunityCalendarPage({
     }
   }
   const filteredEvents = displayEvents.filter((event) =>
-    (view !== "list" || Boolean(from || to) || includeOnCalendar(event, nowText, todayDate)) &&
+    cancellationIsVisible(event,nowText) && (view !== "list" || Boolean(from || to) || includeOnCalendar(event, nowText, todayDate)) &&
     eventMatchesFilters(
       event,
       selectedTowns,
@@ -359,6 +363,7 @@ export default async function CommunityCalendarPage({
       <section className="rounded-lg bg-white p-6">
         <header className="mb-4">
           <h1 className="text-2xl font-semibold">Community Calendar</h1>
+          <a href="/discover?kind=event" className="mt-2 inline-block font-semibold underline">Explore events by topic, audience, school, admission, and community relevance</a>
           <p className="text-sm text-neutral-600">Upcoming community events, sorted by soonest start time.</p>
           <p className="mt-2 text-sm text-neutral-700">
             These are just the events we know about. <a href="/calendar/submit" className="font-semibold underline">Click Here</a> to submit an event!
@@ -462,7 +467,8 @@ export default async function CommunityCalendarPage({
               {pageEvents.map((event, index) => (
                 <article key={event.id} id={`event-${index}`} className={`scroll-mt-6 rounded border p-4 ${event.chamber_event_label ? "border-2 border-amber-500" : "border-neutral-200"}`}>
                   <ChamberLabel event={event} />
-                  <h2 className="text-lg font-semibold">{event.title}</h2>
+                  <h2 className={`text-lg font-semibold ${event.real_world_status==='canceled'?'text-red-800':''}`}>{eventDisplayTitle(event)}</h2>
+                  {event.real_world_status && !["scheduled","canceled","postponed","rescheduled"].includes(event.real_world_status) && <p className="font-bold uppercase">{event.real_world_status}</p>}
                   {renderEventDetails(event)}
                 </article>
               ))}
@@ -494,16 +500,18 @@ export default async function CommunityCalendarPage({
                             week_start: calendarStart,
                             selected_event: event.id,
                           })}
-                          aria-label={`${formatTime(event.start_at)} ${event.title}`}
+                          style={event.real_world_status==='canceled'?{color:'#991b1b'}:undefined}
+                          aria-label={`${formatTime(event.start_at)} ${eventDisplayTitle(event)}`}
                           className={`min-w-0 break-words rounded bg-neutral-50 p-2 text-sm font-medium hover:bg-neutral-100 ${event.chamber_event_label ? "border-2 border-amber-500" : ""}`}
                         >
                           {event.image_url ? (
                             <>
                               <img src={event.image_url} alt="" loading="lazy" className="aspect-square w-full max-w-32 rounded object-cover object-top" />
                               <span className="mt-1 block">{formatTime(event.start_at)}</span>
+                              <span className="block">{eventDisplayTitle(event)}</span>
                             </>
                           ) : (
-                            <>{formatTime(event.start_at)} {event.title}</>
+                            <>{formatTime(event.start_at)} {eventDisplayTitle(event)}</>
                           )}
                         </a>
                       ))}
@@ -523,7 +531,7 @@ export default async function CommunityCalendarPage({
                   <ChamberLabel event={selectedCalendarEvent} />
                   <header className="mb-4 flex items-start justify-between gap-4">
                     <div>
-                      <h2 className="text-xl font-semibold">{selectedCalendarEvent.title}</h2>
+                      <h2 className={`text-xl font-semibold ${selectedCalendarEvent.real_world_status==='canceled'?'text-red-800':''}`}>{eventDisplayTitle(selectedCalendarEvent)}</h2>
                       <p className="mt-1 text-sm text-neutral-600">
                         {formatTime(selectedCalendarEvent.start_at)} on {getNaiveDateText(selectedCalendarEvent.start_at)}
                       </p>

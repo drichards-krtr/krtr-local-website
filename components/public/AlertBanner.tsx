@@ -2,7 +2,9 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { unstable_noStore as noStore } from "next/cache";
 import { getDateTimeTextInTimeZone, getNaiveDateTimeText } from "@/lib/dates";
 import { getCurrentWeather } from "@/lib/weather";
-import { getCurrentDistrict } from "@/lib/districtServer";
+import { getCurrentDistrict,getCurrentSiteScopeKey } from "@/lib/districtServer";
+import OfficialAlertCarousel from './OfficialAlertCarousel';
+import {publicOfficialAlerts} from '@/lib/official-alerts/public';
 
 type AlertRow = {
   id: string;
@@ -21,7 +23,7 @@ function isActiveNowInChicago(alert: AlertRow) {
   return alert.active && startOk && endOk;
 }
 
-export default async function AlertBanner() {
+async function LegacyAlertBanner() {
   noStore();
   const district = await getCurrentDistrict();
   const weather = await getCurrentWeather(district.key).catch(() => null);
@@ -69,4 +71,10 @@ export default async function AlertBanner() {
       </div>
     </div>
   );
+}
+
+export default async function AlertBanner() {
+  const scope=await getCurrentSiteScopeKey();
+  const alerts=await publicOfficialAlerts(scope==='global'?undefined:scope,true).catch(()=>[]);
+  return <>{process.env.OFFICIAL_ALERTS_ENABLED==='true'&&<OfficialAlertCarousel initial={alerts} scope={scope}/>}<LegacyAlertBanner/></>;
 }

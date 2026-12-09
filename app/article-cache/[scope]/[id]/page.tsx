@@ -82,6 +82,7 @@ export default async function StoryPage({ params }: { params: Promise<{ scope: s
       <article className="rounded-lg bg-white p-6">
         <header className="mb-4">
           <h1 className="text-2xl font-semibold">{story.title}</h1>
+          {story.content_taxonomy && <nav aria-label="Article classifications" className="my-3 flex flex-wrap gap-2">{['news_category','news_topic','geography','school','story_format'].flatMap(key=>(story.content_taxonomy?.dimensions[key]?.terms||[]).map(term=><a key={term.id} href={`/discover?kind=story&tax_${key}=${encodeURIComponent(term.id)}`} className="rounded border px-2 py-1 text-sm underline">{term.name}</a>))}</nav>}
           {story.tease && (
             <p className="mt-2 text-neutral-700">{story.tease}</p>
           )}

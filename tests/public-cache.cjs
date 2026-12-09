@@ -13,6 +13,10 @@ const districts = load('lib/districts.ts');
 const params = value => new URLSearchParams(value);
 for (const path of ['/cms','/cms/stories','/api/live','/calendar/submit','/garage-sales/submit','/nominations','/nominations/vote/test','/submit-story','/feed.xml','/_next/a.js']) assert.equal(routing.publicCacheDestination(path,params('')),null,path);
 assert.equal(routing.publicCacheDestination('/',params('debug=1')),null);
+assert.equal(routing.publicCacheDestination('/weather',params('')),null,'Weather freshness must not be frozen in cached page output');
+for (const query of ['kind=event', 'kind=story&tax_community=example']) {
+  assert.equal(routing.publicCacheDestination('/discover',params(query)),null);
+}
 assert.deepEqual(routing.publicCacheDestination('/',params('utm_source=facebook')),{view:'home',parts:[]});
 assert.deepEqual(routing.publicCacheDestination('/tags/sports',params('')),{view:'tag',parts:['sports']});
 const a = routing.publicCacheDestination('/calendar',params('towns=Dysart&towns=La+Porte+City&view=calendar&include_school_sports=0&include_school_sports=1'));
@@ -40,6 +44,7 @@ function request(url,method='GET',headers={}) { const parsed=new URL(url); parse
 const scoped=proxy(request('https://vs.krtrlocal.tv/calendar?view=calendar','GET',{'x-krtr-district':'dlpc','x-forwarded-host':'dlpc.krtrlocal.tv'}));
 assert.match(scoped.rewrite.pathname,/^\/public-cache\/vs\/calendar\//);assert.equal(scoped.rewrite.search,'');
 assert.equal(proxy(request('https://dlpc.krtrlocal.tv/calendar','POST')).next,true);
+assert.equal(proxy(request('https://dlpc.krtrlocal.tv/discover?kind=event')).next,true);
 assert.equal(proxy(request('https://dlpc.krtrlocal.tv/public-cache/vs/home')).status,404);
 assert.equal(proxy(request('https://dlpc.krtrlocal.tv/cms')).redirect.pathname,'/cms/login');
 assert.match(proxy(request('https://dlpc.krtrlocal.tv/stories/example')).rewrite.pathname,/^\/article-cache\/dlpc\//);
@@ -50,6 +55,7 @@ assert.match(proxy(request('https://dlpc.krtrlocal.tv/stories/example')).rewrite
  let hidden=false,fail=false,invalidated=[],previousDistrict;
  const event={id:'f9100000-0000-4000-8000-000000000001',nrcs_source_id:'f9100000-0000-4000-8000-000000000002',district_key:'bc',status:'published'};
  const api=load('app/api/nrcs/events/route.ts',{
+  '@/lib/contentTaxonomy':load('apps/nrcs/lib/sharedContentTaxonomy.ts'),
   'next/server':{NextResponse:{json:Response.json}},'@/lib/nrcsPublication':{authorizeNrcsService:()=>true,sanitizePublicationHtml:x=>x},
   '@/lib/districts':districts,'@/lib/publicCache':{invalidatePublicScope:s=>invalidated.push(s)},
   '@/lib/supabase/admin':{createServiceClient:()=>({rpc:async(name)=>({data:{...event,previous_district_key:previousDistrict,status:hidden?'archived':'published'},error:fail?{message:'Database failed'}:null})})},

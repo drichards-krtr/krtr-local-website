@@ -1,3 +1,4 @@
+import { parseTaxonomy, publicTaxonomy } from "@/lib/contentTaxonomy";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { authorizeNrcsService, sanitizePublicationHtml } from "@/lib/nrcsPublication";
@@ -27,6 +28,7 @@ export async function POST(request: Request) {
     if (typeof payload.title !== "string" || !payload.title.trim() || typeof payload.start_at !== "string" || !Number.isFinite(Date.parse(payload.start_at))) throw new Error("Published Events require title and start time.");
     if (payload.classification && (!["sport", "extra_curricular", "event_type"].includes(payload.classification.kind) || typeof payload.classification.name !== "string" || !payload.classification.name.trim() || typeof payload.classification.enabled !== "boolean")) throw new Error("Invalid event classification.");
     if (payload.body_html !== null && typeof payload.body_html !== "string") throw new Error("Invalid event description.");
+    if (Object.hasOwn(payload, "content_taxonomy")) payload.content_taxonomy = publicTaxonomy(parseTaxonomy(payload.content_taxonomy));
     const bodyHtml = payload.body_html ? sanitizePublicationHtml(payload.body_html) : null;
     const plain = bodyHtml ? sanitizeHtml(bodyHtml.replace(/<br\s*\/?>|<\/(p|h1|h2|li|blockquote|ol|ul)>/gi, "\n"), { allowedTags: [], allowedAttributes: {} }).replace(/\n{3,}/g, "\n\n").trim() : null;
     const service = createServiceClient();

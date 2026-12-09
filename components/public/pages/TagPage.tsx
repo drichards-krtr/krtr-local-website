@@ -82,6 +82,7 @@ export default async function TagPage({ params, districtKey, storyCount }: { par
 
   return (
     <main className="mx-auto max-w-site px-4 py-6">
+      <Link href="/discover?kind=story" className="mb-4 inline-block font-semibold underline">Explore news by topic, community, school, and organization</Link>
       {childTags.length > 0 && (
         <section className="mb-6 rounded-lg bg-white p-4">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-600">

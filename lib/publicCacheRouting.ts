@@ -2,8 +2,8 @@ export const CALENDAR_QUERY_KEYS = new Set([
   "towns", "sports", "activities", "event_type", "view", "offset", "week_start",
   "weeks", "selected_event", "include_school_sports", "from", "to",
 ]);
-const STATIC_VIEWS = new Set(["about", "advertise", "termsprivacy", "festival-of-trails", "vote", "weather", "watch-live"]);
-const DYNAMIC_PREFIXES = new Set(["api", "cms", "_next", "stories", "article-cache", "public-cache", "nominations", "submit-story", "tags", "calendar", "garage-sales", "search"]);
+const STATIC_VIEWS = new Set(["about", "advertise", "termsprivacy", "festival-of-trails", "vote", "watch-live"]);
+const DYNAMIC_PREFIXES = new Set(["api", "cms", "_next", "trial", "alerts", "weather", "stories", "article-cache", "public-cache", "nominations", "submit-story", "tags", "calendar", "garage-sales", "search", "discover"]);
 
 export function publicCacheDestination(pathname: string, query: URLSearchParams) {
   const segments = pathname.split("/").filter(Boolean);

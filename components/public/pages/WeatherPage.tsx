@@ -5,13 +5,14 @@ import { getWeatherPageData } from "@/lib/weather";
 
 function formatDateTime(value: string | null) {
   if (!value) return "N/A";
-  return new Date(value).toLocaleString();
+  return new Date(value).toLocaleString('en-US',{timeZone:'America/Chicago',timeZoneName:'short'});
 }
 
 export default async function WeatherPage({ districtKey }: { districtKey: DistrictKey }) {
   const district = getDistrictConfig(districtKey);
   const weather = await getWeatherPageData(district.key).catch(() => ({
     alerts: [],
+    alertHealth: {state:'unavailable',asOf:null,message:'Weather alerts are temporarily unavailable.'},
     current: null,
     forecast: [],
   }));
@@ -24,11 +25,12 @@ export default async function WeatherPage({ districtKey }: { districtKey: Distri
 
       <section className="mb-6 rounded-lg bg-white p-6">
         <h2 className="mb-3 text-xl font-semibold">Active Weather Alerts</h2>
+        <p className="mb-3 text-sm" role={weather.alertHealth.state==='ok'?undefined:'status'}>{weather.alertHealth.message}{weather.alertHealth.asOf&&<> Last checked: {formatDateTime(weather.alertHealth.asOf)}.</>}</p>
         {weather.alerts.length > 0 ? (
           <div className="grid gap-3">
             {weather.alerts.map((alert, index) => (
               <article
-                key={`${alert.headline}-${index}`}
+                key={alert.id||`${alert.headline}-${index}`}
                 className="rounded border border-red-200 bg-red-50 p-4"
               >
                 <h3 className="text-lg font-semibold text-red-800">
@@ -43,18 +45,21 @@ export default async function WeatherPage({ districtKey }: { districtKey: Distri
                   {formatDateTime(alert.expires)}
                 </p>
                 <p className="mt-2 text-sm text-red-900">
-                  <strong>Impacts:</strong> {alert.impacts || "See NWS for details."}
+                  <strong>NWS description:</strong> <span className="whitespace-pre-line">{alert.impacts || "See NWS for details."}</span>
                 </p>
+                {alert.instructions&&<p className="mt-2 whitespace-pre-line text-sm"><strong>NWS instructions:</strong> {alert.instructions}</p>}
+                <a href={alert.source||'https://www.weather.gov/'} className="mt-2 inline-block underline">Source: National Weather Service</a>
               </article>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-neutral-600">No active alerts at this time.</p>
+          <p className="text-sm text-neutral-600">{weather.alertHealth.state==='ok'?'No active NWS alerts intersect the approved coverage area.':'Current alert status could not be fully verified.'}</p>
         )}
       </section>
+      <p className="mb-6 text-sm text-neutral-600">Supplemental information from the National Weather Service. Availability and timeliness are not guaranteed; use official emergency sources for urgent decisions.</p>
 
       <section className="mb-6 rounded-lg bg-white p-6">
-        <h2 className="mb-3 text-xl font-semibold">Current Conditions</h2>
+        <h2 className="mb-3 text-xl font-semibold">{weather.current?.sourceKind==='forecast'?'Forecast Conditions (observations unavailable)':'Observed Current Conditions'}</h2>
         {weather.current ? (
           <div className="grid gap-4 md:grid-cols-[96px_1fr]">
             <div className="flex items-start justify-center">
@@ -69,6 +74,9 @@ export default async function WeatherPage({ districtKey }: { districtKey: Distri
               )}
             </div>
             <div className="grid gap-1 text-sm text-neutral-800">
+              <p>{weather.current.notice}</p>
+              {weather.current.observedAt&&<p><strong>Observed:</strong> {formatDateTime(weather.current.observedAt)} · {weather.current.station}</p>}
+              <a className="underline" href={weather.current.sourceURL}>NWS source data</a>
               <p>
                 <strong>Condition:</strong> {weather.current.condition}
               </p>
@@ -99,7 +107,7 @@ export default async function WeatherPage({ districtKey }: { districtKey: Distri
       </section>
 
       <section className="mb-6 rounded-lg bg-white p-6">
-        <h2 className="mb-3 text-xl font-semibold">5 Day Forecast</h2>
+        <h2 className="mb-3 text-xl font-semibold">Extended Forecast</h2>
         {weather.forecast.length > 0 ? (
           <div className="grid gap-3">
             {weather.forecast.map((period) => (

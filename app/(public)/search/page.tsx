@@ -1,3 +1,4 @@
+import {eventDisplayTitle} from '@/lib/eventPresentation';
 import Link from "next/link";
 import StoryRow from "@/components/public/StoryRow";
 import { getNaiveDateText } from "@/lib/dates";
@@ -20,7 +21,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       .or(`published_at.is.null,published_at.lte.${new Date().toISOString()}`)
       .or(`title.ilike.${pattern},tease.ilike.${pattern},body_markdown.ilike.${pattern}`)
       .order("published_at", { ascending: false }).limit(25),
-    db.from("events").select("id, title, start_at")
+    db.from("events").select("id, title, start_at, real_world_status")
       .eq("district_key", districtKey).eq("status", "published")
       .or(`title.ilike.${pattern},description.ilike.${pattern},location_name.ilike.${pattern}`)
       .order("start_at").limit(25),
@@ -42,7 +43,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         {events.data.map((event) => {
           const day = getNaiveDateText(event.start_at);
           const query = new URLSearchParams({ view: "calendar", week_start: day, selected_event: event.id });
-          return <Link key={event.id} href={`/calendar?${query}`} className="rounded border bg-white p-3 underline">{event.title} · {day}</Link>;
+          return <Link key={event.id} href={`/calendar?${query}`} className={`rounded border bg-white p-3 underline ${event.real_world_status==='canceled'?'text-red-800':''}`}>{eventDisplayTitle(event)} · {day}</Link>;
         })}
       </section>}
     </main>

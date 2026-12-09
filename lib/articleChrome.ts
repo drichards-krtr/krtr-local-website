@@ -19,6 +19,6 @@ export async function getArticleChrome(scope: string) {
   const alert = (alerts.data || []).find(row =>
     (!row.start_at || getNaiveDateTimeText(row.start_at) <= now) &&
     (!row.end_at || getNaiveDateTimeText(row.end_at) >= now)) || null;
-  return { header, footer, weather, alert };
+  return { header, footer, weather, alert, officialAlertsEnabled:process.env.OFFICIAL_ALERTS_ENABLED==='true' };
 }
 export type ArticleChromeData = Awaited<ReturnType<typeof getArticleChrome>>;

@@ -1,303 +1,44 @@
-import { getDistrictConfig, type DistrictKey } from "@/lib/districts";
-
-export type CurrentWeather = {
-  location: string;
-  temperatureText: string;
-  condition: string;
-  alerts: string[];
-};
-
-export type WeatherAlertDetail = {
-  headline: string;
-  severity: string | null;
-  area: string | null;
-  effective: string | null;
-  expires: string | null;
-  impacts: string | null;
-};
-
-export type CurrentWeatherDetail = {
-  iconUrl: string | null;
-  condition: string;
-  temperatureText: string;
-  feelsLikeText: string | null;
-  humidityText: string | null;
-  precipitationChanceText: string | null;
-};
-
-export type ForecastPeriod = {
-  name: string;
-  iconUrl: string | null;
-  shortForecast: string;
-  detailedForecast: string;
-  temperatureText: string;
-  startTime: string | null;
-  endTime: string | null;
-};
-
-export type WeatherPageData = {
-  alerts: WeatherAlertDetail[];
-  current: CurrentWeatherDetail | null;
-  forecast: ForecastPeriod[];
-};
-
-type NwsPointsResponse = {
-  properties?: {
-    forecast?: string;
-    forecastHourly?: string;
-    observationStations?: string;
-    relativeLocation?: {
-      properties?: {
-        city?: string;
-        state?: string;
-      };
-    };
-  };
-};
-
-type NwsHourlyResponse = {
-  properties?: {
-    periods?: Array<{
-      icon?: string;
-      temperature?: number;
-      temperatureUnit?: string;
-      shortForecast?: string;
-      probabilityOfPrecipitation?: {
-        value?: number | null;
-      };
-    }>;
-  };
-};
-
-type NwsForecastResponse = {
-  properties?: {
-    periods?: Array<{
-      name?: string;
-      startTime?: string;
-      endTime?: string;
-      icon?: string;
-      shortForecast?: string;
-      detailedForecast?: string;
-      temperature?: number;
-      temperatureUnit?: string;
-    }>;
-  };
-};
-
-type NwsStationsResponse = {
-  features?: Array<{
-    id?: string;
-  }>;
-};
-
-type NwsObservationResponse = {
-  properties?: {
-    heatIndex?: { value?: number | null };
-    windChill?: { value?: number | null };
-    relativeHumidity?: { value?: number | null };
-  };
-};
-
-type NwsAlertsResponse = {
-  features?: Array<{
-    properties?: {
-      event?: string;
-      severity?: string;
-      areaDesc?: string;
-      effective?: string;
-      expires?: string;
-      description?: string;
-    };
-  }>;
-};
-
-function cToF(valueC: number) {
-  return Math.round((valueC * 9) / 5 + 32);
+import {getDistrictConfig,type DistrictKey} from '@/lib/districts';
+import {type AlertHealth,type AlertDetail} from './weather/alerts';
+import {storedDistrictAlerts} from './weather/read';
+import {nwsJSON} from './weather/nws';
+export type WeatherAlertDetail=AlertDetail;
+export type CurrentWeather={location:string;temperatureText:string;condition:string;alerts:string[];sourceKind:'observation'|'forecast';observedAt:string|null;station:string|null};
+export type CurrentWeatherDetail={iconUrl:string|null;condition:string;temperatureText:string;feelsLikeText:string|null;humidityText:string|null;precipitationChanceText:string|null;sourceKind:'observation'|'forecast';observedAt:string|null;station:string|null;sourceURL:string;notice:string};
+export type ForecastPeriod={name:string;iconUrl:string|null;shortForecast:string;detailedForecast:string;temperatureText:string;startTime:string|null;endTime:string|null};
+export type WeatherPageData={alerts:WeatherAlertDetail[];alertHealth:AlertHealth;current:CurrentWeatherDetail|null;forecast:ForecastPeriod[]};
+type Period={name?:string;icon?:string;shortForecast?:string;detailedForecast?:string;temperature?:number;temperatureUnit?:string;startTime?:string;endTime?:string;probabilityOfPrecipitation?:{value:number|null}};
+type Observation={timestamp?:string;temperature?:{value:number|null;unitCode?:string};textDescription?:string;icon?:string;heatIndex?:{value:number|null};windChill?:{value:number|null};relativeHumidity?:{value:number|null}};
+type Station={id?:string;geometry?:{coordinates?:number[]};properties?:{name?:string;stationIdentifier?:string}};
+export const OBSERVATION_MAX_AGE_MS=90*60000;
+const finite=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n);
+const fahrenheit=(c:number)=>Math.round(c*9/5+32)+' F';
+export function reliableObservation(o:Observation,now=Date.now()){
+ const time=Date.parse(o.timestamp||''),t=o.temperature;
+ return Number.isFinite(time)&&time<=now+5*60000&&now-time<=OBSERVATION_MAX_AGE_MS&&finite(t?.value)&&(!t.unitCode||t.unitCode==='wmoUnit:degC')&&t.value>=-90&&t.value<=60;
 }
-
-function firstParagraph(text: string | null | undefined) {
-  if (!text) return null;
-  const trimmed = text.trim();
-  if (!trimmed) return null;
-  return trimmed.split(/\n\s*\n/)[0] || trimmed;
+export function stationDistance(lat:number,lon:number,station:Station){const c=station.geometry?.coordinates;if(!c||c.length<2||!c.every(finite))return Infinity;
+ const rad=(n:number)=>n*Math.PI/180,a=Math.sin(rad(c[1]-lat)/2)**2+Math.cos(rad(lat))*Math.cos(rad(c[1]))*Math.sin(rad(c[0]-lon)/2)**2;return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+export function observedConditions(o:Observation,s:Station):CurrentWeatherDetail{
+ const temp=o.temperature!.value!,feels=temp>=26.67?o.heatIndex?.value:temp<=10?o.windChill?.value:null,humidity=o.relativeHumidity?.value;
+ return {iconUrl:o.icon||null,condition:o.textDescription?.trim()||'Observed temperature; condition description unavailable',temperatureText:fahrenheit(temp),feelsLikeText:finite(feels)?fahrenheit(feels):null,humidityText:finite(humidity)&&humidity>=0&&humidity<=100?Math.round(humidity)+'%':null,precipitationChanceText:null,sourceKind:'observation',observedAt:o.timestamp!,station:s.properties?.name||s.properties?.stationIdentifier||'NWS station',sourceURL:s.id+'/observations/latest',notice:'Regional observation from the named station; conditions can vary across the coverage area.'};
 }
-
-function normalizeAreaName(value: string) {
-  return value
-    .toLowerCase()
-    .replace(/\b(county|counties)\b/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+export function forecastFallback(p:Period|undefined,now=Date.now()):CurrentWeatherDetail|null{
+ if(!p||!finite(p.temperature)||Date.parse(p.startTime||'')>now||Date.parse(p.endTime||'')<=now||!Number.isFinite(Date.parse(p.endTime||'')))return null;
+ const pop=p.probabilityOfPrecipitation?.value;
+ return {iconUrl:p.icon||null,condition:p.shortForecast||'Forecast condition unavailable',temperatureText:p.temperature+' '+(p.temperatureUnit||'F'),feelsLikeText:null,humidityText:null,precipitationChanceText:finite(pop)?Math.round(pop)+'%':null,sourceKind:'forecast',observedAt:null,station:null,sourceURL:'https://www.weather.gov/',notice:'Fresh station observations are unavailable. These are forecast values, not measured current conditions.'};
 }
-
-function filterLocalAlertArea(
-  areaDesc: string | null | undefined,
-  localAlertCounties: Set<string>
-) {
-  if (!areaDesc) return null;
-
-  const parts = areaDesc
-    .split(/[;,]/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-
-  if (!parts.length) return areaDesc.trim() || null;
-
-  const localParts = parts.filter((part) => localAlertCounties.has(normalizeAreaName(part)));
-  return localParts.length > 0 ? localParts.join(", ") : areaDesc.trim();
+async function optional<T>(url:string|undefined,ttl=300):Promise<T|null>{if(!url)return null;try{return (await nwsJSON<T>(url,ttl)).data;}catch{return null;}}
+async function baseWeather(key:DistrictKey){const c=getDistrictConfig(key),point=await optional<{properties:{forecast?:string;forecastHourly?:string;observationStations?:string;relativeLocation?:{properties?:{city?:string;state?:string}}}}>('https://api.weather.gov/points/'+c.weather.lat+','+c.weather.lon,86400);
+ if(!point?.properties)return {current:null,forecast:[] as ForecastPeriod[],location:c.name};
+ const p=point.properties;
+ const [hourly,extended,stations]=await Promise.all([optional<{properties:{periods:Period[]}}>(p.forecastHourly),optional<{properties:{periods:Period[]}}>(p.forecast),optional<{features:Station[]}>(p.observationStations,86400)]);
+ const candidates=(stations?.features||[]).map(s=>({s,d:stationDistance(Number(c.weather.lat),Number(c.weather.lon),s)})).filter(v=>v.d<=80&&/^https:\/\/api\.weather\.gov\/stations\/[A-Z0-9]+$/.test(v.s.id||'')).sort((a,b)=>a.d-b.d).slice(0,3);
+ let current:CurrentWeatherDetail|null=null;
+ for(const {s} of candidates){const o=await optional<{properties:Observation}>(s.id+'/observations/latest');if(o?.properties&&reliableObservation(o.properties)){current=observedConditions(o.properties,s);break;}}
+ current??=forecastFallback(hourly?.properties?.periods?.find(v=>Date.parse(v.startTime||'')<=Date.now()&&Date.parse(v.endTime||'')>Date.now()));
+ const forecast:ForecastPeriod[]=(extended?.properties?.periods||[]).filter(v=>Date.parse(v.endTime||'')>Date.now()).map(v=>({name:v.name||'Forecast',iconUrl:v.icon||null,shortForecast:v.shortForecast||'',detailedForecast:v.detailedForecast||'',temperatureText:finite(v.temperature)?v.temperature+' '+(v.temperatureUnit||'F'):'N/A',startTime:v.startTime||null,endTime:v.endTime||null}));
+ return {current,forecast,location:[p.relativeLocation?.properties?.city,p.relativeLocation?.properties?.state].filter(Boolean).join(', ')||c.name};
 }
-
-async function getNwsJson<T>(url: string, userAgent: string, revalidate = 300) {
-  const res = await fetch(url, {
-    headers: {
-      "User-Agent": userAgent,
-      Accept: "application/geo+json",
-    },
-    next: { revalidate },
-  });
-  if (!res.ok) return null;
-  return (await res.json()) as T;
-}
-
-async function fetchBaseNwsData(districtKey: DistrictKey, userAgent: string) {
-  const district = getDistrictConfig(districtKey);
-  const points = await getNwsJson<NwsPointsResponse>(
-    `https://api.weather.gov/points/${district.weather.lat},${district.weather.lon}`,
-    userAgent
-  );
-  if (!points?.properties) return null;
-
-  const [hourly, forecast, alerts, stations] = await Promise.all([
-    points.properties.forecastHourly
-      ? getNwsJson<NwsHourlyResponse>(points.properties.forecastHourly, userAgent)
-      : null,
-    points.properties.forecast
-      ? getNwsJson<NwsForecastResponse>(points.properties.forecast, userAgent)
-      : null,
-    getNwsJson<NwsAlertsResponse>(
-      `https://api.weather.gov/alerts/active?point=${district.weather.lat},${district.weather.lon}`,
-      userAgent
-    ),
-    points.properties.observationStations
-      ? getNwsJson<NwsStationsResponse>(points.properties.observationStations, userAgent)
-      : null,
-  ]);
-
-  let observation: NwsObservationResponse | null = null;
-  const stationUrl = stations?.features?.[0]?.id;
-  if (stationUrl) {
-    observation = await getNwsJson<NwsObservationResponse>(
-      `${stationUrl}/observations/latest`,
-      userAgent
-    );
-  }
-
-  return { points, hourly, forecast, alerts, observation };
-}
-
-export async function getCurrentWeather(districtKey: DistrictKey): Promise<CurrentWeather | null> {
-  const userAgent =
-    process.env.NWS_USER_AGENT || "KRTR Local Weather (hello@krtrlocal.tv)";
-  const bundle = await fetchBaseNwsData(districtKey, userAgent);
-  if (!bundle) return null;
-
-  const period = bundle.hourly?.properties?.periods?.[0];
-  if (!period) return null;
-
-  const alerts = Array.from(
-    new Set(
-      (bundle.alerts?.features || [])
-        .map((feature) => {
-          const event = feature?.properties?.event?.trim();
-          const severity = feature?.properties?.severity?.trim();
-          if (!event) return null;
-          return severity ? `${event} (${severity})` : event;
-        })
-        .filter((value): value is string => !!value)
-    )
-  );
-
-  const city = bundle.points.properties?.relativeLocation?.properties?.city || "Local";
-  const state = bundle.points.properties?.relativeLocation?.properties?.state || "";
-  const location = state ? `${city}, ${state}` : city;
-  const temperatureText =
-    period.temperature !== undefined
-      ? `${period.temperature} ${period.temperatureUnit || "F"}`
-      : "N/A";
-  const condition = period.shortForecast || "Current conditions unavailable";
-
-  return { location, temperatureText, condition, alerts };
-}
-
-export async function getWeatherPageData(districtKey: DistrictKey): Promise<WeatherPageData> {
-  const userAgent =
-    process.env.NWS_USER_AGENT || "KRTR Local Weather (hello@krtrlocal.tv)";
-  const bundle = await fetchBaseNwsData(districtKey, userAgent);
-  if (!bundle) {
-    return { alerts: [], current: null, forecast: [] };
-  }
-
-  const period = bundle.hourly?.properties?.periods?.[0];
-  const temperatureText =
-    period?.temperature !== undefined
-      ? `${period.temperature} ${period.temperatureUnit || "F"}`
-      : "N/A";
-
-  const heatIndexC = bundle.observation?.properties?.heatIndex?.value;
-  const windChillC = bundle.observation?.properties?.windChill?.value;
-  const feelsLikeF =
-    typeof heatIndexC === "number" && Number.isFinite(heatIndexC)
-      ? cToF(heatIndexC)
-      : typeof windChillC === "number" && Number.isFinite(windChillC)
-        ? cToF(windChillC)
-        : null;
-
-  const humidity = bundle.observation?.properties?.relativeHumidity?.value;
-  const pop = period?.probabilityOfPrecipitation?.value;
-
-  const current: CurrentWeatherDetail | null = period
-    ? {
-        iconUrl: period.icon || null,
-        condition: period.shortForecast || "Current conditions unavailable",
-        temperatureText,
-        feelsLikeText: feelsLikeF !== null ? `${feelsLikeF} F` : null,
-        humidityText:
-          typeof humidity === "number" && Number.isFinite(humidity)
-            ? `${Math.round(humidity)}%`
-            : null,
-        precipitationChanceText:
-          typeof pop === "number" && pop > 0 ? `${Math.round(pop)}%` : null,
-      }
-    : null;
-
-  const localAlertCounties = new Set(getDistrictConfig(districtKey).weather.alertCounties);
-  const alerts: WeatherAlertDetail[] = (bundle.alerts?.features || [])
-    .map((feature) => {
-      const p = feature.properties;
-      const event = p?.event?.trim() || "Weather Alert";
-      return {
-        headline: event,
-        severity: p?.severity?.trim() || null,
-        area: filterLocalAlertArea(p?.areaDesc, localAlertCounties),
-        effective: p?.effective || null,
-        expires: p?.expires || null,
-        impacts: firstParagraph(p?.description),
-      };
-    })
-    .filter((alert) => !!alert.headline);
-
-  const forecast: ForecastPeriod[] = (bundle.forecast?.properties?.periods || [])
-    .slice(0, 10)
-    .map((p) => ({
-      name: p.name || "Forecast",
-      iconUrl: p.icon || null,
-      shortForecast: p.shortForecast || "",
-      detailedForecast: p.detailedForecast || "",
-      temperatureText:
-        p.temperature !== undefined ? `${p.temperature} ${p.temperatureUnit || "F"}` : "N/A",
-      startTime: p.startTime || null,
-      endTime: p.endTime || null,
-    }));
-
-  return { alerts, current, forecast };
-}
+export async function getCurrentWeather(key:DistrictKey):Promise<CurrentWeather|null>{const b=await baseWeather(key);return b.current?{location:b.location,temperatureText:b.current.temperatureText,condition:b.current.condition,alerts:[],sourceKind:b.current.sourceKind,observedAt:b.current.observedAt,station:b.current.station}:null;}
+export async function getWeatherPageData(key:DistrictKey):Promise<WeatherPageData>{const [b,a]=await Promise.all([baseWeather(key),storedDistrictAlerts(key)]);return {current:b.current,forecast:b.forecast,alerts:a.alerts,alertHealth:a.health};}

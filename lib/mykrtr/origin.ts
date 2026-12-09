@@ -1,0 +1,1 @@
+export function memberOrigin(){const origin=process.env.MYKRTR_ORIGIN||'https://www.krtrlocal.tv';const u=new URL(origin);if(u.protocol!=='https:'&&u.hostname!=='localhost')throw Error('Secure membership origin required');return u.origin;}

@@ -5,6 +5,7 @@ import HeaderView, { type HeaderData } from "@/components/public/HeaderView";
 import { getDistrictConfig, getFallbackDistrictKey, type SiteScopeKey } from "@/lib/districts";
 import { getTopLevelTags } from "@/lib/tags";
 import type { ArticleChromeData } from "@/lib/articleChrome";
+import OfficialAlertCarousel from './OfficialAlertCarousel';
 
 export default function ArticleChrome({ scope, children, placement = "story" }: { scope: string; children: ReactNode; placement?: "story" | "homepage" | "none" }) {
   const district = getDistrictConfig(getFallbackDistrictKey(scope as SiteScopeKey));
@@ -32,6 +33,7 @@ export default function ArticleChrome({ scope, children, placement = "story" }: 
   const footer = chrome?.footer || { legal_name: district.footer.legalName, address_line: district.footer.addressLine, phone: district.footer.phone };
   return <>
     <HeaderView {...chrome?.header || fallback} />
+    {chrome?.officialAlertsEnabled&&<OfficialAlertCarousel scope={scope}/>}
     {weather?.alerts.length ? <div className="bg-krtrRed px-4 py-2 text-center text-sm text-white"><a href="/weather" className="font-semibold underline">Weather Alert{weather.alerts.length > 1 ? "s" : ""}: {weather.alerts.join(" | ")}</a></div>
       : chrome?.alert ? <div className="bg-krtrRed px-4 py-2 text-center text-sm text-white">{chrome.alert.link_url ? <a className="font-semibold underline" href={chrome.alert.link_url}>{chrome.alert.message}</a> : chrome.alert.message}</div> : null}
     <div className="bg-krtrNavy px-4 py-2 text-center text-sm text-white">{weather ? `Current Conditions: ${weather.temperatureText} - ${weather.condition} · ` : ""}<a href="/weather" className="font-semibold underline">get full forecast</a></div>
