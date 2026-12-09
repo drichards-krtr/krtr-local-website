@@ -23,7 +23,7 @@ type Mode = "assignments" | "radar";
 type Entry = {
   id: string; title: string; details: string; created_at: string; archived_at?: string;
   decision?: string; decision_note?: string; story_id?: string; owner_id?: string;
-  radar_id?: string; legacy_row?: Record<string, unknown>;
+  radar_id?: string; created_by?: string | null; legacy_row?: Record<string, unknown>;
 };
 const labels: Record<string, string> = {
   pending: "Pending", skip: "Skip", hold: "Hold", need_more_info: "Need More Info", assigned: "Assigned",
@@ -151,6 +151,18 @@ export default async function NrcsAssignmentDesk({ mode, params }: { mode: Mode;
     redirect(`${base}&entry=${id}${error ? `&error=${encodeURIComponent(error.message)}` : ""}`);
   }
 
+  async function editPitch(id: string, form: FormData) {
+    "use server";
+    await requireNrcsStaff();
+    const db = await createNrcsServerClient();
+    const { error } = await db.rpc("nrcs_edit_pitch", {
+      p_id: id, p_district: districtKey,
+      p_title: String(form.get("title") || "").trim(),
+      p_details: String(form.get("details") || "").trim(),
+    });
+    redirect(`${base}&entry=${id}${error ? `&error=${encodeURIComponent(error.message)}` : ""}`);
+  }
+
   const rows = (result.data || []) as unknown as Entry[];
   const dates = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: district.timezone });
   return (
@@ -241,6 +253,16 @@ export default async function NrcsAssignmentDesk({ mode, params }: { mode: Mode;
             <p className="text-neutral-600">{dates.format(new Date(row.created_at))} · {radar ? row.archived_at ? "Archived" : "Active" : labels[row.decision || "pending"]}</p>
           </div>
           {row.details && <p className="whitespace-pre-wrap break-words">{row.details}</p>}
+          {!radar && row.created_by === profile.id && ["pending", "hold", "need_more_info"].includes(row.decision ?? "pending") && (
+            <details>
+              <summary className="cursor-pointer font-medium">Edit pitch</summary>
+              <form action={editPitch.bind(null, row.id)} className="mt-3 grid gap-3">
+                <label className="grid gap-1">Title<input name="title" defaultValue={row.title} className={input} required maxLength={500} /></label>
+                <label className="grid gap-1">Details and sources<textarea name="details" defaultValue={row.details} className={input} rows={4} maxLength={24000} /></label>
+                <button className={`${button} justify-self-start`}>Save pitch</button>
+              </form>
+            </details>
+          )}
           {row.radar_id && <Link className="underline" href={`/radar?district=${encodeURIComponent(districtKey)}&entry=${row.radar_id}`}>Source Radar entry</Link>}
           {row.legacy_row && <details><summary>Original workbook entry</summary>
             <dl className="mt-2 grid gap-2">{Object.entries(row.legacy_row).map(([key, value]) => (
@@ -258,7 +280,7 @@ export default async function NrcsAssignmentDesk({ mode, params }: { mode: Mode;
             {owners.find(owner => owner.id === row.owner_id)?.name}
           </div>}
           {row.decision_note && <p className="whitespace-pre-wrap text-neutral-600">{row.decision_note}</p>}
-          {producer && !radar && !row.story_id && !archivedDecisions.includes(row.decision || "pending") && (
+          {producer && !radar && !row.story_id && row.decision !== "skip" && !archivedDecisions.includes(row.decision || "pending") && (
             <AssignmentDecision action={decide.bind(null, row.id)} decision={row.decision || "pending"} note={row.decision_note || ""} owners={owners} />
           )}
         </article>

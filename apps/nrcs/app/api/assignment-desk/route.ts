@@ -52,3 +52,21 @@ export async function POST(request: Request) {
   if (error) return NextResponse.json({ error: "Unable to save pitch." }, { status: 500 });
   return NextResponse.json(data, { status: 201 });
 }
+
+export async function PATCH(request: Request) {
+  const db = await authenticatedClient(request);
+  if (!db) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const payload = await request.json().catch(() => null);
+  const id = payload?.id;
+  const district = typeof payload?.district_key === "string" ? payload.district_key.trim().toLowerCase() : "";
+  const title = typeof payload?.title === "string" ? payload.title.trim() : "";
+  const details = payload?.details;
+  if (typeof id !== "string" || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)
+    || !district || !title || title.length > 500 || typeof details !== "string" || details.length > 24000) {
+    return NextResponse.json({ error: "Provide a pitch ID, district, title, and details." }, { status: 400 });
+  }
+  const { error } = await db.rpc("nrcs_edit_pitch", { p_id: id, p_district: district, p_title: title, p_details: details.trim() });
+  if (error?.code === "42501") return NextResponse.json({ error: error.message }, { status: 403 });
+  if (error) return NextResponse.json({ error: "Unable to update pitch." }, { status: 500 });
+  return NextResponse.json({ id });
+}
