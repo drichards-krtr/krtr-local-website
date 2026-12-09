@@ -5,7 +5,7 @@ import { requestChambers, type ChamberAdminCatalog } from "@/lib/chambersServer"
 
 async function requireChamberAdmin() {
   if (process.env.NRCS_CHAMBER_ADMIN_ENABLED === "false") notFound();
-  await requireNrcsStaff("admin");
+  await requireNrcsStaff("admin", 'events.edit');
 }
 
 async function saveAccount(id: string, form: FormData) {

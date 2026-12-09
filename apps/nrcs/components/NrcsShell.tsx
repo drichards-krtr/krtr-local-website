@@ -3,13 +3,16 @@ import type { ReactNode } from "react";
 import type { NrcsDistrictContext } from "@/lib/districts";
 import { hasNrcsRoleAtLeast, type NrcsStaffProfile } from "@/lib/roles";
 import NrcsLogoutButton from "./NrcsLogoutButton";
+import {hasNrcsPermission,NRCS_ROUTE_PERMISSIONS} from '@/lib/permissions';
 
 const NAV_ITEMS = [
+  { label: "Account Security", href: "/account/security" },
   { label: "Dashboard", href: "/dashboard" },
   { label: "Assignment Desk", href: "/assignment-desk" },
   { label: "Radar", href: "/radar" },
   { label: "Stories", href: "/stories" },
   { label: "Homepage & Alerts", href: "/homepage", minimumRole: "producer" },
+  { label: "Official Alerts", href: "/official-alerts" },
   { label: "Programs", href: "/programs", minimumRole: "producer" },
   { label: "Events", href: "/events" },
   { label: "Graphics", href: "/graphics" },
@@ -19,7 +22,10 @@ const NAV_ITEMS = [
 ] as const;
 
 const ADMIN_NAV_ITEMS = [
+  { label: "Taxonomy Review", href: "/taxonomy-review", minimumRole: "admin" },
   { label: "CMS Deliveries", href: "/publishing", minimumRole: "editor" },
+  { label: "Master Classifications", href: "/classifications", minimumRole: "admin" },
+  { label: "Metadata Quality", href: "/metadata-quality", minimumRole: "editor" },
   { label: "Taxonomy", href: "/taxonomy", minimumRole: "editor" },
   { label: "Chamber Sponsorships", href: "/chambers", minimumRole: "admin" },
   { label: "Users", href: "/users", minimumRole: "admin" },
@@ -36,10 +42,10 @@ export default function NrcsShell({
   profile: NrcsStaffProfile;
 }) {
   const visibleItems = NAV_ITEMS.filter(
-    (item) => !("minimumRole" in item) || hasNrcsRoleAtLeast(profile.role, item.minimumRole)
+    (item) => (item.href!=="/official-alerts"||process.env.OFFICIAL_ALERTS_ENABLED==='true') && hasNrcsPermission(profile,NRCS_ROUTE_PERMISSIONS[item.href]||'alerts.read',!("minimumRole" in item)||hasNrcsRoleAtLeast(profile.role,item.minimumRole))
   );
   const visibleAdminItems = ADMIN_NAV_ITEMS.filter((item) =>
-    hasNrcsRoleAtLeast(profile.role, item.minimumRole) &&
+    hasNrcsPermission(profile,NRCS_ROUTE_PERMISSIONS[item.href],hasNrcsRoleAtLeast(profile.role, item.minimumRole)) &&
     (item.href !== "/chambers" || process.env.NRCS_CHAMBER_ADMIN_ENABLED !== "false")
   );
 

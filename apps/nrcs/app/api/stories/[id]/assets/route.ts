@@ -1,12 +1,13 @@
+import {withNrcsPermissionErrors} from '@/lib/permissionErrors';
 import { NextResponse } from "next/server";
 import { requireNrcsStaff } from "@/lib/auth";
 import { createNrcsServerClient } from "@/lib/server";
 
-export async function POST(
+ async function nrcsPOST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  await requireNrcsStaff("contributor");
+  await requireNrcsStaff("contributor", 'stories.create', 'api');
   const { id: storyId } = await params;
   const body = await request.json().catch(() => ({}));
   const assetId = String(body.assetId || "").trim();
@@ -29,3 +30,5 @@ export async function POST(
 
   return NextResponse.json({ ok: true });
 }
+
+export const POST=withNrcsPermissionErrors(nrcsPOST);

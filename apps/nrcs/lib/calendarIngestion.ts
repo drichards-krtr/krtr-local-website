@@ -1,3 +1,4 @@
+import { parseTaxonomy } from "../../../lib/contentTaxonomy";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { sanitizeEventHtml } from "./richText";
 
@@ -78,8 +79,9 @@ export function validateCalendarRun(value: unknown) {
     if (!id || ids.has(id)) throw new Error("Each occurrence needs a unique, stable external_event_id within the run.");
     ids.add(id);
     const f = record(c.fields);
-    if (Object.keys(f).some(k => !FIELD_NAMES.includes(k as typeof FIELD_NAMES[number]))) throw new Error("Unsupported event field. Publication state cannot be supplied.");
-    const fields = Object.fromEntries(FIELD_NAMES.map(k => [k, k === "start_at" || k === "end_at" ? naiveDate(f[k]) : text(f[k], k === "body_html" ? 30000 : 1000)]));
+    if (Object.keys(f).some(k => k !== "content_taxonomy" && !FIELD_NAMES.includes(k as typeof FIELD_NAMES[number]))) throw new Error("Unsupported event field. Publication state cannot be supplied.");
+    const fields: Record<string, any> = Object.fromEntries(FIELD_NAMES.map(k => [k, k === "start_at" || k === "end_at" ? naiveDate(f[k]) : text(f[k], k === "body_html" ? 30000 : 1000)]));
+    if (Object.hasOwn(f,"content_taxonomy")) fields.content_taxonomy = parseTaxonomy(f.content_taxonomy);
     fields.body_html = fields.body_html ? sanitizeEventHtml(fields.body_html) || null : null;
     if (fields.start_at && fields.end_at && fields.end_at < fields.start_at) throw new Error("End time precedes start time.");
     const raw = c.raw_payload == null ? {} : record(c.raw_payload);

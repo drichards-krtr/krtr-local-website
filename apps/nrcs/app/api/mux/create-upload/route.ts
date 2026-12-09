@@ -1,10 +1,14 @@
+import {withNrcsPermissionErrors} from '@/lib/permissionErrors';
+import {hasNrcsPermission} from '@/lib/permissions';
+import {requireNrcsOperation} from '@/lib/permissionServer';
 import { NextResponse } from "next/server";
 import { requireNrcsStaff } from "@/lib/auth";
 import { createNrcsServerClient } from "@/lib/server";
 import { muxAuthHeader } from "@/lib/mux";
 
-export async function POST(request: Request) {
-  const { profile } = await requireNrcsStaff("contributor");
+ async function nrcsPOST(request: Request) {
+  const { profile } = await requireNrcsStaff("contributor", 'assets.create', 'api');
+  await requireNrcsOperation('assets.video_upload');
   const body = await request.json().catch(() => ({}));
   const storyId = String(body.storyId || "").trim();
   const editionId = String(body.editionId || "").trim();
@@ -33,7 +37,7 @@ export async function POST(request: Request) {
 
   const supabase = await createNrcsServerClient();
   if (editionId) {
-    if (profile.role === "contributor") return NextResponse.json({ error: "Editors/admins only." }, { status: 403 });
+    if (!hasNrcsPermission(profile,'assets.video_upload',profile.role!=='contributor')) return NextResponse.json({ error: "Editors/admins only." }, { status: 403 });
     const { data: edition } = await supabase.from("nrcs_editions").select("district_key").eq("id", editionId).maybeSingle();
     if (!edition || edition.district_key !== districtKey) return NextResponse.json({ error: "Program Edition is not accessible." }, { status: 403 });
   }
@@ -129,3 +133,5 @@ export async function POST(request: Request) {
 
   return NextResponse.json({ uploadUrl, uploadId, assetId: asset.id });
 }
+
+export const POST=withNrcsPermissionErrors(nrcsPOST);

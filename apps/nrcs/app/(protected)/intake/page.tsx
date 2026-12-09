@@ -26,7 +26,7 @@ type IntakeRow = {
 async function updateIntakeStatus(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("editor");
+  const { profile } = await requireNrcsStaff("editor", 'intake.edit');
   const id = String(formData.get("id") || "");
   const districtKey = String(formData.get("district_key") || "dlpc");
   const status = String(formData.get("status") || "new");
@@ -49,7 +49,7 @@ async function updateIntakeStatus(formData: FormData) {
 async function convertIntake(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("editor");
+  const { profile } = await requireNrcsStaff("editor", 'intake.edit');
   const id = String(formData.get("id") || "");
   const districtKey = String(formData.get("district_key") || "dlpc");
   const supabase = await createNrcsServerClient();
@@ -215,7 +215,7 @@ export default async function IntakePage({
   searchParams?: Promise<{ district?: string; status?: string; type?: string; error?: string; success?: string }>;
 }) {
   const resolvedSearchParams = (await searchParams) || {};
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'intake.read');
   const { activeDistrict, allowedDistricts } = await getNrcsDistrictContext();
   const districtKey =
     resolvedSearchParams.district && allowedDistricts.some((district) => district.district_key === resolvedSearchParams.district)

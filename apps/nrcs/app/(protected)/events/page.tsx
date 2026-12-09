@@ -1,3 +1,5 @@
+import {hasNrcsPermission} from '@/lib/permissions';
+import {eventEditorState,eventStateLabel} from '../../../../../lib/eventPresentation';
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -15,6 +17,7 @@ type EventRow = {
   start_at: string;
   end_at: string | null;
   status: string;
+  content_taxonomy?: {dimensions?:{event_status?:{state?:string;terms?:Array<{slug:string}>}}};
   city: string;
   created_by: string | null;
   nrcs_event_classification_terms: { name: string; kind: string } | Array<{ name: string; kind: string }> | null;
@@ -55,7 +58,7 @@ function syncSearchParams(syncResult: Awaited<ReturnType<typeof syncNrcsEventByI
 
 async function duplicateEvent(formData: FormData) {
   "use server";
-  await requireNrcsStaff("contributor");
+  await requireNrcsStaff("contributor", 'events.create');
 
   const id = String(formData.get("id") || "");
   const service = createNrcsServiceClient();
@@ -92,7 +95,7 @@ async function duplicateEvent(formData: FormData) {
 
 async function archiveEvent(formData: FormData) {
   "use server";
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'events.archive');
 
   const id = String(formData.get("id") || "");
   const districtKey = String(formData.get("district_key") || "dlpc");
@@ -130,7 +133,7 @@ export default async function NrcsEventsPage({
   }>;
 }) {
   const resolvedSearchParams = await searchParams;
-  const staff = await requireNrcsStaff("contributor");
+  const staff = await requireNrcsStaff("contributor", 'events.read');
   const { activeDistrict, allowedDistricts } = await getNrcsDistrictContext();
   const districtKey =
     resolvedSearchParams?.district && allowedDistricts.some((district) => district.district_key === resolvedSearchParams.district)
@@ -147,14 +150,15 @@ export default async function NrcsEventsPage({
   const service = createNrcsServiceClient();
   let query = service
     .from("nrcs_events")
-    .select("id, district_key, title, start_at, end_at, status, city, created_by, nrcs_event_classification_terms(name, kind)", { count: "exact" })
+    .select("id, district_key, title, start_at, end_at, status, content_taxonomy, city, created_by, nrcs_event_classification_terms(name, kind)", { count: "exact" })
     .eq("district_key", districtKey)
     .order("start_at", { ascending: true })
     .order("id", { ascending: true });
 
   if (status !== "all") {
-    query = query.eq("status", status === "upcoming" ? "published" : status);
+    query = query.eq("status", status === "upcoming" || ["cancelled","postponed","rescheduled"].includes(status) ? "published" : status);
   }
+  if (["cancelled","postponed","rescheduled"].includes(status)) query=query.eq("content_taxonomy->dimensions->event_status->terms->0->>slug",status==='cancelled'?'canceled':status);
   if (startDate) query = query.gte("start_at", `${startDate}T00:00:00`);
   if ((status === "published" || status === "upcoming") && !startDate && !endDate) {
     const timezone = allowedDistricts.find((district) => district.district_key === districtKey)?.timezone;
@@ -208,7 +212,7 @@ export default async function NrcsEventsPage({
           <p className="text-sm text-neutral-500">Create, edit, duplicate, and publish Community Calendar events.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          {hasNrcsRoleAtLeast(staff.profile.role, "editor") && (
+          {hasNrcsPermission(staff.profile, 'events.read', hasNrcsRoleAtLeast(staff.profile.role, "editor")) && (
             <Link href={`/school-activity-manager?district=${encodeURIComponent(districtKey)}`} className="rounded border border-neutral-300 px-4 py-2 text-sm font-semibold">
               Event Class Manager
             </Link>
@@ -299,6 +303,9 @@ export default async function NrcsEventsPage({
           <select name="status" defaultValue={status} className="rounded border border-neutral-300 px-3 py-2 text-sm">
             <option value="all">All</option>
             <option value="upcoming">Published</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="postponed">Postponed - No New Date/Time</option>
+              <option value="rescheduled">Rescheduled</option>
             <option value="draft">Draft</option>
             <option value="archived">Archived</option>
           </select>
@@ -339,7 +346,7 @@ export default async function NrcsEventsPage({
               <Link href={`/events/${event.id}?district=${districtKey}`} className="font-medium underline">
                 {event.title || "Untitled draft"}
               </Link>
-              <div className="text-xs capitalize text-neutral-500">{event.status}</div>
+              <div className="text-xs capitalize text-neutral-500">{eventStateLabel(eventEditorState(event))}</div>
             </div>
             <div>{formatNaiveDateTime(event.start_at)}</div>
             <div>{event.city}</div>
@@ -360,7 +367,7 @@ export default async function NrcsEventsPage({
                 <input type="hidden" name="id" value={event.id} />
                 <button className="underline">Duplicate</button>
               </form>
-              {hasNrcsRoleAtLeast(staff.profile.role, "editor") && <form action={archiveEvent}>
+              {hasNrcsPermission(staff.profile, 'events.archive', hasNrcsRoleAtLeast(staff.profile.role, "editor")) && <form action={archiveEvent}>
                 <input type="hidden" name="id" value={event.id} />
                 <input type="hidden" name="district_key" value={districtKey} />
                 <button className="underline">Archive</button>

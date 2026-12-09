@@ -1,3 +1,4 @@
+import {withNrcsPermissionErrors} from '@/lib/permissionErrors';
 import { NextResponse } from "next/server";
 import { requireNrcsStaff } from "@/lib/auth";
 import { createNrcsServerClient } from "@/lib/server";
@@ -15,8 +16,8 @@ function one<T>(value: T | T[] | null | undefined) {
   return Array.isArray(value) ? value[0] : value || null;
 }
 
-export async function GET(request: Request) {
-  await requireNrcsStaff("producer");
+ async function nrcsGET(request: Request) {
+  await requireNrcsStaff("producer", 'stories.read', 'api');
 
   const url = new URL(request.url);
   const districtKey = String(url.searchParams.get("district") || "").trim().toLowerCase();
@@ -64,3 +65,5 @@ export async function GET(request: Request) {
 
   return NextResponse.json({ ok: true, results, hasMore: streamRows.length > PAGE_SIZE });
 }
+
+export const GET=withNrcsPermissionErrors(nrcsGET);

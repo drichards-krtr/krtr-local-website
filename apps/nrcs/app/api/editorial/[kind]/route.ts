@@ -1,3 +1,5 @@
+import {withNrcsPermissionErrors} from '@/lib/permissionErrors';
+import {hasNrcsPermission} from '@/lib/permissions';
 import { after, NextResponse } from "next/server";
 import { getCurrentNrcsStaff } from "@/lib/auth";
 import { createNrcsServerClient } from "@/lib/server";
@@ -11,10 +13,10 @@ import { processPublicationDelivery, queuePublication } from "@/lib/publicationD
 import { canPublishNrcsContent, hasNrcsRoleAtLeast } from "@/lib/roles";
 
 export const runtime = "nodejs";
-export async function GET(request: Request, context: { params: Promise<{ kind: string }> }) {
+ async function nrcsGET(request: Request, context: { params: Promise<{ kind: string }> }) {
   const staff = await getCurrentNrcsStaff();
   if (!staff) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!canPublishNrcsContent(staff.profile.role)) return NextResponse.json({ error: "Producers, editors, or admins only." }, { status: 403 });
+  if (!hasNrcsPermission(staff.profile, 'homepage.read', canPublishNrcsContent(staff.profile.role))) return NextResponse.json({ error: "Producers, editors, or admins only." }, { status: 403 });
   if ((await context.params).kind !== "homepage") return NextResponse.json({ error: "Not found" }, { status: 404 });
   try {
     const params = new URL(request.url).searchParams;
@@ -92,7 +94,7 @@ function url(value: unknown) {
   if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error("Use an HTTP or HTTPS URL without credentials.");
   return parsed.href;
 }
-export async function POST(request: Request, context: { params: Promise<{ kind: string }> }) {
+ async function nrcsPOST(request: Request, context: { params: Promise<{ kind: string }> }) {
   const staff = await getCurrentNrcsStaff();
   if (!staff) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
@@ -106,8 +108,9 @@ export async function POST(request: Request, context: { params: Promise<{ kind: 
     const districts = await getNrcsDistrictContext();
     const district = districts.allowedDistricts.find(d => d.district_key === body.district_key);
     if (!district) return NextResponse.json({ error: "District is not accessible." }, { status: 403 });
-    const editor = hasNrcsRoleAtLeast(staff.profile.role, "editor");
-    const producer = canPublishNrcsContent(staff.profile.role);
+    const resource = kind === 'homepage' ? 'homepage' : kind === 'alert' ? 'legacy_alerts' : kind === 'daily' ? 'dailies' : kind === 'edition-media' ? 'editions' : kind === 'image' ? 'assets' : 'outputs';
+    const editor = hasNrcsPermission(staff.profile, `${resource}.${body.operation === 'delete' ? 'delete' : body.operation === 'archive' || body.status === 'archived' ? 'archive' : body.status === 'unpublished' ? 'unpublish' : 'manage'}`, hasNrcsRoleAtLeast(staff.profile.role, "editor"));
+    const producer = hasNrcsPermission(staff.profile, `${resource}.publish`, canPublishNrcsContent(staff.profile.role));
     if (["homepage", "alert", "daily"].includes(kind) && !producer) return NextResponse.json({ error: "Producers, editors, or admins only." }, { status: 403 });
     if (kind === "edition-media" && !producer) return NextResponse.json({ error: "Producers, editors, or admins only." }, { status: 403 });
     function date(value: unknown) {
@@ -243,3 +246,6 @@ export async function POST(request: Request, context: { params: Promise<{ kind: 
     return NextResponse.json({ error: message }, { status: /changed|duplicate key/i.test(message) ? 409 : 400 });
   }
 }
+
+export const GET=withNrcsPermissionErrors(nrcsGET);
+export const POST=withNrcsPermissionErrors(nrcsPOST);

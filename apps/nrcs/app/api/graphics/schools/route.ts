@@ -1,3 +1,4 @@
+import {hasNrcsPermission} from '@/lib/permissions';
 import { NextResponse } from "next/server";
 import { getCurrentNrcsStaff } from "@/lib/auth";
 import { createNrcsServerClient } from "@/lib/server";
@@ -8,7 +9,7 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
   const staff = await getCurrentNrcsStaff();
   if (!staff) return NextResponse.json({error:"Unauthorized"}, {status:401});
-  if (staff.profile.role === "contributor") return NextResponse.json({error:"Editors/admins only."}, {status:403});
+  if (!hasNrcsPermission(staff.profile,'schools.manage',staff.profile.role!=='contributor')) return NextResponse.json({error:"Editors/admins only."}, {status:403});
   try {
     const body = await request.json();
     const supabase = await createNrcsServerClient();

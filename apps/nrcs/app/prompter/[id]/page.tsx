@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Prompter View | KRTR Local NRCS" };
 
 export default async function NrcsPrompterPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireNrcsStaff("producer");
+  await requireNrcsStaff("producer", 'editions.read');
   const { id } = await params;
   const supabase = await createNrcsServerClient();
   const { data: edition, error } = await supabase.from("nrcs_editions").select("title").eq("id", id).maybeSingle();

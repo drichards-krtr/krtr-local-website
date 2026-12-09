@@ -28,7 +28,7 @@ function getKind(value: FormDataEntryValue | null): EventClassificationKind {
 
 async function createTerm(formData: FormData) {
   "use server";
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'schools.create');
 
   const districtKey = String(formData.get("district_key") || "").trim().toLowerCase();
   const kind = getKind(formData.get("kind"));
@@ -58,7 +58,7 @@ async function createTerm(formData: FormData) {
 
 async function updateTerm(formData: FormData) {
   "use server";
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'schools.edit');
 
   const id = String(formData.get("id") || "");
   const districtKey = String(formData.get("district_key") || "").trim().toLowerCase();
@@ -95,7 +95,7 @@ export default async function SchoolActivityManagerPage({
   searchParams?: Promise<{ district?: string; error?: string; success?: string }>;
 }) {
   const resolvedSearchParams = await searchParams;
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'schools.read');
   const { activeDistrict, allowedDistricts } = await getNrcsDistrictContext();
   const districtKey =
     resolvedSearchParams?.district && allowedDistricts.some((district) => district.district_key === resolvedSearchParams.district)

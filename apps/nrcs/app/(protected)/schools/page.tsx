@@ -5,7 +5,7 @@ import { getNrcsDistrictContext } from "@/lib/districts";
 import type { SchoolIdentity } from "@/lib/graphics";
 import NrcsSchoolManager from "@/components/NrcsSchoolManager";
 export default async function SchoolsPage({searchParams}:{searchParams:Promise<{district?:string}>}) {
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'schools.read');
   const query=await searchParams;
   const {activeDistrict,allowedDistricts}=await getNrcsDistrictContext();
   const districtKey=query.district||activeDistrict?.district_key||"dlpc";

@@ -14,7 +14,11 @@ async function authenticatedClient(request: Request) {
   const { data: { user } } = await db.auth.getUser(token);
   if (!user) return null;
   const { data: staff } = await db.from("nrcs_staff_profiles").select("active").eq("id", user.id).maybeSingle();
-  return staff?.active ? db : null;
+  if(!staff?.active)return null;
+  const permission = request.method === "GET" ? "assignments.read"
+    : request.method === "PATCH" ? "assignments.edit" : "assignments.create";
+  const {data:allowed,error}=await db.rpc('nrcs_permission_scope',{p_key:permission});
+  return !error&&allowed?db:null;
 }
 
 export async function GET(request: Request) {

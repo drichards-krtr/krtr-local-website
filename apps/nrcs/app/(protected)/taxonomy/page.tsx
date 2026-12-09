@@ -13,7 +13,7 @@ function cleanText(value: FormDataEntryValue | null) {
 
 async function createCategory(formData: FormData) {
   "use server";
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'taxonomy.create');
 
   const districtKey = cleanText(formData.get("district_key")).toLowerCase();
   const name = cleanText(formData.get("name"));
@@ -36,7 +36,7 @@ async function createCategory(formData: FormData) {
 
 async function updateCategory(formData: FormData) {
   "use server";
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'taxonomy.edit');
 
   const id = cleanText(formData.get("id"));
   const districtKey = cleanText(formData.get("district_key")).toLowerCase();
@@ -57,7 +57,7 @@ async function updateCategory(formData: FormData) {
 
 async function createTag(formData: FormData) {
   "use server";
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'taxonomy.create');
 
   const districtKey = cleanText(formData.get("district_key")).toLowerCase();
   const name = cleanText(formData.get("name"));
@@ -76,7 +76,7 @@ async function createTag(formData: FormData) {
 
 async function updateTag(formData: FormData) {
   "use server";
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'taxonomy.edit');
 
   const districtKey = cleanText(formData.get("district_key")).toLowerCase();
   const id = cleanText(formData.get("id"));
@@ -96,7 +96,7 @@ async function updateTag(formData: FormData) {
 
 async function addAlias(formData: FormData) {
   "use server";
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'taxonomy.create');
 
   const districtKey = cleanText(formData.get("district_key")).toLowerCase();
   const tagId = cleanText(formData.get("tag_id"));
@@ -116,7 +116,7 @@ export default async function TaxonomyPage({
   searchParams?: Promise<{ district?: string; error?: string; success?: string }>;
 }) {
   const resolvedSearchParams = (await searchParams) || {};
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'taxonomy.read');
   const { activeDistrict, allowedDistricts } = await getNrcsDistrictContext();
   const districtKey =
     resolvedSearchParams.district && allowedDistricts.some((district) => district.district_key === resolvedSearchParams.district)

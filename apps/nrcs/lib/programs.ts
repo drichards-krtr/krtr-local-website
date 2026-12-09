@@ -1,3 +1,4 @@
+import {hasNrcsPermission} from '@/lib/permissions';
 import {syncSalesEdition} from './salesFulfillment';
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -78,7 +79,7 @@ async function nextSortOrder(editionId: string) {
 export async function createEdition(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("producer");
+  const { profile } = await requireNrcsStaff("producer", 'editions.create');
   const programId = String(formData.get("program_id") || "");
   const districtKey = String(formData.get("district_key") || "dlpc");
   const airAtInput = String(formData.get("air_at") || "").trim();
@@ -172,10 +173,10 @@ export async function createEdition(formData: FormData) {
 export async function updateEdition(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("producer");
+  const { profile } = await requireNrcsStaff("producer", 'editions.edit');
   const id = String(formData.get("edition_id") || "");
   const status = String(formData.get("status") || "draft");
-  if (status === "archived" && !hasNrcsRoleAtLeast(profile.role, "editor")) {
+  if (status === "archived" && !hasNrcsPermission(profile, 'editions.archive', hasNrcsRoleAtLeast(profile.role, "editor"))) {
     redirect(`/editions/${id}?error=${encodeURIComponent("Only editors or admins can archive an Edition.")}`);
   }
   const productionMode = String(formData.get("production_mode") || "recorded");
@@ -207,7 +208,7 @@ export async function updateEdition(formData: FormData) {
 export async function addRundownItem(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("producer");
+  const { profile } = await requireNrcsStaff("producer", 'editions.create');
   const editionId = String(formData.get("edition_id") || "");
   const itemType = String(formData.get("item_type") || "script") as RundownItemType;
   let title = String(formData.get("title") || "").trim();
@@ -309,7 +310,7 @@ async function nextTemplateSortOrder(templateId: string) {
 export async function createProgram(formData: FormData) {
   "use server";
 
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'programs.create');
   const districtKey = String(formData.get("district_key") || "dlpc").trim().toLowerCase();
   const name = String(formData.get("name") || "").trim();
   if (!name) redirect(`/programs?district=${districtKey}&error=${encodeURIComponent("Program name is required.")}`);
@@ -328,7 +329,7 @@ export async function createProgram(formData: FormData) {
 export async function updateProgram(formData: FormData) {
   "use server";
 
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'programs.edit');
   const id = String(formData.get("program_id") || "");
   const districtKey = String(formData.get("district_key") || "dlpc").trim().toLowerCase();
   const name = String(formData.get("name") || "").trim();
@@ -347,7 +348,7 @@ export async function updateProgram(formData: FormData) {
 export async function createProgramTemplate(formData: FormData) {
   "use server";
 
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'templates.create');
   const programId = String(formData.get("program_id") || "");
   const name = String(formData.get("name") || "").trim();
   if (!programId || !name) redirect(`/templates/new?program=${programId}&error=${encodeURIComponent("Template name is required.")}`);
@@ -366,7 +367,7 @@ export async function createProgramTemplate(formData: FormData) {
 export async function updateProgramTemplate(formData: FormData) {
   "use server";
 
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'templates.edit');
   const templateId = String(formData.get("template_id") || "");
   const name = String(formData.get("name") || "").trim();
   if (!templateId || !name) redirect(`/templates/${templateId}?error=${encodeURIComponent("Template and name are required.")}`);
@@ -385,7 +386,7 @@ export async function updateProgramTemplate(formData: FormData) {
 export async function addTemplateItem(formData: FormData) {
   "use server";
 
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'templates.create');
   const templateId = String(formData.get("template_id") || "");
   const itemType = String(formData.get("item_type") || "script") as RundownItemType;
   const title = String(formData.get("title") || "").trim();
@@ -411,7 +412,7 @@ export async function addTemplateItem(formData: FormData) {
 export async function updateTemplateItem(formData: FormData) {
   "use server";
 
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'templates.edit');
   const templateId = String(formData.get("template_id") || "");
   const itemId = String(formData.get("template_item_id") || "");
   const itemType = String(formData.get("item_type") || "script") as RundownItemType;
@@ -439,7 +440,7 @@ export async function updateTemplateItem(formData: FormData) {
 export async function deleteTemplateItem(formData: FormData) {
   "use server";
 
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'templates.delete');
   const templateId = String(formData.get("template_id") || "");
   const itemId = String(formData.get("template_item_id") || "");
   const supabase = await createNrcsServerClient();
@@ -453,7 +454,7 @@ export async function deleteTemplateItem(formData: FormData) {
 export async function addStoryToRundown(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("producer");
+  const { profile } = await requireNrcsStaff("producer", 'editions.create');
   const editionId = String(formData.get("edition_id") || "");
   const storyId = String(formData.get("story_id") || "");
   const copyVersionId = String(formData.get("copy_version_id") || "");
@@ -508,7 +509,7 @@ export async function addStoryToRundown(formData: FormData) {
 export async function updateRundownItem(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("producer");
+  const { profile } = await requireNrcsStaff("producer", 'editions.edit');
   const editionId = String(formData.get("edition_id") || "");
   const itemId = String(formData.get("item_id") || "");
   const itemType = String(formData.get("item_type") || "");
@@ -536,7 +537,7 @@ export async function updateRundownItem(formData: FormData) {
 export async function deleteRundownItem(formData: FormData) {
   "use server";
 
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'editions.delete');
   const editionId = String(formData.get("edition_id") || "");
   const itemId = String(formData.get("item_id") || "");
   const supabase = await createNrcsServerClient();
@@ -549,7 +550,7 @@ export async function deleteRundownItem(formData: FormData) {
 export async function moveRundownItem(formData: FormData) {
   "use server";
 
-  await requireNrcsStaff("producer");
+  await requireNrcsStaff("producer", 'editions.edit');
   const editionId = String(formData.get("edition_id") || "");
   const itemId = String(formData.get("item_id") || "");
   const direction = String(formData.get("direction") || "up");
@@ -577,7 +578,7 @@ export async function moveRundownItem(formData: FormData) {
 export async function carryStoryItemToTomorrow(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("producer");
+  const { profile } = await requireNrcsStaff("producer", 'editions.edit');
   const editionId = String(formData.get("edition_id") || "");
   const itemId = String(formData.get("item_id") || "");
   const mode = String(formData.get("carry_mode") || "same");
@@ -673,7 +674,7 @@ export async function carryStoryItemToTomorrow(formData: FormData) {
 
 export async function moveTemplateItem(formData: FormData) {
   "use server";
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'templates.edit');
   const templateId = String(formData.get("template_id") || "");
   const itemId = String(formData.get("template_item_id") || "");
   const direction = String(formData.get("direction") || "");

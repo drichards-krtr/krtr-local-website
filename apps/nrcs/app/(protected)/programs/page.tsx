@@ -1,3 +1,4 @@
+import {hasNrcsPermission} from '@/lib/permissions';
 import Link from "next/link";
 import NrcsEditionCalendar, { type EditionCalendarItem } from "@/components/NrcsEditionCalendar";
 import NrcsLiveRundownAlert from "@/components/NrcsLiveRundownAlert";
@@ -62,8 +63,8 @@ export default async function NrcsProgramsPage({
   searchParams?: Promise<{ district?: string; program?: string; week?: string; error?: string; success?: string }>;
 }) {
   const resolvedSearchParams = (await searchParams) || {};
-  const { profile } = await requireNrcsStaff("producer");
-  const canManagePrograms = hasNrcsRoleAtLeast(profile.role, "editor");
+  const { profile } = await requireNrcsStaff("producer", 'programs.read');
+  const canManagePrograms = hasNrcsPermission(profile, 'programs.manage', hasNrcsRoleAtLeast(profile.role, "editor"));
   const { activeDistrict, allowedDistricts } = await getNrcsDistrictContext();
   const districtKey =
     resolvedSearchParams.district && allowedDistricts.some((district) => district.district_key === resolvedSearchParams.district)

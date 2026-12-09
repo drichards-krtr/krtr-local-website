@@ -7,7 +7,7 @@ import { CALENDAR_ADAPTERS } from "@/lib/calendarIngestion";
 
 async function saveSource(form: FormData) {
   "use server";
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'calendar.edit');
   const get = (key: string) => String(form.get(key) || "").trim();
   let error = "";
   const adapter = get("adapter_type");
@@ -36,7 +36,7 @@ async function saveSource(form: FormData) {
 }
 
 export default async function CalendarSources({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'calendar.edit');
   const params = await searchParams;
   const db = await createNrcsServerClient();
   const [{ data: sources, error }, { data: districts }, { data: runs }, { data: terms }] = await Promise.all([

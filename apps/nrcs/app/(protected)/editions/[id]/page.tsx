@@ -1,3 +1,4 @@
+import {hasNrcsPermission} from '@/lib/permissions';
 import NrcsSalesPlacements from '@/components/NrcsSalesPlacements';
 import {syncSalesEdition} from '@/lib/salesFulfillment';
 import Link from "next/link";
@@ -61,9 +62,9 @@ const SEGMENT_KINDS = ["Intro", "News", "Events", "Weather", "Sports Scores", "U
 
 export default async function NrcsEditionPage({ params, searchParams }: PageProps) {
   const [{ id }, resolvedSearchParams] = await Promise.all([params, searchParams]);
-  const { profile } = await requireNrcsStaff("producer");
+  const { profile } = await requireNrcsStaff("producer", 'editions.read');
   if (resolvedSearchParams?.mode === "script") redirect(`/prompter/${id}`);
-  const canDeleteItems = hasNrcsRoleAtLeast(profile.role, "editor");
+  const canDeleteItems = hasNrcsPermission(profile, 'editions.delete', hasNrcsRoleAtLeast(profile.role, "editor"));
   const supabase = await createNrcsServerClient();
 
   let salesSyncError: string | undefined;

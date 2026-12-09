@@ -1,10 +1,13 @@
+import type { ContentTaxonomy } from "../../../lib/contentTaxonomy";
 import { getNrcsCmsApiEnv } from "./env";
 import type { EventClassificationKind } from "./eventClassifications";
 
 import type { ChamberAssignment } from "./chamberHighlights";
 
 type SyncEventPayload = Partial<ChamberAssignment> & {
+  content_taxonomy_revision?: number;
   id: string;
+  content_taxonomy?: ContentTaxonomy | null;
   cms_event_id?: string | null;
   district_key: string;
   title: string | null;
@@ -29,7 +32,7 @@ type SyncEventPayload = Partial<ChamberAssignment> & {
 export type CmsSyncResult =
   | {
       ok: true;
-      skipped: false;
+      skipped: boolean;
       error: null;
       cmsEventId: string | null;
       cmsSupabaseHost: string | null;

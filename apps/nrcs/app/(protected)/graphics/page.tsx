@@ -1,3 +1,4 @@
+import {hasNrcsPermission} from '@/lib/permissions';
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireNrcsStaff } from "@/lib/auth";
@@ -22,13 +23,13 @@ export default async function GraphicsPage({searchParams}: {searchParams:Promise
   if(query.story) {
     const {data:story,error} = await supabase.from("nrcs_stories").select("title,district_key,created_by").eq("id",query.story).maybeSingle();
     if(error) throw new Error(error.message);
-    if(!story || story.district_key!==districtKey || !hasNrcsRoleAtLeast(profile.role,"producer") && story.created_by!==profile.id) notFound();
+    if(!story || story.district_key!==districtKey || !hasNrcsPermission(profile, 'graphics.manage', hasNrcsRoleAtLeast(profile.role,"producer")) && story.created_by!==profile.id) notFound();
     context.label=story.title;
   }
   if(query.edition) {
     const {data:edition,error} = await supabase.from("nrcs_editions").select("title,district_key").eq("id",query.edition).maybeSingle();
     if(error) throw new Error(error.message);
-    if(!edition || edition.district_key!==districtKey || !hasNrcsRoleAtLeast(profile.role,"producer")) notFound();
+    if(!edition || edition.district_key!==districtKey || !hasNrcsPermission(profile, 'graphics.manage', hasNrcsRoleAtLeast(profile.role,"producer"))) notFound();
     context.label=edition.title;
     if(query.item) {
       const {data:item,error:itemError} = await supabase.from("nrcs_rundown_items").select("title,edition_id").eq("id",query.item).maybeSingle();
@@ -50,10 +51,10 @@ export default async function GraphicsPage({searchParams}: {searchParams:Promise
   const defaultId = selection.data?.find(row=>row.is_default)?.school_id || null;
   return <div className="grid min-w-0 gap-5">
     <header className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-semibold">Graphics</h1>
-      <div className="flex flex-wrap gap-2">{hasNrcsRoleAtLeast(profile.role,"editor") && <><Link href={`/schools?district=${districtKey}`} className="rounded border border-neutral-300 px-3 py-2 text-sm font-semibold">Schools &amp; Co-ops</Link><Link href={`/school-activity-manager?district=${districtKey}`} className="rounded border border-neutral-300 px-3 py-2 text-sm font-semibold">Event Classes</Link></>}<form className="flex gap-2"><input type="hidden" name="builder" value={builder} /><select name="district" defaultValue={districtKey} className="rounded border border-neutral-300 px-3 py-2 text-sm">{allowedDistricts.map(d=><option key={d.district_key} value={d.district_key}>{d.display_name}</option>)}</select><button className="rounded border border-neutral-300 px-3 py-2 text-sm">Apply</button></form></div>
+      <div className="flex flex-wrap gap-2">{hasNrcsPermission(profile, 'graphics.read', hasNrcsRoleAtLeast(profile.role,"editor")) && <><Link href={`/schools?district=${districtKey}`} className="rounded border border-neutral-300 px-3 py-2 text-sm font-semibold">Schools &amp; Co-ops</Link><Link href={`/school-activity-manager?district=${districtKey}`} className="rounded border border-neutral-300 px-3 py-2 text-sm font-semibold">Event Classes</Link></>}<form className="flex gap-2"><input type="hidden" name="builder" value={builder} /><select name="district" defaultValue={districtKey} className="rounded border border-neutral-300 px-3 py-2 text-sm">{allowedDistricts.map(d=><option key={d.district_key} value={d.district_key}>{d.display_name}</option>)}</select><button className="rounded border border-neutral-300 px-3 py-2 text-sm">Apply</button></form></div>
     </header>
-    {builder==="sports" && !selectedSchools.length && <p className="text-sm text-amber-800">No schools selected for this district.{hasNrcsRoleAtLeast(profile.role,"editor") && <Link href={`/schools?district=${districtKey}`} className="ml-2 underline">Manage Schools</Link>}</p>}
-    {builder==="sports" && !sports.data?.length && <p className="text-sm text-amber-800">No enabled Sports are configured for this district.{hasNrcsRoleAtLeast(profile.role,"editor") && <Link href={`/school-activity-manager?district=${districtKey}`} className="ml-2 underline">Manage Event Classes</Link>}</p>}
+    {builder==="sports" && !selectedSchools.length && <p className="text-sm text-amber-800">No schools selected for this district.{hasNrcsPermission(profile, 'graphics.read', hasNrcsRoleAtLeast(profile.role,"editor")) && <Link href={`/schools?district=${districtKey}`} className="ml-2 underline">Manage Schools</Link>}</p>}
+    {builder==="sports" && !sports.data?.length && <p className="text-sm text-amber-800">No enabled Sports are configured for this district.{hasNrcsPermission(profile, 'graphics.read', hasNrcsRoleAtLeast(profile.role,"editor")) && <Link href={`/school-activity-manager?district=${districtKey}`} className="ml-2 underline">Manage Event Classes</Link>}</p>}
     <NrcsGraphicBuilder key={`${builder}-${districtKey}-${query.story||query.edition||""}-${query.item||""}`} builder={builder} context={context} categories={categories.data||[]} tags={tags.data||[]} documentHtml={generatorDocument(builder,selectedSchools,defaultId,sortClassificationTerms((sports.data||[]) as EventClassificationTerm[]))} />
   </div>;
 }

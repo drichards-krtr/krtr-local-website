@@ -1,3 +1,5 @@
+import {withNrcsPermissionErrors} from '@/lib/permissionErrors';
+import {requireNrcsOperation} from '@/lib/permissionServer';
 import { NextResponse } from "next/server";
 import { requireNrcsStaff } from "@/lib/auth";
 import { getCloudinaryCredentials, signCloudinaryParameters } from "@/lib/cloudinary";
@@ -60,8 +62,9 @@ function cloudinaryEnvPresence() {
   };
 }
 
-export async function POST(request: Request) {
-  await requireNrcsStaff("contributor");
+ async function nrcsPOST(request: Request) {
+  await requireNrcsStaff("contributor", 'assets.create', 'api');
+  await requireNrcsOperation('assets.upload');
 
   const body = await request.json().catch(() => ({}));
   const folder = String(body.folder || "krtr").trim() || "krtr";
@@ -131,3 +134,5 @@ export async function POST(request: Request) {
     folder,
   });
 }
+
+export const POST=withNrcsPermissionErrors(nrcsPOST);

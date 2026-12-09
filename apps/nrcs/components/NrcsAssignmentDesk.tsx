@@ -1,3 +1,4 @@
+import {hasNrcsPermission} from '@/lib/permissions';
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireNrcsStaff } from "@/lib/auth";
@@ -53,7 +54,7 @@ function shiftDate(dateText: string, days: number) {
 
 export default async function NrcsAssignmentDesk({ mode, params }: { mode: Mode; params: DeskParams }) {
   const { profile } = await requireNrcsStaff();
-  const producer = hasNrcsRoleAtLeast(profile.role, "producer");
+  const producer = hasNrcsPermission(profile, 'assignments.manage', hasNrcsRoleAtLeast(profile.role, "producer"));
   const { allowedDistricts } = await getNrcsDistrictContext();
   const district = allowedDistricts.find(item => item.district_key === params.district) ?? allowedDistricts[0];
   const radar = mode === "radar";
@@ -104,7 +105,7 @@ export default async function NrcsAssignmentDesk({ mode, params }: { mode: Mode;
 
   async function updateAssignment(form: FormData) {
     "use server";
-    await requireNrcsStaff("producer");
+    await requireNrcsStaff("producer", 'assignments.edit');
     const story = String(form.get("story") || "");
     const owner = String(form.get("owner") || "");
     if (!story || !owner) redirect(`${returnUrl}&error=${encodeURIComponent("Choose a story and an owner.")}`);
@@ -138,7 +139,7 @@ export default async function NrcsAssignmentDesk({ mode, params }: { mode: Mode;
 
   async function decide(id: string, form: FormData) {
     "use server";
-    await requireNrcsStaff("producer");
+    await requireNrcsStaff("producer", 'assignments.edit');
     const db = await createNrcsServerClient();
     const decision = String(form.get("decision") || "");
     const { error } = await db.rpc("nrcs_decide_assignment", {

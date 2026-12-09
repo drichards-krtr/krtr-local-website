@@ -8,6 +8,12 @@ export type NrcsStaffProfile = {
   display_name: string | null;
   role: NrcsRole;
   active: boolean;
+  actor_kind?: 'human' | 'ai' | 'unclassified';
+  stored_role?: NrcsRole;
+  identity_enabled?: boolean;
+  permission_overrides?: Record<string,0|1|2>;
+  permissions?: Record<string,number>;
+  permission_revision?: number;
   created_at: string;
   updated_at: string;
   last_seen_at: string | null;

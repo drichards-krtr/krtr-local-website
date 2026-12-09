@@ -31,7 +31,7 @@ export default async function SearchPage({
   searchParams?: Promise<{ q?: string; district?: string; type?: string; status?: string }>;
 }) {
   const resolvedSearchParams = (await searchParams) || {};
-  await requireNrcsStaff("contributor");
+  await requireNrcsStaff("contributor", 'stories.read');
   const { activeDistrict, allowedDistricts } = await getNrcsDistrictContext();
   const districtKey =
     resolvedSearchParams.district && allowedDistricts.some((district) => district.district_key === resolvedSearchParams.district)

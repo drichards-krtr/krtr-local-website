@@ -1,3 +1,4 @@
+import {withNrcsPermissionErrors} from '@/lib/permissionErrors';
 import { NextResponse } from "next/server";
 import { requireNrcsStaff } from "@/lib/auth";
 import { getCloudinaryCredentials } from "@/lib/cloudinary";
@@ -20,8 +21,8 @@ function searchTerms(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9/_ -]/g, " ").trim().split(/\s+/).filter(Boolean).slice(0, 5);
 }
 
-export async function GET(request: Request) {
-  await requireNrcsStaff("contributor");
+ async function nrcsGET(request: Request) {
+  await requireNrcsStaff("contributor", 'assets.read', 'api');
   try {
     const { cloudName, apiKey, apiSecret } = getCloudinaryCredentials();
     const params = new URL(request.url).searchParams;
@@ -60,3 +61,5 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Cloudinary library search failed." }, { status: 500 });
   }
 }
+
+export const GET=withNrcsPermissionErrors(nrcsGET);

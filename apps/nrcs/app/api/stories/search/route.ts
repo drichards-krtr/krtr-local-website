@@ -1,3 +1,4 @@
+import {withNrcsPermissionErrors} from '@/lib/permissionErrors';
 import { NextResponse } from "next/server";
 import { requireNrcsStaff } from "@/lib/auth";
 import { createNrcsServerClient } from "@/lib/server";
@@ -14,8 +15,8 @@ function formatUpdatedAt(updatedAt: string | null) {
   }).format(date);
 }
 
-export async function GET(request: Request) {
-  await requireNrcsStaff("contributor");
+ async function nrcsGET(request: Request) {
+  await requireNrcsStaff("contributor", 'stories.read', 'api');
 
   const url = new URL(request.url);
   const districtKey = String(url.searchParams.get("district") || "").trim().toLowerCase();
@@ -47,3 +48,5 @@ export async function GET(request: Request) {
 
   return NextResponse.json({ ok: true, results, hasMore: rows.length > PAGE_SIZE });
 }
+
+export const GET=withNrcsPermissionErrors(nrcsGET);

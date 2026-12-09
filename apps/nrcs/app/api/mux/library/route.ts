@@ -1,10 +1,11 @@
+import {withNrcsPermissionErrors} from '@/lib/permissionErrors';
 import { NextResponse } from "next/server";
 import { requireNrcsStaff } from "@/lib/auth";
 import { createNrcsServerClient } from "@/lib/server";
 import { muxThumbnailUrl } from "@/lib/mux";
 
-export async function GET(request: Request) {
-  await requireNrcsStaff("contributor");
+ async function nrcsGET(request: Request) {
+  await requireNrcsStaff("contributor", 'assets.read', 'api');
   const url = new URL(request.url);
   const districtKey = String(url.searchParams.get("district") || "").trim().toLowerCase();
   const allDistricts = url.searchParams.get("allDistricts") === "1";
@@ -51,3 +52,5 @@ export async function GET(request: Request) {
 
   return NextResponse.json({ ok: true, videos });
 }
+
+export const GET=withNrcsPermissionErrors(nrcsGET);

@@ -1,3 +1,4 @@
+import { metadataQuality, publicTaxonomy } from "../../../lib/contentTaxonomy";
 import {freezeSalesEvidence,reportSalesPublications} from './salesFulfillment';
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
@@ -6,6 +7,7 @@ import { createNrcsServerClient, createNrcsServiceClient } from "./server";
 import { getNrcsDistrictContext } from "./districts";
 import { getNrcsCmsApiEnv } from "./env";
 import { sanitizeRichTextHtml } from "./richText";
+import {requireNrcsOperation,requirePublicationPermission} from './permissionServer';
 
 type Asset = { id: string; title: string; asset_type: string; cloudinary_url: string | null; cloudinary_public_id: string | null; mux_status: string | null; mux_playback_id: string | null; mux_asset_id: string | null; thumbnail_url: string | null; metadata: Record<string, unknown> };
 export type DeliverySummary = { request_id: string; kind: PublicationKind; source_id: string; revision: number; district_key: string; status: string; attempts: number; lease_until: string | null; last_error: string | null; receipt: PublicationReceipt | null; confirmation: PublicationConfirmation | null; updated_at: string };
@@ -49,8 +51,15 @@ export async function buildPublication(kind: PublicationKind, sourceId: string, 
     }
     return validatePublication({ ...base, payload: { timezone: district.timezone, hero_output_id: source.hero_output_id, top_output_ids: source.top_output_ids, daily } });
   }
-  const { data: story, error: storyError } = await supabase.from("nrcs_stories").select("id,title,district_key,category_id,nrcs_categories(id,name,slug)").eq("id", source.story_id).single();
+  const { data: story, error: storyError } = await supabase.from("nrcs_stories").select("id,title,district_key,category_id,content_taxonomy,nrcs_categories(id,name,slug)").eq("id", source.story_id).single();
   if (storyError || !story || story.district_key !== districtKey) throw new Error("Story is unavailable.");
+  const {data:taxonomyDocument,error:taxonomyDocumentError}=await supabase.rpc("taxonomy_content_document",{p_kind:"story",p_id:story.id});
+  if(taxonomyDocumentError||!taxonomyDocument)throw Error("Current story classifications are unavailable.");
+  story.content_taxonomy=taxonomyDocument.metadata;
+  if (["published","scheduled"].includes(source.status)) {
+    const quality = metadataQuality("story", story.content_taxonomy);
+    if (quality.errors.length) throw new Error(quality.errors.join(" "));
+  }
   const versionResult = source.copy_version_id ? await supabase.from("nrcs_copy_versions").select("id,stream_id,headline,body_html").eq("id", source.copy_version_id).single() : { data: null, error: null };
   if (versionResult.error) throw new Error(versionResult.error.message);
   const version = versionResult.data;
@@ -73,7 +82,7 @@ export async function buildPublication(kind: PublicationKind, sourceId: string, 
     .map(t => ({ id: t.id, name: t.name, slug: t.slug, tag_type: t.tag_type,
       aliases: [...new Set((t.nrcs_tag_aliases || []).map(a => a.alias.trim().toLowerCase())
         .filter(alias => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(alias)))].sort() }));
-  return validatePublication({ ...base, payload: { cms_article_id: cmsArticleId, story_id: story.id, copy_version_id: source.copy_version_id, title: version?.headline || story.title, body_html: sanitizeRichTextHtml(version?.body_html || ""), tease: source.tease, slug: source.slug, status: source.status, scheduled_at: source.scheduled_at, published_at: source.published_at, seo_title: source.seo_title, seo_description: source.seo_description, category, tags: publicTags, hero: source.hero_asset_id ? selected(source.hero_asset_id) : null, article_media: (links || []).map(l => selected(l.asset_id)), video: source.video_asset_id ? selected(source.video_asset_id) : null } });
+  return validatePublication({ ...base, payload: { content_taxonomy_revision: taxonomyDocument.revision, content_taxonomy: publicTaxonomy(story.content_taxonomy), cms_article_id: cmsArticleId, story_id: story.id, copy_version_id: source.copy_version_id, title: version?.headline || story.title, body_html: sanitizeRichTextHtml(version?.body_html || ""), tease: source.tease, slug: source.slug, status: source.status, scheduled_at: source.scheduled_at, published_at: source.published_at, seo_title: source.seo_title, seo_description: source.seo_description, category, tags: publicTags, hero: source.hero_asset_id ? selected(source.hero_asset_id) : null, article_media: (links || []).map(l => selected(l.asset_id)), video: source.video_asset_id ? selected(source.video_asset_id) : null } });
 }
 export async function getDelivery(kind: PublicationKind, sourceId: string, revision: number, districtKey: string) {
   const supabase = await createNrcsServerClient();
@@ -102,6 +111,7 @@ export async function inspectPublication(envelope: PublicationEnvelope, hash: st
   return verifyPublicationConfirmation(data.confirmation, envelope, hash);
 }
 export async function refreshPublication(kind: PublicationKind, sourceId: string, districtKey: string, revision: number) {
+  await requirePublicationPermission(kind,sourceId,'read');
   if (kind !== "web") throw new Error("Status refresh is available for Web Outputs only.");
   const visible = await getDelivery(kind, sourceId, revision, districtKey);
   if (!visible || visible.status !== "received") throw new Error("A confirmed delivery is required before checking CMS status.");
@@ -116,7 +126,18 @@ export async function refreshPublication(kind: PublicationKind, sourceId: string
   return getDelivery(kind, sourceId, revision, districtKey);
 }
 export async function queuePublication(kind: PublicationKind, sourceId: string, districtKey: string, revision: number) {
+  await requirePublicationPermission(kind,sourceId,'publish');
   const existing = await getDelivery(kind, sourceId, revision, districtKey);
+  if (existing && kind === "web") {
+    const viewer = await createNrcsServerClient();
+    const { data: output, error: outputError } = await viewer.from("nrcs_web_outputs").select("story_id,revision").eq("id",sourceId).eq("district_key",districtKey).single();
+    if (outputError || !output || output.revision !== revision) throw new Error("Output changed or is not accessible. Reload before sending.");
+    const { data: story, error: storyError } = await viewer.from("nrcs_stories").select("content_taxonomy").eq("id",output.story_id).single();
+    const { data: snapshot, error: snapshotError } = await viewer.from("nrcs_publication_deliveries").select("package").eq("request_id",existing.request_id).single();
+    if (storyError || snapshotError) throw new Error("Cannot verify current classification metadata.");
+    const stable = (value: unknown) => JSON.stringify(value, (_key, entry) => entry && typeof entry === "object" && !Array.isArray(entry) ? Object.fromEntries(Object.entries(entry).sort(([a],[b]) => a.localeCompare(b))) : entry);
+    if (stable(publicTaxonomy(story?.content_taxonomy || null)) !== stable(snapshot?.package?.payload?.content_taxonomy || null)) throw new Error("Classification changed since this delivery was prepared. Save the Web Output to create a new revision, then send it. Existing delivery snapshots remain immutable.");
+  }
   const service = createNrcsServiceClient();
   if (!existing) {
     const envelope = await buildPublication(kind, sourceId, districtKey, revision);
@@ -138,6 +159,7 @@ export async function processPublicationDelivery(requestId: string) {
   const { data: stored, error: readError } = await service.from("nrcs_publication_deliveries").select("*").eq("request_id", requestId).single();
   if (readError || !stored) throw new Error(readError?.message || "Delivery snapshot is unavailable.");
   const delivery = stored as Delivery;
+  await requirePublicationPermission(delivery.kind,delivery.source_id,'publish');
   if (delivery.status === "received") return;
   const { data: claimed, error: claimError } = await service.rpc("nrcs_claim_publication_delivery", { p_request_id: delivery.request_id });
   if (claimError) throw new Error(claimError.message);

@@ -1,3 +1,5 @@
+import {withNrcsPermissionErrors} from '@/lib/permissionErrors';
+import {hasNrcsPermission} from '@/lib/permissions';
 import { NextResponse } from "next/server";
 import { getCurrentNrcsStaff } from "@/lib/auth";
 import { getNrcsDistrictContext } from "@/lib/districts";
@@ -8,7 +10,7 @@ export const runtime = "nodejs";
 async function handle(request: Request, send: boolean) {
   const staff = await getCurrentNrcsStaff();
   if (!staff) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (staff.profile.role === "contributor") return NextResponse.json({ error: "Editor access required." }, { status: 403 });
+  if (!hasNrcsPermission(staff.profile,send?'publication.publish':'publication.read',staff.profile.role!=='contributor')) return NextResponse.json({ error: "Editor access required." }, { status: 403 });
   try {
     const body = send ? await request.json() : Object.fromEntries(new URL(request.url).searchParams);
     const { kind, source_id: sourceId, district_key: districtKey } = body;
@@ -26,5 +28,8 @@ async function handle(request: Request, send: boolean) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Delivery failed." }, { status: 400 });
   }
 }
-export function GET(request: Request) { return handle(request, false); }
-export function POST(request: Request) { return handle(request, true); }
+ function nrcsGET(request: Request) { return handle(request, false); }
+ function nrcsPOST(request: Request) { return handle(request, true); }
+
+export const GET=withNrcsPermissionErrors(nrcsGET);
+export const POST=withNrcsPermissionErrors(nrcsPOST);

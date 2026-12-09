@@ -1,14 +1,17 @@
+import {withNrcsPermissionErrors} from '@/lib/permissionErrors';
+import {requireNrcsOperation} from '@/lib/permissionServer';
 import { NextResponse } from "next/server";
 import { requireNrcsStaff } from "@/lib/auth";
 import { createNrcsServerClient } from "@/lib/server";
 import { getMuxAsset, getMuxUpload, muxStatusFromAsset, muxStatusFromUpload, muxThumbnailUrl } from "@/lib/mux";
 
-export async function POST(
+ async function nrcsPOST(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  await requireNrcsStaff("contributor");
+  await requireNrcsStaff("contributor", 'assets.create', 'api');
   const { id } = await params;
+  await requireNrcsOperation('assets.edit','nrcs_assets',id);
   const supabase = await createNrcsServerClient();
   const { data: asset, error } = await supabase
     .from("nrcs_assets")
@@ -62,3 +65,5 @@ export async function POST(
     thumbnail_url: thumbnailUrl,
   });
 }
+
+export const POST=withNrcsPermissionErrors(nrcsPOST);

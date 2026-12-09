@@ -1,4 +1,7 @@
+import {hasNrcsPermission} from '@/lib/permissions';
 import Link from "next/link";
+import ContentTaxonomyFields from "@/components/ContentTaxonomyFields";
+import { loadTaxonomyRegistry, taxonomyFromForm, type ContentTaxonomy } from "@/lib/contentTaxonomy";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireNrcsStaff } from "@/lib/auth";
@@ -34,6 +37,7 @@ type StoryRow = {
   title: string;
   lifecycle_state: string;
   category_id: string | null;
+  content_taxonomy?: ContentTaxonomy | null;
   created_by: string | null;
 };
 
@@ -139,10 +143,24 @@ async function saveSourceDocument({
   return null;
 }
 
+async function saveClassification(formData: FormData) {
+  "use server";
+  await requireNrcsStaff("contributor", 'stories.edit');
+  const id = String(formData.get("id") || "");
+  const db = await createNrcsServerClient();
+  try {
+    const metadata = taxonomyFromForm(formData);
+    const {error} = await db.from("nrcs_stories").update({content_taxonomy:metadata}).eq("id",id).select("id").single();
+    if(error) throw error;
+  } catch(error) { redirect(`/stories/${id}?error=${encodeURIComponent(error instanceof Error?error.message:"Classification save failed")}`); }
+  revalidatePath(`/stories/${id}`);
+  redirect(`/stories/${id}?success=classification`);
+}
+
 async function updateOverview(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'stories.edit');
   const id = String(formData.get("id") || "");
   const districtKey = String(formData.get("district_key") || "dlpc");
   const title = String(formData.get("title") || "").trim();
@@ -172,7 +190,7 @@ async function updateOverview(formData: FormData) {
 async function addStoryTag(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'stories.create');
   const storyId = String(formData.get("story_id") || "");
   const districtKey = String(formData.get("district_key") || "dlpc");
   const tagId = String(formData.get("tag_id") || "");
@@ -188,7 +206,7 @@ async function addStoryTag(formData: FormData) {
 async function removeStoryTag(formData: FormData) {
   "use server";
 
-  await requireNrcsStaff("contributor");
+  await requireNrcsStaff("contributor", 'stories.delete');
   const storyId = String(formData.get("story_id") || "");
   const districtKey = String(formData.get("district_key") || "dlpc");
   const tagId = String(formData.get("tag_id") || "");
@@ -201,7 +219,7 @@ async function removeStoryTag(formData: FormData) {
 async function saveFacts(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'stories.edit');
   const storyId = String(formData.get("story_id") || "");
   const bodyHtml = sanitizeStoryHtml(formData.get("body_html"));
   const supabase = await createNrcsServerClient();
@@ -221,7 +239,7 @@ async function saveFacts(formData: FormData) {
 async function saveCopyStream(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'stories.create');
   const storyId = String(formData.get("story_id") || "");
   const streamType = String(formData.get("stream_type") || "web") as CopyStreamType;
   const headline = String(formData.get("headline") || "").trim() || null;
@@ -318,7 +336,7 @@ async function saveCopyStream(formData: FormData) {
 async function addSource(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'stories.create');
   const storyId = String(formData.get("story_id") || "");
   const districtKey = String(formData.get("district_key") || "dlpc");
   const name = String(formData.get("name") || "").trim();
@@ -371,7 +389,7 @@ async function addSource(formData: FormData) {
 async function uploadSourceDocument(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'stories.edit');
   const storyId = String(formData.get("story_id") || "");
   const districtKey = String(formData.get("district_key") || "dlpc");
   const sourceId = String(formData.get("source_id") || "");
@@ -412,7 +430,7 @@ async function uploadSourceDocument(formData: FormData) {
 async function addAsset(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'stories.create');
   const storyId = String(formData.get("story_id") || "");
   const districtKey = String(formData.get("district_key") || "dlpc");
   const title = String(formData.get("title") || "").trim();
@@ -451,7 +469,7 @@ async function addAsset(formData: FormData) {
 async function refreshVideoAsset(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'stories.edit');
   const storyId = String(formData.get("story_id") || "");
   const districtKey = String(formData.get("district_key") || "dlpc");
   const assetId = String(formData.get("asset_id") || "");
@@ -507,7 +525,7 @@ async function refreshVideoAsset(formData: FormData) {
 async function linkEvent(formData: FormData) {
   "use server";
 
-  await requireNrcsStaff("contributor");
+  await requireNrcsStaff("contributor", 'stories.edit');
   const storyId = String(formData.get("story_id") || "");
   const districtKey = String(formData.get("district_key") || "dlpc");
   const eventId = String(formData.get("event_id") || "");
@@ -520,7 +538,7 @@ async function linkEvent(formData: FormData) {
 async function linkRelatedStory(formData: FormData) {
   "use server";
 
-  await requireNrcsStaff("contributor");
+  await requireNrcsStaff("contributor", 'stories.edit');
   const storyId = String(formData.get("story_id") || "");
   const districtKey = String(formData.get("district_key") || "dlpc");
   const relatedStoryId = String(formData.get("related_story_id") || "");
@@ -535,7 +553,7 @@ async function linkRelatedStory(formData: FormData) {
 async function resolveReviewFlag(formData: FormData) {
   "use server";
 
-  await requireNrcsStaff("contributor");
+  await requireNrcsStaff("contributor", 'stories.edit');
   const storyId = String(formData.get("story_id") || "");
   const districtKey = String(formData.get("district_key") || "dlpc");
   const flagId = String(formData.get("flag_id") || "");
@@ -554,14 +572,14 @@ export default async function EditStoryPage({
 }) {
   const { id } = await params;
   const resolvedSearchParams = (await searchParams) || {};
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'stories.read');
   const { allowedDistricts } = await getNrcsDistrictContext();
   const supabase = await createNrcsServerClient();
-  const canManageProduction = hasNrcsRoleAtLeast(profile.role, "producer");
+  const canManageProduction = hasNrcsPermission(profile, 'stories.edit', hasNrcsRoleAtLeast(profile.role, "producer"));
 
   const { data: story, error: storyError } = await supabase
     .from("nrcs_stories")
-    .select("id, district_key, title, lifecycle_state, category_id, created_by")
+    .select("id, district_key, title, lifecycle_state, category_id, created_by, content_taxonomy")
     .eq("id", id)
     .maybeSingle();
 
@@ -674,6 +692,12 @@ export default async function EditStoryPage({
 
       {resolvedSearchParams.error && <p className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{resolvedSearchParams.error}</p>}
       {resolvedSearchParams.success && <p className="rounded border border-green-300 bg-green-50 p-3 text-sm text-green-800">Story update saved.</p>}
+
+      <form action={saveClassification} className="grid gap-3">
+        <input type="hidden" name="id" value={id} />
+        <ContentTaxonomyFields kind="story" value={storyRow.content_taxonomy} registry={await loadTaxonomyRegistry(storyRow.district_key)} />
+        <button className="w-fit rounded bg-neutral-900 px-4 py-2 text-white">Save classification</button>
+      </form>
 
       <NrcsStoryTabs
         tabs={[

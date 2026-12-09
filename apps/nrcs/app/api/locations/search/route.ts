@@ -1,11 +1,12 @@
+import {withNrcsPermissionErrors} from '@/lib/permissionErrors';
 import { NextResponse } from "next/server";
 import { requireNrcsStaff } from "@/lib/auth";
 import { createNrcsServerClient } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
-  await requireNrcsStaff("contributor");
+ async function nrcsGET(request: Request) {
+  await requireNrcsStaff("contributor", 'events.read', 'api');
   const params = new URL(request.url).searchParams;
   const district = (params.get("district") || "").trim().toLowerCase();
   const q = (params.get("q") || "").trim().replace(/[%_,()]/g, " ").replace(/\s+/g, " ").slice(0, 100);
@@ -22,3 +23,5 @@ export async function GET(request: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ results: data || [] }, { headers: { "Cache-Control": "private, no-store" } });
 }
+
+export const GET=withNrcsPermissionErrors(nrcsGET);

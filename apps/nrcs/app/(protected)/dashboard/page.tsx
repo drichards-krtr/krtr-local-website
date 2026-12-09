@@ -1,3 +1,4 @@
+import {hasNrcsPermission} from '@/lib/permissions';
 import Link from "next/link";
 import NrcsLiveRundownAlert from "@/components/NrcsLiveRundownAlert";
 import NrcsSalesQueue from '@/components/NrcsSalesQueue';
@@ -61,7 +62,7 @@ export default async function NrcsDashboardPage() {
   const sevenDays = new Date(now);
   sevenDays.setDate(sevenDays.getDate() + 7);
   const supabase = await createNrcsServerClient();
-  const canManageIntake = hasNrcsRoleAtLeast(profile.role, "editor");
+  const canManageIntake = hasNrcsPermission(profile, 'intake.manage', hasNrcsRoleAtLeast(profile.role, "editor"));
   const timezone = activeDistrict?.timezone || "America/Chicago";
 
   const [
@@ -164,7 +165,7 @@ export default async function NrcsDashboardPage() {
         </div>
       </header>
 
-      {hasNrcsRoleAtLeast(profile.role,'producer')&&<NrcsSalesQueue districtKey={districtKey}/>}
+      {hasNrcsPermission(profile, 'sales.read', hasNrcsRoleAtLeast(profile.role,'producer'))&&<NrcsSalesQueue districtKey={districtKey}/>}
 
       {nextLiveEdition && (
         <NrcsLiveRundownAlert

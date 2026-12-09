@@ -43,7 +43,7 @@ export default function NrcsLoginForm() {
       return;
     }
 
-    window.location.href = "/dashboard";
+    window.location.href = "/auth/mfa?next=/dashboard";
   };
 
   return (

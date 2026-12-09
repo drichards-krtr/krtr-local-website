@@ -11,7 +11,7 @@ export default async function FollowUpsPage({
   searchParams?: Promise<{ district?: string; status?: string; error?: string; success?: string }>;
 }) {
   const resolvedSearchParams = (await searchParams) || {};
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'followups.read');
   const { activeDistrict, allowedDistricts } = await getNrcsDistrictContext();
   const districtKey =
     resolvedSearchParams.district && allowedDistricts.some((district) => district.district_key === resolvedSearchParams.district)

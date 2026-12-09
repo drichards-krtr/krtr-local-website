@@ -5,7 +5,7 @@ import { getNrcsDistrictContext } from "@/lib/districts";
 import NrcsPublicationDelivery from "@/components/NrcsPublicationDelivery";
 
 export default async function Publishing({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'publication.publish');
   const params = await searchParams;
   const context = await getNrcsDistrictContext();
   const district = context.allowedDistricts.find(d => d.district_key === params.district) || context.activeDistrict;

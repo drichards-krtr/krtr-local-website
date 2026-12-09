@@ -1,3 +1,4 @@
+import {hasNrcsPermission} from '@/lib/permissions';
 import Link from "next/link";
 import {
   addFollowUpNote,
@@ -96,7 +97,7 @@ export function FollowUpList({
   profile: NrcsStaffProfile;
   returnTo: string;
 }) {
-  const canBackdate = hasNrcsRoleAtLeast(profile.role, "editor");
+  const canBackdate = hasNrcsPermission(profile, 'followups.backdate', hasNrcsRoleAtLeast(profile.role, "editor"));
 
   return (
     <div className="grid h-fit content-start gap-3">

@@ -1,4 +1,6 @@
+import {hasNrcsPermission} from '@/lib/permissions';
 import { loadChamberCatalog, validateChamberAssignment } from "@/lib/chambersServer";
+import { loadTaxonomyRegistry } from "@/lib/contentTaxonomy";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import NrcsEventForm from "@/components/NrcsEventForm";
@@ -32,7 +34,7 @@ function syncSearchParams(syncResult: Awaited<ReturnType<typeof syncNrcsEventByI
 
 async function createEvent(formData: FormData) {
   "use server";
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'events.create');
 
   const fallbackDistrictKey = String(formData.get("district_key") || "dlpc");
   const { error: payloadError, payload } = getEventPayloadFromForm(formData, fallbackDistrictKey);
@@ -40,7 +42,7 @@ async function createEvent(formData: FormData) {
   if (payloadError || !payload) {
     redirect(`/events/new?district=${fallbackDistrictKey}&error=${encodeURIComponent(payloadError || "Invalid event")}`);
   }
-  if (payload.status === "published" && !canPublishNrcsContent(profile.role)) {
+  if (payload.status === "published" && !hasNrcsPermission(profile, 'events.publish', canPublishNrcsContent(profile.role))) {
     redirect(`/events/new?district=${fallbackDistrictKey}&error=${encodeURIComponent("Only producers, editors, or admins can publish an Event.")}`);
   }
 
@@ -67,7 +69,7 @@ export default async function NewEventPage({
   searchParams?: Promise<{ district?: string; error?: string }>;
 }) {
   const resolvedSearchParams = await searchParams;
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'events.read');
   const { activeDistrict, allowedDistricts } = await getNrcsDistrictContext();
   const districtKey =
     resolvedSearchParams?.district && allowedDistricts.some((district) => district.district_key === resolvedSearchParams.district)
@@ -91,6 +93,7 @@ export default async function NewEventPage({
       </header>
       {resolvedSearchParams?.error && <p className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{resolvedSearchParams.error}</p>}
       <NrcsEventForm
+        taxonomyRegistry={await loadTaxonomyRegistry(districtKey)}
         action={createEvent}
         districtOptions={allowedDistricts.map((district) => ({
           district_key: district.district_key,
@@ -100,8 +103,8 @@ export default async function NewEventPage({
         terms={(terms || []) as EventClassificationTerm[]}
         chamberCatalog={chamberCatalog}
         submitLabel="Save Event"
-        canPublish={canPublishNrcsContent(profile.role)}
-        canArchive={hasNrcsRoleAtLeast(profile.role, "editor")}
+        canPublish={hasNrcsPermission(profile, 'events.publish', canPublishNrcsContent(profile.role))}
+        canArchive={hasNrcsPermission(profile, 'events.archive', hasNrcsRoleAtLeast(profile.role, "editor"))}
       />
     </div>
   );

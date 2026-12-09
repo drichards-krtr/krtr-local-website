@@ -1,3 +1,5 @@
+import {withNrcsPermissionErrors} from '@/lib/permissionErrors';
+import {requireNrcsOperation} from '@/lib/permissionServer';
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { requireNrcsStaff } from "@/lib/auth";
@@ -6,8 +8,9 @@ import { uploadGeneratedImage } from "@/lib/cloudinary";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function POST(request: Request) {
-  await requireNrcsStaff("contributor");
+ async function nrcsPOST(request: Request) {
+  await requireNrcsStaff("contributor", 'assets.create', 'api');
+  await requireNrcsOperation('assets.upload');
   try {
     const form = await request.formData();
     const file = form.get("file");
@@ -32,3 +35,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Cloudinary upload failed." }, { status: 400 });
   }
 }
+
+export const POST=withNrcsPermissionErrors(nrcsPOST);

@@ -1,3 +1,5 @@
+import ContentTaxonomyFields from "./ContentTaxonomyFields";
+import type { TaxonomyRegistry } from "../lib/contentTaxonomy";
 import Link from "next/link";
 import RichTextEditor from "./RichTextEditor";
 import { COPY_STREAM_TYPES, STORY_LIFECYCLE_STATES, copyStreamLabel, type CopyStreamType } from "@/lib/stories";
@@ -37,10 +39,12 @@ type CopyStream = {
 };
 
 export function NrcsNewStoryForm({
+  taxonomyRegistry,
   action,
   districtOptions,
   selectedDistrictKey,
 }: {
+  taxonomyRegistry?: TaxonomyRegistry;
   action: (formData: FormData) => Promise<void>;
   districtOptions: DistrictOption[];
   selectedDistrictKey: string;
@@ -73,6 +77,7 @@ export function NrcsNewStoryForm({
         <span className="font-medium">Title</span>
         <input name="title" required className="rounded border border-neutral-300 px-3 py-2" />
       </label>
+      {taxonomyRegistry && <ContentTaxonomyFields kind="story" registry={taxonomyRegistry} />}
       <div className="flex gap-3">
         <button className="rounded bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">Create Story</button>
         <Link href="/stories" className="rounded border border-neutral-300 px-4 py-2 text-sm font-semibold">
@@ -125,7 +130,7 @@ export function StoryOverviewForm({
         <input name="title" defaultValue={story.title} required className="rounded border border-neutral-300 px-3 py-2" />
       </label>
       <label className="grid gap-1 text-sm">
-        <span className="font-medium">Category</span>
+        <span className="font-medium">Legacy category (preserved for compatibility)</span>
         <select name="category_id" defaultValue={story.category_id || ""} className="rounded border border-neutral-300 px-3 py-2">
           <option value="">None</option>
           {categories.map((category) => (

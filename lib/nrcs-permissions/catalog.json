@@ -1,0 +1,2384 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "key": "stories.read",
+      "label": "Read stories",
+      "group": "Stories",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "stories.manage",
+      "label": "Manage stories",
+      "group": "Stories",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "stories.create",
+      "label": "Create stories",
+      "group": "Stories",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "stories.edit",
+      "label": "Edit stories",
+      "group": "Stories",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "stories.archive",
+      "label": "Archive stories",
+      "group": "Stories",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "stories.delete",
+      "label": "Delete stories",
+      "group": "Stories",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "events.read",
+      "label": "Read events",
+      "group": "Events",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "events.manage",
+      "label": "Manage events",
+      "group": "Events",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "events.create",
+      "label": "Create events",
+      "group": "Events",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "events.edit",
+      "label": "Edit events",
+      "group": "Events",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "events.archive",
+      "label": "Archive events",
+      "group": "Events",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "events.delete",
+      "label": "Delete events",
+      "group": "Events",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "events.publish",
+      "label": "Publish events",
+      "group": "Events",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "events.schedule",
+      "label": "Schedule events",
+      "group": "Events",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "assignments.read",
+      "label": "Read assignment desk",
+      "group": "Assignment desk",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "assignments.manage",
+      "label": "Manage assignment desk",
+      "group": "Assignment desk",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "assignments.create",
+      "label": "Create assignment desk",
+      "group": "Assignment desk",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "assignments.edit",
+      "label": "Edit assignment desk",
+      "group": "Assignment desk",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "assignments.archive",
+      "label": "Archive assignment desk",
+      "group": "Assignment desk",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "assignments.delete",
+      "label": "Delete assignment desk",
+      "group": "Assignment desk",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "radar.read",
+      "label": "Read radar",
+      "group": "Radar",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "radar.manage",
+      "label": "Manage radar",
+      "group": "Radar",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "radar.create",
+      "label": "Create radar",
+      "group": "Radar",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "radar.edit",
+      "label": "Edit radar",
+      "group": "Radar",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "radar.archive",
+      "label": "Archive radar",
+      "group": "Radar",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "radar.delete",
+      "label": "Delete radar",
+      "group": "Radar",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "followups.read",
+      "label": "Read follow-ups",
+      "group": "Follow-ups",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "followups.manage",
+      "label": "Manage follow-ups",
+      "group": "Follow-ups",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "followups.create",
+      "label": "Create follow-ups",
+      "group": "Follow-ups",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "followups.edit",
+      "label": "Edit follow-ups",
+      "group": "Follow-ups",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "followups.archive",
+      "label": "Archive follow-ups",
+      "group": "Follow-ups",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "followups.delete",
+      "label": "Delete follow-ups",
+      "group": "Follow-ups",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "sources.read",
+      "label": "Read sources and documents",
+      "group": "Sources and documents",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "sources.manage",
+      "label": "Manage sources and documents",
+      "group": "Sources and documents",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "sources.create",
+      "label": "Create sources and documents",
+      "group": "Sources and documents",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "sources.edit",
+      "label": "Edit sources and documents",
+      "group": "Sources and documents",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "sources.archive",
+      "label": "Archive sources and documents",
+      "group": "Sources and documents",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "sources.delete",
+      "label": "Delete sources and documents",
+      "group": "Sources and documents",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "assets.read",
+      "label": "Read media library",
+      "group": "Media library",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "assets.manage",
+      "label": "Manage media library",
+      "group": "Media library",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "assets.create",
+      "label": "Create media library",
+      "group": "Media library",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "assets.edit",
+      "label": "Edit media library",
+      "group": "Media library",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "assets.archive",
+      "label": "Archive media library",
+      "group": "Media library",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "assets.delete",
+      "label": "Delete media library",
+      "group": "Media library",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "graphics.read",
+      "label": "Read graphics",
+      "group": "Graphics",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "graphics.manage",
+      "label": "Manage graphics",
+      "group": "Graphics",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "graphics.create",
+      "label": "Create graphics",
+      "group": "Graphics",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "graphics.edit",
+      "label": "Edit graphics",
+      "group": "Graphics",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "graphics.archive",
+      "label": "Archive graphics",
+      "group": "Graphics",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "graphics.delete",
+      "label": "Delete graphics",
+      "group": "Graphics",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "programs.read",
+      "label": "Read programs",
+      "group": "Programs",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 2,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "programs.manage",
+      "label": "Manage programs",
+      "group": "Programs",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "programs.create",
+      "label": "Create programs",
+      "group": "Programs",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 2,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "programs.edit",
+      "label": "Edit programs",
+      "group": "Programs",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 2,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "programs.archive",
+      "label": "Archive programs",
+      "group": "Programs",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "programs.delete",
+      "label": "Delete programs",
+      "group": "Programs",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "templates.read",
+      "label": "Read program templates",
+      "group": "Program templates",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "templates.manage",
+      "label": "Manage program templates",
+      "group": "Program templates",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "templates.create",
+      "label": "Create program templates",
+      "group": "Program templates",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "templates.edit",
+      "label": "Edit program templates",
+      "group": "Program templates",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "templates.archive",
+      "label": "Archive program templates",
+      "group": "Program templates",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "templates.delete",
+      "label": "Delete program templates",
+      "group": "Program templates",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "editions.read",
+      "label": "Read editions and rundowns",
+      "group": "Editions and rundowns",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "editions.manage",
+      "label": "Manage editions and rundowns",
+      "group": "Editions and rundowns",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "editions.create",
+      "label": "Create editions and rundowns",
+      "group": "Editions and rundowns",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "editions.edit",
+      "label": "Edit editions and rundowns",
+      "group": "Editions and rundowns",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "editions.archive",
+      "label": "Archive editions and rundowns",
+      "group": "Editions and rundowns",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "editions.delete",
+      "label": "Delete editions and rundowns",
+      "group": "Editions and rundowns",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "editions.publish",
+      "label": "Publish editions and rundowns",
+      "group": "Editions and rundowns",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "editions.schedule",
+      "label": "Schedule editions and rundowns",
+      "group": "Editions and rundowns",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "outputs.read",
+      "label": "Read web and social outputs",
+      "group": "Web and social outputs",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "outputs.manage",
+      "label": "Manage web and social outputs",
+      "group": "Web and social outputs",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "outputs.create",
+      "label": "Create web and social outputs",
+      "group": "Web and social outputs",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "outputs.edit",
+      "label": "Edit web and social outputs",
+      "group": "Web and social outputs",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "outputs.archive",
+      "label": "Archive web and social outputs",
+      "group": "Web and social outputs",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "outputs.delete",
+      "label": "Delete web and social outputs",
+      "group": "Web and social outputs",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "outputs.publish",
+      "label": "Publish web and social outputs",
+      "group": "Web and social outputs",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "outputs.schedule",
+      "label": "Schedule web and social outputs",
+      "group": "Web and social outputs",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "dailies.read",
+      "label": "Read dailies",
+      "group": "Dailies",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "dailies.manage",
+      "label": "Manage dailies",
+      "group": "Dailies",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "dailies.create",
+      "label": "Create dailies",
+      "group": "Dailies",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "dailies.edit",
+      "label": "Edit dailies",
+      "group": "Dailies",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "dailies.archive",
+      "label": "Archive dailies",
+      "group": "Dailies",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "dailies.delete",
+      "label": "Delete dailies",
+      "group": "Dailies",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "dailies.publish",
+      "label": "Publish dailies",
+      "group": "Dailies",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "dailies.schedule",
+      "label": "Schedule dailies",
+      "group": "Dailies",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "legacy_alerts.read",
+      "label": "Read legacy priority alerts",
+      "group": "Legacy priority alerts",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "legacy_alerts.manage",
+      "label": "Manage legacy priority alerts",
+      "group": "Legacy priority alerts",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "legacy_alerts.create",
+      "label": "Create legacy priority alerts",
+      "group": "Legacy priority alerts",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "legacy_alerts.edit",
+      "label": "Edit legacy priority alerts",
+      "group": "Legacy priority alerts",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "legacy_alerts.archive",
+      "label": "Archive legacy priority alerts",
+      "group": "Legacy priority alerts",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "legacy_alerts.delete",
+      "label": "Delete legacy priority alerts",
+      "group": "Legacy priority alerts",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "legacy_alerts.publish",
+      "label": "Publish legacy priority alerts",
+      "group": "Legacy priority alerts",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "legacy_alerts.schedule",
+      "label": "Schedule legacy priority alerts",
+      "group": "Legacy priority alerts",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "homepage.read",
+      "label": "Read homepage",
+      "group": "Homepage",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 2,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "homepage.manage",
+      "label": "Manage homepage",
+      "group": "Homepage",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "homepage.create",
+      "label": "Create homepage",
+      "group": "Homepage",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 2,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "homepage.edit",
+      "label": "Edit homepage",
+      "group": "Homepage",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 2,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "homepage.archive",
+      "label": "Archive homepage",
+      "group": "Homepage",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "homepage.delete",
+      "label": "Delete homepage",
+      "group": "Homepage",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "homepage.publish",
+      "label": "Publish homepage",
+      "group": "Homepage",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 2,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "homepage.schedule",
+      "label": "Schedule homepage",
+      "group": "Homepage",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 2,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "taxonomy.read",
+      "label": "Read taxonomy and classifications",
+      "group": "Taxonomy and classifications",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "taxonomy.manage",
+      "label": "Manage taxonomy and classifications",
+      "group": "Taxonomy and classifications",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "taxonomy.create",
+      "label": "Create taxonomy and classifications",
+      "group": "Taxonomy and classifications",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "taxonomy.edit",
+      "label": "Edit taxonomy and classifications",
+      "group": "Taxonomy and classifications",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "taxonomy.archive",
+      "label": "Archive taxonomy and classifications",
+      "group": "Taxonomy and classifications",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "taxonomy.delete",
+      "label": "Delete taxonomy and classifications",
+      "group": "Taxonomy and classifications",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "schools.read",
+      "label": "Read schools",
+      "group": "Schools",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "schools.manage",
+      "label": "Manage schools",
+      "group": "Schools",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "schools.create",
+      "label": "Create schools",
+      "group": "Schools",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "schools.edit",
+      "label": "Edit schools",
+      "group": "Schools",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "schools.archive",
+      "label": "Archive schools",
+      "group": "Schools",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "schools.delete",
+      "label": "Delete schools",
+      "group": "Schools",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "calendar.read",
+      "label": "Read calendar ingestion and review",
+      "group": "Calendar ingestion and review",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "calendar.manage",
+      "label": "Manage calendar ingestion and review",
+      "group": "Calendar ingestion and review",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "calendar.create",
+      "label": "Create calendar ingestion and review",
+      "group": "Calendar ingestion and review",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "calendar.edit",
+      "label": "Edit calendar ingestion and review",
+      "group": "Calendar ingestion and review",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "calendar.archive",
+      "label": "Archive calendar ingestion and review",
+      "group": "Calendar ingestion and review",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "calendar.delete",
+      "label": "Delete calendar ingestion and review",
+      "group": "Calendar ingestion and review",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "intake.read",
+      "label": "Read story/tip intake",
+      "group": "Story/tip intake",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "intake.manage",
+      "label": "Manage story/tip intake",
+      "group": "Story/tip intake",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "intake.create",
+      "label": "Create story/tip intake",
+      "group": "Story/tip intake",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "intake.edit",
+      "label": "Edit story/tip intake",
+      "group": "Story/tip intake",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "intake.archive",
+      "label": "Archive story/tip intake",
+      "group": "Story/tip intake",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "intake.delete",
+      "label": "Delete story/tip intake",
+      "group": "Story/tip intake",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "sales.read",
+      "label": "Read sales fulfillment",
+      "group": "Sales fulfillment",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 2,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "sales.manage",
+      "label": "Manage sales fulfillment",
+      "group": "Sales fulfillment",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "sales.create",
+      "label": "Create sales fulfillment",
+      "group": "Sales fulfillment",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 2,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "sales.edit",
+      "label": "Edit sales fulfillment",
+      "group": "Sales fulfillment",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 2,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "sales.archive",
+      "label": "Archive sales fulfillment",
+      "group": "Sales fulfillment",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "sales.delete",
+      "label": "Delete sales fulfillment",
+      "group": "Sales fulfillment",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "publication.read",
+      "label": "Read website delivery",
+      "group": "Website delivery",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "publication.manage",
+      "label": "Manage website delivery",
+      "group": "Website delivery",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "publication.create",
+      "label": "Create website delivery",
+      "group": "Website delivery",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "publication.edit",
+      "label": "Edit website delivery",
+      "group": "Website delivery",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "publication.archive",
+      "label": "Archive website delivery",
+      "group": "Website delivery",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "publication.delete",
+      "label": "Delete website delivery",
+      "group": "Website delivery",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "publication.publish",
+      "label": "Publish website delivery",
+      "group": "Website delivery",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "publication.schedule",
+      "label": "Schedule website delivery",
+      "group": "Website delivery",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "districts.read",
+      "label": "Read district configuration",
+      "group": "District configuration",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "districts.manage",
+      "label": "Manage district configuration",
+      "group": "District configuration",
+      "own": false,
+      "adminOnly": true,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "districts.create",
+      "label": "Create district configuration",
+      "group": "District configuration",
+      "own": false,
+      "adminOnly": true,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "districts.edit",
+      "label": "Edit district configuration",
+      "group": "District configuration",
+      "own": false,
+      "adminOnly": true,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "districts.archive",
+      "label": "Archive district configuration",
+      "group": "District configuration",
+      "own": false,
+      "adminOnly": true,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "districts.delete",
+      "label": "Delete district configuration",
+      "group": "District configuration",
+      "own": false,
+      "adminOnly": true,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "users.read",
+      "label": "Read user administration",
+      "group": "User administration",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "users.manage",
+      "label": "Manage user administration",
+      "group": "User administration",
+      "own": false,
+      "adminOnly": true,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "users.create",
+      "label": "Create user administration",
+      "group": "User administration",
+      "own": false,
+      "adminOnly": true,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "users.edit",
+      "label": "Edit user administration",
+      "group": "User administration",
+      "own": false,
+      "adminOnly": true,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "users.archive",
+      "label": "Archive user administration",
+      "group": "User administration",
+      "own": false,
+      "adminOnly": true,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "users.delete",
+      "label": "Delete user administration",
+      "group": "User administration",
+      "own": false,
+      "adminOnly": true,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "migrations.read",
+      "label": "Read legacy migration tools",
+      "group": "Legacy migration tools",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "migrations.manage",
+      "label": "Manage legacy migration tools",
+      "group": "Legacy migration tools",
+      "own": false,
+      "adminOnly": true,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "migrations.create",
+      "label": "Create legacy migration tools",
+      "group": "Legacy migration tools",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "migrations.edit",
+      "label": "Edit legacy migration tools",
+      "group": "Legacy migration tools",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "migrations.archive",
+      "label": "Archive legacy migration tools",
+      "group": "Legacy migration tools",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "migrations.delete",
+      "label": "Delete legacy migration tools",
+      "group": "Legacy migration tools",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "districts.all",
+      "label": "Access all enabled districts",
+      "group": "District configuration",
+      "own": false,
+      "adminOnly": true,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "users.reset_password",
+      "label": "Initiate account password recovery",
+      "group": "User administration",
+      "own": false,
+      "adminOnly": true,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "events.unpublish",
+      "label": "Withdraw published events",
+      "group": "Events",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "outputs.unpublish",
+      "label": "Withdraw published outputs",
+      "group": "Web and social outputs",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "dailies.unpublish",
+      "label": "Withdraw published dailies",
+      "group": "Dailies",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "legacy_alerts.unpublish",
+      "label": "Withdraw published legacy alerts",
+      "group": "Legacy priority alerts",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "assets.cleanup",
+      "label": "Destructive media cleanup",
+      "group": "Media library",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "assets.upload",
+      "label": "Upload media",
+      "group": "Media library",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "assets.video_upload",
+      "label": "Create video uploads",
+      "group": "Media library",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 1,
+        "producer": 1,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "sales.sync",
+      "label": "Synchronize Sales fulfillment",
+      "group": "Sales fulfillment",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 2,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "sales.restore",
+      "label": "Restore Sales placements",
+      "group": "Sales fulfillment",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 2,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "followups.backdate",
+      "label": "Backdate follow-up activity",
+      "group": "Follow-ups",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "assignments.assign",
+      "label": "Assign or decide work",
+      "group": "Assignment desk",
+      "own": true,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "alerts.read",
+      "label": "Read permitted alerts",
+      "group": "Official Alerts",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 2,
+        "producer": 2,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "alerts.draft",
+      "label": "Create alert drafts",
+      "group": "Official Alerts",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 2,
+        "producer": 2,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "alerts.publish_krtr",
+      "label": "Publish KRTR-originated alerts",
+      "group": "Official Alerts",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 0
+      }
+    },
+    {
+      "key": "alerts.edit_external",
+      "label": "Intervene on external alerts",
+      "group": "Official Alerts",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "alerts.resolve",
+      "label": "Resolve alerts",
+      "group": "Official Alerts",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "alerts.retract",
+      "label": "Retract alerts",
+      "group": "Official Alerts",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "alerts.schedule",
+      "label": "Manage alert schedules",
+      "group": "Official Alerts",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "alerts.archive",
+      "label": "Archive alerts",
+      "group": "Official Alerts",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "alerts.review",
+      "label": "Approve school activity alerts",
+      "group": "Official Alerts",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "alerts.suspend",
+      "label": "Suspend external publishing",
+      "group": "Official Alerts",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 2,
+        "admin": 2
+      }
+    },
+    {
+      "key": "alerts.administer",
+      "label": "Administer alert organizations and types",
+      "group": "Official Alerts",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 0,
+        "editor": 0,
+        "admin": 2
+      }
+    },
+    {
+      "key": "alerts.diagnostics",
+      "label": "Read alert delivery diagnostics",
+      "group": "Official Alerts",
+      "own": false,
+      "adminOnly": false,
+      "defaults": {
+        "contributor": 0,
+        "producer": 2,
+        "editor": 2,
+        "admin": 2
+      }
+    }
+  ]
+}

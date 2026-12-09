@@ -6,7 +6,7 @@ import { createNrcsServerClient } from "@/lib/server";
 
 async function reviewCandidate(form: FormData) {
   "use server";
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'intake.edit');
   const db = await createNrcsServerClient();
   const action = String(form.get("action"));
   const { data, error } = await db.rpc("nrcs_review_calendar_candidate", { p_id: String(form.get("id")), p_action: action });
@@ -17,7 +17,7 @@ async function reviewCandidate(form: FormData) {
 }
 
 export default async function CalendarIntake({ searchParams }: { searchParams: Promise<{ status?: string; error?: string; message?: string }> }) {
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'intake.edit');
   const params = await searchParams;
   const status = ["pending", "needs_attention", "approved", "rejected"].includes(params.status || "") ? params.status! : "pending";
   const db = await createNrcsServerClient();

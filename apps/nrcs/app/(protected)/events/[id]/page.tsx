@@ -1,4 +1,7 @@
+import {hasNrcsPermission} from '@/lib/permissions';
+import {eventEditorState,eventStateLabel} from '../../../../../../lib/eventPresentation';
 import { loadChamberCatalog, validateChamberAssignment } from "@/lib/chambersServer";
+import { loadTaxonomyRegistry } from "@/lib/contentTaxonomy";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -35,26 +38,26 @@ function syncSearchParams(syncResult: Awaited<ReturnType<typeof syncNrcsEventByI
 
 async function updateEvent(formData: FormData) {
   "use server";
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'events.edit');
 
   const id = String(formData.get("id") || "");
   const fallbackDistrictKey = String(formData.get("district_key") || "dlpc");
-  const { error: payloadError, payload } = getEventPayloadFromForm(formData, fallbackDistrictKey);
+  const client = await createNrcsServerClient();
+  const { data: existing } = await client.from("nrcs_events")
+    .select("district_key, chamber_id, chamber_highlight_type, start_at, end_at").eq("id", id).maybeSingle();
+  if (!existing) redirect("/events?error=Event%20not%20found");
+  const { error: payloadError, payload } = getEventPayloadFromForm(formData, fallbackDistrictKey, existing);
 
   if (payloadError || !payload) {
     redirect(`/events/${id}?district=${fallbackDistrictKey}&error=${encodeURIComponent(payloadError || "Invalid event")}`);
   }
-  if (payload.status === "published" && !canPublishNrcsContent(profile.role)) {
+  if (payload.status === "published" && !hasNrcsPermission(profile, 'events.publish', canPublishNrcsContent(profile.role))) {
     redirect(`/events/${id}?district=${fallbackDistrictKey}&error=${encodeURIComponent("Only producers, editors, or admins can publish an Event.")}`);
   }
-  if (payload.status === "archived" && !hasNrcsRoleAtLeast(profile.role, "editor")) {
+  if (payload.status === "archived" && !hasNrcsPermission(profile, 'events.archive', hasNrcsRoleAtLeast(profile.role, "editor"))) {
     redirect(`/events/${id}?district=${fallbackDistrictKey}&error=${encodeURIComponent("Only editors or admins can archive an Event.")}`);
   }
 
-  const client = await createNrcsServerClient();
-  const { data: existing } = await client.from("nrcs_events")
-    .select("district_key, chamber_id, chamber_highlight_type").eq("id", id).maybeSingle();
-  if (!existing) redirect("/events?error=Event%20not%20found");
   const chamber = await validateChamberAssignment(formData, payload.district_key, existing);
   if (chamber.error) redirect(`/events/${id}?district=${payload.district_key}&error=${encodeURIComponent(chamber.error)}`);
 
@@ -93,14 +96,14 @@ export default async function EditEventPage({
 }) {
   const { id } = await params;
   const resolvedSearchParams = await searchParams;
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'events.read');
   const { allowedDistricts } = await getNrcsDistrictContext();
   const service = createNrcsServiceClient();
   const supabase = await createNrcsServerClient();
-  const { data, error } = await service
+  const { data, error } = await supabase
     .from("nrcs_events")
     .select(
-      "id, district_key, title, body_html, notes, location_id, location_name, address, city, state, zip, start_at, end_at, image_url, status, classification_term_id, chamber_id, chamber_highlight_type"
+      "id, district_key, title, body_html, notes, location_id, location_name, address, city, state, zip, start_at, end_at, image_url, status, classification_term_id, chamber_id, chamber_highlight_type, content_taxonomy"
     )
     .eq("id", id)
     .maybeSingle();
@@ -148,7 +151,7 @@ export default async function EditEventPage({
       {resolvedSearchParams?.success && (
         <div className="rounded border border-green-300 bg-green-50 p-4 text-sm text-green-800">
           <p className="text-base font-semibold">NRCS save successful.</p>
-          <p className="mt-1 capitalize">Event state: {event.status}.</p>
+          <p className="mt-1 capitalize">Event state: {eventStateLabel(eventEditorState(event))}.</p>
         </div>
       )}
       {resolvedSearchParams?.sync === "success" && (
@@ -209,6 +212,7 @@ export default async function EditEventPage({
         </div>
       )}
       <NrcsEventForm
+        taxonomyRegistry={await loadTaxonomyRegistry(event.district_key)}
         action={async (formData) => {
           "use server";
           formData.set("id", id);
@@ -223,8 +227,8 @@ export default async function EditEventPage({
         terms={(terms || []) as EventClassificationTerm[]}
         chamberCatalog={chamberCatalog}
         submitLabel="Save Changes"
-        canPublish={canPublishNrcsContent(profile.role)}
-        canArchive={hasNrcsRoleAtLeast(profile.role, "editor")}
+        canPublish={hasNrcsPermission(profile, 'events.publish', canPublishNrcsContent(profile.role))}
+        canArchive={hasNrcsPermission(profile, 'events.archive', hasNrcsRoleAtLeast(profile.role, "editor"))}
       />
       <section className="grid gap-4">
         <h2 className="text-lg font-semibold">Workflow</h2>

@@ -5,7 +5,7 @@ import { createProgramTemplate } from "@/lib/programs";
 import { createNrcsServerClient } from "@/lib/server";
 
 export default async function NewTemplatePage({ searchParams }: { searchParams: Promise<{ program?: string; error?: string }> }) {
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'templates.read');
   const query = await searchParams;
   const supabase = await createNrcsServerClient();
   const { data: program, error } = await supabase.from("nrcs_programs").select("id, name, district_key").eq("id", query.program || "").maybeSingle();

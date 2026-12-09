@@ -21,7 +21,7 @@ function ItemFields({ item }: { item?: { item_type: string; title: string; segme
   </>;
 }
 export default async function TemplatePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; success?: string; mode?: string }> }) {
-  await requireNrcsStaff("editor");
+  await requireNrcsStaff("editor", 'templates.read');
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const supabase = await createNrcsServerClient();
   const [{ data: template, error }, { data: rows, error: itemsError }] = await Promise.all([

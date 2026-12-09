@@ -1,3 +1,4 @@
+import {hasNrcsPermission} from '@/lib/permissions';
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireNrcsStaff } from "./auth";
@@ -61,7 +62,7 @@ export async function recordRecentItem({
   objectType: string;
   title: string;
 }) {
-  const staff = await requireNrcsStaff("contributor");
+  const staff = await requireNrcsStaff("contributor", 'stories.read');
   const supabase = await createNrcsServerClient();
   await supabase.from("nrcs_recent_items").upsert(
     {
@@ -80,7 +81,7 @@ export async function recordRecentItem({
 export async function createFollowUpFromForm(formData: FormData, redirectTo?: string) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'followups.create');
   const districtKey = String(formData.get("district_key") || "dlpc");
   const title = String(formData.get("title") || "").trim();
   const dueAt = parseDueAt(formData.get("due_date"), formData.get("due_time"));
@@ -129,7 +130,7 @@ export async function createFollowUpFromForm(formData: FormData, redirectTo?: st
 export async function updateFollowUpStatus(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'followups.edit');
   const id = String(formData.get("id") || "");
   const statusInput = String(formData.get("status") || "open");
   const status = FOLLOW_UP_STATUSES.includes(statusInput as FollowUpStatus)
@@ -165,12 +166,12 @@ export async function updateFollowUpStatus(formData: FormData) {
 export async function addFollowUpNote(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'followups.create');
   const id = String(formData.get("id") || "");
   const returnTo = String(formData.get("return_to") || "/follow-ups");
   const note = String(formData.get("note") || "").trim();
   const happenedAtInput = String(formData.get("happened_at") || "").trim();
-  const canBackdate = hasNrcsRoleAtLeast(profile.role, "editor");
+  const canBackdate = hasNrcsPermission(profile, 'followups.backdate', hasNrcsRoleAtLeast(profile.role, "editor"));
   const happenedAt = happenedAtInput && canBackdate ? new Date(happenedAtInput).toISOString() : new Date().toISOString();
 
   if (!note) redirect(withFeedback(returnTo, "error", "Note text is required."));
@@ -193,7 +194,7 @@ export async function addFollowUpNote(formData: FormData) {
 export async function createStoryWake(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'stories.create');
   const storyId = String(formData.get("story_id") || "");
   const districtKey = String(formData.get("district_key") || "dlpc");
   const wakeAt = parseDueAt(formData.get("wake_date"), formData.get("wake_time"));
@@ -228,7 +229,7 @@ export async function createStoryWake(formData: FormData) {
 export async function updateStoryWake(formData: FormData) {
   "use server";
 
-  const { profile } = await requireNrcsStaff("contributor");
+  const { profile } = await requireNrcsStaff("contributor", 'stories.edit');
   const wakeId = String(formData.get("wake_id") || "");
   const action = String(formData.get("wake_action") || "close");
   const returnTo = String(formData.get("return_to") || "/dashboard");
