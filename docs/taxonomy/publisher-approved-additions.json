@@ -1,0 +1,52 @@
+{
+  "approved_date": "2026-12-05",
+  "terms": [
+    {
+      "id": "abe11f49-9196-4898-ba80-e3b73a5a81c7",
+      "dimension": "event_activity",
+      "slug": "holiday-light-show",
+      "name": "Holiday Light Show",
+      "active": true,
+      "group_slug": "holidays-and-celebrations"
+    },
+    {
+      "id": "83bb5629-2699-4dac-97a0-1ad5ede3c1fb",
+      "dimension": "event_activity",
+      "slug": "holiday-lights-display",
+      "name": "Holiday Lights Display",
+      "active": true,
+      "group_slug": "holidays-and-celebrations"
+    },
+    {
+      "id": "a534648b-f430-41b3-b033-bc8f43ff3fcf",
+      "dimension": "event_activity",
+      "slug": "tour-of-homes",
+      "name": "Tour of Homes",
+      "active": true,
+      "group_slug": "community-and-social"
+    },
+    {
+      "id": "ff118e43-6bfa-4bff-a72c-69058c88e4b5",
+      "dimension": "event_activity",
+      "slug": "movie-night",
+      "name": "Movie Night",
+      "active": true,
+      "group_slug": "arts-culture-and-entertainment"
+    },
+    {
+      "id": "76eed37a-5273-4667-b677-8f35b3d7992a",
+      "dimension": "event_activity",
+      "slug": "steak-fry",
+      "name": "Steak Fry",
+      "active": true,
+      "group_slug": "food-and-dining"
+    },
+    {
+      "id": "aaf5fb26-a70e-45d3-97fe-2d4f2d8b93bf",
+      "dimension": "event_category",
+      "slug": "museum",
+      "name": "Museum",
+      "active": true
+    }
+  ]
+}
