@@ -1,11 +1,16 @@
 import Link from "next/link";
 import {requireSalesIdentity} from "@/lib/auth";
-import {allRows} from "@/lib/collections";
+import {quoteSummaries} from "@/lib/quote-list";
+import QuoteCards from "@/components/QuoteCards";
 import Notice from "@/components/Notice";
-import {money} from "@/lib/quote-format.mjs";
-export default async function Quotes({searchParams}:{searchParams:Promise<{notice?:string;error?:string}>}){
+export default async function Quotes({searchParams}:{searchParams:Promise<{notice?:string;error?:string;status?:string;archive?:string;workspace?:string;q?:string}>}){
  const {supabase,isSalesStaff,isProductionAgent}=await requireSalesIdentity();
- const versions=await allRows((a,b)=>supabase.from("sales_quote_versions").select("quote_id,version,content,created_at").in("is_test",isSalesStaff||isProductionAgent?[false]:[false,true]).order("created_at",{ascending:false}).order("quote_id").order("version",{ascending:false}).range(a,b));
- const latest=versions.filter((v,i)=>versions.findIndex(x=>x.quote_id===v.quote_id)===i);
- return <><h1>Quotes</h1><Notice {...await searchParams}/>{isSalesStaff&&<><Link href="/quotes/new">Create catalogue quote</Link> · <Link href="/custom-work">Create custom-work proposal</Link></>}<p>Quotes do not reserve space. Availability is checked again when an agreement is signed.</p><div className="grid">{latest.map(v=><section className="card" key={v.quote_id}><h2><Link href={`/quotes/${v.quote_id}`}>{v.content.custom_work?v.content.title:'Quote · '+v.quote_id.slice(0,8)}</Link></h2><p>Version {v.version} · {money(v.content.total_cents)}</p><p>{v.content.lines.map((l:{product_code:string})=>l.product_code).join(", ")}</p></section>)}</div>{!latest.length&&<p>No quotes available yet.</p>}</>;
+ const p=await searchParams;const workspace=isSalesStaff||isProductionAgent?(p.workspace==='test'?'test':p.workspace==='all'?'all':'live'):'all';
+ const rows=await quoteSummaries(supabase,{workspace});const archive=isSalesStaff?(p.archive||'current'):'all';
+ const filtered=rows.filter(q=>(!p.status||q.status===p.status)&&(archive==='all'||(archive==='archived'?!!q.archived_at:!q.archived_at))&&(!p.q||(q.company_name+' '+(q.content.title||'')+' '+q.id).toLowerCase().includes(p.q.toLowerCase())));
+ return <><h1>Quotes</h1><Notice {...p}/>{isSalesStaff&&<><Link href="/quotes/new">Create catalogue quote</Link> · <Link href="/custom-work">Create custom-work proposal</Link></>}<p>Quotes do not reserve space. Availability is checked again when an agreement is signed.</p>
+  <form className="card"><div className="grid"><label>Find customer or quote<input name="q" defaultValue={p.q}/></label><label>Status<select name="status" defaultValue={p.status||''}><option value="">All statuses</option><option value="draft">Draft</option><option value="sent">Sent</option><option value="accepted">Accepted / signed</option><option value="withdrawn">Withdrawn</option></select></label>{isSalesStaff&&<label>Archive<select name="archive" defaultValue={archive}><option value="current">Not archived</option><option value="archived">Archived</option><option value="all">All quotes</option></select></label>}{(isSalesStaff||isProductionAgent)&&<label>Workspace<select name="workspace" defaultValue={workspace}><option value="live">Live</option><option value="test">Test</option><option value="all">Live and test</option></select></label>}</div><button>Filter quotes</button></form>
+  {isSalesStaff&&<p className="muted">Archiving only organizes this list. Withdraw a sent quote if you need to stop customer acceptance. Archived quotes remain on the customer record and can be restored.</p>}
+  <p>{filtered.length} {filtered.length===1?'quote':'quotes'} shown.</p><QuoteCards quotes={filtered} staff={isSalesStaff}/>{!filtered.length&&<p>No quotes match these filters.</p>}
+ </>;
 }

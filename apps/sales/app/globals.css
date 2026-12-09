@@ -54,4 +54,9 @@ header .portal-nav-panel a:hover,header .portal-nav-panel a:focus-visible { back
 .outreach-letterhead { margin-bottom:32px; }
 .outreach-search-results { list-style:none; padding:0; display:grid; gap:8px; }
 .outreach-search-results button { width:100%; text-align:left; }
+.quote-status { font-weight:700; }
+.status-draft { background:#edf0f2; color:#334751; }
+.status-sent { background:#e4f0ff; color:#164b7a; }
+.status-accepted { background:#e2f5e9; color:#17552d; }
+.status-withdrawn { background:#f9e8e8; color:#812a2a; }
 @media print { .outreach-letter { margin:0; max-width:none; padding:0; border:0; border-radius:0; } .outreach-letter h2 { font-size:16pt; } }

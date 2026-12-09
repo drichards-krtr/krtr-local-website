@@ -24,6 +24,7 @@ export async function applyQuoteOverride(form:FormData){
 }
 export async function publishQuote(form:FormData){const {supabase}=await requireSalesIdentity();const quote=id(text(form,"quote_id"));const {error}=await supabase.rpc("sales_publish_quote",{p_quote:quote,p_version:Number(form.get("version"))});finish(`/quotes/${quote}`,error);}
 export async function withdrawQuote(form:FormData){const {supabase}=await requireSalesIdentity();const quote=id(text(form,"quote_id"));const {error}=await supabase.rpc("sales_withdraw_quote",{p_quote:quote});finish(`/quotes/${quote}`,error);}
+export async function setQuoteArchived(form:FormData){const {supabase}=await requireSalesIdentity();const quote=id(text(form,'quote_id'));const {data:q}=await supabase.from('sales_quotes').select('organization_id').eq('id',quote).maybeSingle();const {error}=await supabase.rpc('sales_set_quote_archived',{p_quote:quote,p_archived:text(form,'archived')==='true'});if(q)revalidatePath('/customers/'+q.organization_id);revalidatePath('/quotes/'+quote);finish(text(form,'return_to')==='quote'?'/quotes/'+quote:'/quotes',error);}
 export async function requestQuoteOverride(form:FormData){
  const {supabase}=await requireSalesIdentity();const quote=id(text(form,"quote_id"));let terms;
  try{terms=parseJson(text(form,"terms"));}catch(e){finish(`/quotes/${quote}`,{message:(e as Error).message});}

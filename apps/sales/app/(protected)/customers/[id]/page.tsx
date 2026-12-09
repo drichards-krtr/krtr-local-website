@@ -5,6 +5,7 @@ import { addCustomerDistrict, createOpportunity, updateCustomer, transferSalespe
 import { invitationEmailConfigured } from "@/lib/invitations";
 import Notice from "@/components/Notice";
 import WorkList from "@/components/WorkList";
+import CustomerDocuments from "@/components/CustomerDocuments";
 export default async function Customer({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ notice?: string; error?: string }> }) {
  const { supabase, user, isSalesStaff } = await requireSalesIdentity(); const { id } = await params; const query = await searchParams;
  const { data: org, error } = await supabase.from("sales_organizations").select("id, company_name, salesperson_id, is_test").eq("id",id).maybeSingle();
@@ -41,7 +42,7 @@ export default async function Customer({ params, searchParams }: { params: Promi
  {canTrack&&<section className="card"><h2>Campaigns &amp; Tracking</h2><p><Link href={`/tracking?client=${id}`}>View this client’s marketing campaigns and performance</Link></p></section>}
  <div className="row">{districts.map(d=><span className="badge" key={d.district_key}>{d.district_key.toUpperCase()}</span>)}</div>
  {salesContact && <p>Your salesperson: {salesContact.display_name || "KRTR sales"}{salesContact.email && <> · <a href={`mailto:${salesContact.email}`}>{salesContact.email}</a></>}</p>}
- {!isSalesStaff && <p className="notice">Campaigns, artwork, agreements, and invoices will become available in later build chunks. Your account permissions are active now.</p>}
+ <CustomerDocuments supabase={supabase} organization={id} staff={isSalesStaff}/>
  {permissions.can_edit && details && <section className="card"><h2>Customer details</h2><form action={updateCustomer}><input type="hidden" name="organization_id" value={id} />
  <label>Business name<input name="company_name" maxLength={200} defaultValue={org.company_name} required /></label>
  <div className="grid"><label>Contact name<input name="contact_name" maxLength={200} defaultValue={details.contact_name} /></label><label>Contact email<input name="contact_email" type="email" maxLength={320} defaultValue={details.contact_email} /></label><label>Contact phone<input name="contact_phone" maxLength={100} defaultValue={details.contact_phone} /></label><label>Business location<input name="business_location" maxLength={500} defaultValue={details.business_location} /></label></div>
