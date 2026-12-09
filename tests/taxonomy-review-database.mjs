@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url),{PGlite}=require('../apps/sales/node_modules/@electric-sql/pglite');
+const catalog=JSON.parse(readFileSync('lib/content-taxonomy-v1.json','utf8'));
+const selected=(d,n)=>({state:'known',terms:[catalog.terms.find(t=>t.dimension===d&&t.name===n)]});
+const partial={version:1,dimensions:{sport:selected('sport','Basketball'),registration:{state:'unknown',terms:[]}},details:{}};
+const event='aaa00000-0000-4000-8000-000000000001',story='aaa00000-0000-4000-8000-000000000002';
+const request='bbb00000-0000-4000-8000-000000000001';
+for(const mode of ['nrcs','cms']) {
+ const db=new PGlite();
+ try {
+ await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create function auth.uid() returns uuid language sql as $$select null::uuid$$;
+ create function is_admin() returns boolean language sql as $$select true$$;
+ create function nrcs_has_role(text) returns boolean language sql as $$select coalesce(current_setting('test.is_admin',true),'true')='true'$$;
+ create function nrcs_can_access_district(text) returns boolean language sql as $$select true$$;
+ create function nrcs_can_read_story(uuid) returns boolean language sql as $$select true$$;
+ create function nrcs_can_write_story(uuid) returns boolean language sql as $$select true$$;`);
+ if(mode==='nrcs') {
+ await db.exec(`create table nrcs_stories(id uuid primary key,district_key text,title text,created_by uuid,body_html text,updated_at timestamptz default now());
+ create table nrcs_events(id uuid primary key,district_key text,title text,status text,created_by uuid,start_at timestamp,end_at timestamp,image_url text,notes text,updated_at timestamptz default now());
+ create table nrcs_web_outputs(id uuid primary key,story_id uuid,status text,revision int);
+ create table nrcs_categories(id uuid,name text);create table nrcs_event_classification_terms(id uuid,name text);create table nrcs_calendar_candidates(id uuid primary key,fields jsonb);create function nrcs_review_calendar_candidate(uuid,text) returns uuid language sql as $$select null::uuid$$;
+ insert into nrcs_events values('${event}','dlpc','Real copy remains','published',null,'2026-12-04 10:00','2026-12-04 11:00','keep.png','Internal notes',now());
+ insert into nrcs_stories(id,district_key,title,body_html)values('${story}','dlpc','Story title','Original story copy');`);
+ await db.exec(readFileSync('supabase/nrcs/migrations/20261204212232_master_content_taxonomy_nrcs.sql','utf8'));
+ await db.exec(readFileSync('supabase/nrcs/migrations/20261205010528_taxonomy_metadata_review_nrcs.sql','utf8'));
+ await db.exec(readFileSync('supabase/nrcs/migrations/20261205012009_taxonomy_review_navigation_nrcs.sql','utf8'));
+ await db.exec('grant execute on function taxonomy_review_receipt(uuid,text,jsonb,text) to authenticated');
+ await db.exec(readFileSync('supabase/nrcs/migrations/20261205013230_restrict_taxonomy_receipt_nrcs.sql','utf8'));
+ assert.equal((await db.query("select has_function_privilege('authenticated','taxonomy_review_receipt(uuid,text,jsonb,text)','execute') allowed")).rows[0].allowed,false,'Only the server can record CMS confirmation, including with hosted default grants');
+ const snapshot=async(kind,id)=>(await db.query('select taxonomy_review_snapshot($1,$2) v',[kind,id])).rows[0].v;
+ const before=await snapshot('event',event);
+ const save=(req,kind,id,version,m,review='reviewed')=>db.query('select taxonomy_review_save($1,$2,$3,$4,$5,$6,$7,$8) v',[req,kind,id,version,JSON.stringify(m),review,'test-batch','{}']);
+ const saved=(await save(request,'event',event,before.version,partial)).rows[0].v;
+ assert.equal(saved.revision,1);assert.deepEqual(saved.before_row,{...saved.after_row,content_taxonomy:null});
+ assert.equal(saved.after_row.status,'published');assert.equal(saved.after_row.image_url,'keep.png');
+ assert.equal((await db.query('select state from taxonomy_review_state')).rows[0].state,'reviewed');
+ const unchanged=await snapshot('event',event);
+ await db.query("select taxonomy_review_mark('event',$1,$2,'skipped')",[event,unchanged.version]);
+ assert.deepEqual((await snapshot('event',event)).record,unchanged.record,'Skip changes only review state, not the content row');
+ await db.query("select taxonomy_review_mark('event',$1,$2,'reviewed')",[event,unchanged.version]);
+ assert.equal((await db.query('select state from taxonomy_review_state')).rows[0].state,'reviewed','Incomplete optional fields do not erase completed review');
+ assert.equal((await snapshot('event',event)).record.content_taxonomy.dimensions.registration.state,'unknown','Legitimate optional Unknown remains explicit after a completed review');
+ await save(request,'event',event,before.version,partial);
+ assert.equal((await db.query('select count(*)::int n from taxonomy_metadata_audit')).rows[0].n,1,'Idempotent canonical replay');
+ await assert.rejects(()=>save('bbb00000-0000-4000-8000-000000000002','event',event,before.version,partial),/changed since preview/);
+ await assert.rejects(()=>db.query('update nrcs_events set content_taxonomy=$1 where id=$2',[JSON.stringify({...partial,dimensions:{}}),event]),/Select one primary/,'Ordinary writes do not receive the cleanup exception');
+ await assert.rejects(()=>db.query("insert into nrcs_events(id,district_key,status)values(gen_random_uuid(),'dlpc','published')"));
+ const now=await snapshot('event',event),beforeStory=await snapshot('story',story);
+ const items=[{request:'ccc00000-0000-4000-8000-000000000001',kind:'event',id:event,expected:now.version,metadata:{...partial,details:{change_note:'Bulk'}},review:'reviewed'},
+ {request:'ccc00000-0000-4000-8000-000000000002',kind:'story',id:story,expected:'stale',metadata:null,review:'reviewed'}];
+ await assert.rejects(()=>db.query('select taxonomy_review_batch($1)',[JSON.stringify(items)]),/changed since preview/);
+ assert.equal((await snapshot('event',event)).version,now.version,'Bulk conflict rolls back every row');
+ assert.equal((await db.query('select count(*)::int n from taxonomy_metadata_outbox')).rows[0].n,1);
+ const rollbackVersion=(await snapshot('event',event)).version;
+ await save('bbb00000-0000-4000-8000-000000000004','event',event,rollbackVersion,null,'unreviewed');
+ assert.deepEqual((await snapshot('event',event)).record,before.record,'Compensating metadata-only rollback restores before-image without unpublishing');
+ assert.equal((await db.query('select revision from taxonomy_record_versions')).rows[0].revision,2,'Rollback advances revision rather than replaying an old snapshot');
+ await db.exec("set test.is_admin='false';set role authenticated");
+ await assert.rejects(()=>snapshot('event',event),/administrator/i);
+ await assert.rejects(()=>db.query("insert into taxonomy_metadata_audit(request_id)values(gen_random_uuid())"),/permission denied/);
+ await db.exec('reset role');
+ } else {
+ await db.exec(`create table stories(id uuid primary key,district_key text,title text,status text,nrcs_revision int,nrcs_output_id uuid,nrcs_story_id uuid,updated_at timestamptz default now());
+ create table events(id uuid primary key default gen_random_uuid(),district_key text,title text,status text,start_at timestamp,end_at timestamp,nrcs_source_id uuid,updated_at timestamptz default now());
+ create function receive_nrcs_web_publication(jsonb,text) returns jsonb language sql as $$select '{}'::jsonb$$;
+ create function receive_nrcs_event(p jsonb) returns jsonb language plpgsql as $$begin update events set title=p->>'title' where nrcs_source_id=(p->>'id')::uuid;return jsonb_build_object('id','${event}');end$$;
+ insert into events(id,district_key,title,status,start_at,nrcs_source_id)values('${event}','dlpc','Original public copy','published','2026-12-04 10:00','${story}');`);
+ await db.exec(readFileSync('supabase/migrations/20261204212229_master_content_taxonomy_cms.sql','utf8'));
+ await db.exec(readFileSync('supabase/migrations/20261205010526_taxonomy_metadata_only_cms.sql','utf8'));
+ const snapshot=async()=>(await db.query("select taxonomy_projection_snapshot('event',$1,'dlpc') v",[story])).rows[0].v;
+ const before=await snapshot(),expected=before.map(({id,version})=>({id,version}));
+ const apply=(req,revision,m,versions)=>db.query("select taxonomy_apply_metadata($1,'event',$2,'dlpc',$3,$4,$5) v",[req,story,revision,JSON.stringify(m),JSON.stringify(versions)]);
+ const metadata={...partial,details:{contact_information:'Never public'}};
+ const receipt=(await apply(request,1,metadata,expected)).rows[0].v;
+ assert.equal(receipt.count,1);assert.equal(receipt.metadata.details.contact_information,undefined);
+ assert.deepEqual((await snapshot())[0].row,{...before[0].row,content_taxonomy:receipt.metadata});
+ assert.deepEqual((await apply(request,1,metadata,expected)).rows[0].v,receipt,'Lost-response replay is stable');
+ await assert.rejects(()=>apply('bbb00000-0000-4000-8000-000000000002',2,partial,expected),/changed since preview/);
+ const current=await snapshot();
+ await assert.rejects(()=>apply('bbb00000-0000-4000-8000-000000000003',0,partial,current.map(({id,version})=>({id,version}))),/newer metadata revision/);
+ await db.query('select receive_nrcs_event($1)',[JSON.stringify({id:story,district_key:'dlpc',title:'Original public copy',content_taxonomy:{...partial,dimensions:{}}})]);
+ assert.deepEqual((await snapshot())[0].row.content_taxonomy,receipt.metadata,'Old normal delivery cannot regress newer metadata');
+ const rollbackExpected=(await snapshot()).map(({id,version})=>({id,version}));
+ await apply('bbb00000-0000-4000-8000-000000000004',2,null,rollbackExpected);
+ assert.deepEqual((await snapshot())[0].row,before[0].row,'CMS compensating rollback preserves every editorial field');
+ await db.exec('set role anon');await assert.rejects(()=>snapshot(),/permission denied/);await db.exec('reset role');
+ }
+ console.log(mode+': metadata-only audit, canonical preservation, concurrency, idempotency, role boundaries and revision safety passed');
+ }finally{await db.close();}
+}

@@ -1,0 +1,2393 @@
+[
+  {
+    "scenario": "midmonth",
+    "stage": "trial_end_draft",
+    "sub": {
+      "id": "sub_1UjQtLD86i6c27zLEzYrpiVu",
+      "customer": "cus_VkwmFrQaBGGA3P",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1800014400,
+      "trial_end": 1800619200,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjQvAD86i6c27zLri8pGGfo",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQtLD86i6c27zLEzYrpiVu"
+          }
+        },
+        "status": "draft",
+        "amount_remaining": 157,
+        "total": 157,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1800619200,
+        "status_transitions": {
+          "finalized_at": null,
+          "marked_uncollectible_at": null,
+          "paid_at": null,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": null,
+        "lines": {
+          "data": [
+            {
+              "amount": 157,
+              "period": {
+                "end": 1801461600,
+                "start": 1800619200
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": "ii_1UjQvAD86i6c27zLf9zWjeRA",
+                  "proration": true,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQtLD86i6c27zLEzYrpiVu",
+                  "subscription_item": "si_VkwmHvVXFta0mk"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQtLD86i6c27zLgd5McaWC",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQtLD86i6c27zLEzYrpiVu"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1800014400,
+        "status_transitions": {
+          "finalized_at": 1800014400,
+          "marked_uncollectible_at": null,
+          "paid_at": 1800014400,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1800619200,
+                "start": 1800014400
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQtLD86i6c27zLEzYrpiVu",
+                  "subscription_item": "si_VkwmHvVXFta0mk"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "midmonth",
+    "stage": "trial_end_finalized",
+    "sub": {
+      "id": "sub_1UjQtLD86i6c27zLEzYrpiVu",
+      "customer": "cus_VkwmFrQaBGGA3P",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1800014400,
+      "trial_end": 1800619200,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjQvAD86i6c27zLri8pGGfo",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQtLD86i6c27zLEzYrpiVu"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 157,
+        "amount_paid": 157,
+        "attempt_count": 1,
+        "created": 1800619200,
+        "status_transitions": {
+          "finalized_at": 1800622800,
+          "marked_uncollectible_at": null,
+          "paid_at": 1800622800,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 157,
+              "period": {
+                "end": 1801461600,
+                "start": 1800619200
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": "ii_1UjQvAD86i6c27zLf9zWjeRA",
+                  "proration": true,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQtLD86i6c27zLEzYrpiVu",
+                  "subscription_item": "si_VkwmHvVXFta0mk"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQtLD86i6c27zLgd5McaWC",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQtLD86i6c27zLEzYrpiVu"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1800014400,
+        "status_transitions": {
+          "finalized_at": 1800014400,
+          "marked_uncollectible_at": null,
+          "paid_at": 1800014400,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1800619200,
+                "start": 1800014400
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQtLD86i6c27zLEzYrpiVu",
+                  "subscription_item": "si_VkwmHvVXFta0mk"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "cross_month",
+    "stage": "trial_end_finalized",
+    "sub": {
+      "id": "sub_1UjQvbD86i6c27zL0qBxY4X8",
+      "customer": "cus_VkwoV2ZDHyvxs3",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1801396800,
+      "trial_end": 1802001600,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjQwhD86i6c27zLHbSkAms0",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvbD86i6c27zL0qBxY4X8"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 388,
+        "amount_paid": 388,
+        "attempt_count": 1,
+        "created": 1802001600,
+        "status_transitions": {
+          "finalized_at": 1802005200,
+          "marked_uncollectible_at": null,
+          "paid_at": 1802005200,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 388,
+              "period": {
+                "end": 1803880800,
+                "start": 1802001600
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": "ii_1UjQwhD86i6c27zLlW5owuJZ",
+                  "proration": true,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvbD86i6c27zL0qBxY4X8",
+                  "subscription_item": "si_VkwpOnqo5hhU1j"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQvbD86i6c27zLm7LiTNmB",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvbD86i6c27zL0qBxY4X8"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1801396800,
+        "status_transitions": {
+          "finalized_at": 1801396800,
+          "marked_uncollectible_at": null,
+          "paid_at": 1801396800,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1802001600,
+                "start": 1801396800
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvbD86i6c27zL0qBxY4X8",
+                  "subscription_item": "si_VkwpOnqo5hhU1j"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "exact_first",
+    "stage": "trial_end_finalized",
+    "sub": {
+      "id": "sub_1UjQvdD86i6c27zLzgiLlRCQ",
+      "customer": "cus_VkwoZ1lAdKdz5l",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1800856800,
+      "trial_end": 1801461600,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjQwtD86i6c27zL4TzprxIp",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvdD86i6c27zLzgiLlRCQ"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 500,
+        "amount_paid": 500,
+        "attempt_count": 1,
+        "created": 1801461600,
+        "status_transitions": {
+          "finalized_at": 1801465200,
+          "marked_uncollectible_at": null,
+          "paid_at": 1801465200,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 500,
+              "period": {
+                "end": 1803880800,
+                "start": 1801461600
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvdD86i6c27zLzgiLlRCQ",
+                  "subscription_item": "si_VkwpcWBt0C1Kvt"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQvdD86i6c27zLLi9xAa4C",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvdD86i6c27zLzgiLlRCQ"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1800856800,
+        "status_transitions": {
+          "finalized_at": 1800856800,
+          "marked_uncollectible_at": null,
+          "paid_at": 1800856800,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1801461600,
+                "start": 1800856800
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvdD86i6c27zLzgiLlRCQ",
+                  "subscription_item": "si_VkwpcWBt0C1Kvt"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "leap_february",
+    "stage": "trial_end_finalized",
+    "sub": {
+      "id": "sub_1UjQvfD86i6c27zL8vqS6SFu",
+      "customer": "cus_VkwoxEZCIjk5wW",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1834812000,
+      "trial_end": 1835416800,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjQx5D86i6c27zLuEvQ9RoS",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvfD86i6c27zL8vqS6SFu"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 17,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1835416800,
+        "status_transitions": {
+          "finalized_at": 1835420400,
+          "marked_uncollectible_at": null,
+          "paid_at": 1835420400,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 17,
+        "lines": {
+          "data": [
+            {
+              "amount": 17,
+              "period": {
+                "end": 1835503200,
+                "start": 1835416800
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": "ii_1UjQx5D86i6c27zLb5vTok6U",
+                  "proration": true,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvfD86i6c27zL8vqS6SFu",
+                  "subscription_item": "si_VkwpWrrmeLy7ZK"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQvfD86i6c27zLdNU8Em4k",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvfD86i6c27zL8vqS6SFu"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1834812000,
+        "status_transitions": {
+          "finalized_at": 1834812000,
+          "marked_uncollectible_at": null,
+          "paid_at": 1834812000,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1835416800,
+                "start": 1834812000
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvfD86i6c27zL8vqS6SFu",
+                  "subscription_item": "si_VkwpWrrmeLy7ZK"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "spring_dst",
+    "stage": "trial_end_finalized",
+    "sub": {
+      "id": "sub_1UjQvhD86i6c27zLQqkMz1Ab",
+      "customer": "cus_VkwoFKTW4iYRXO",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1804334400,
+      "trial_end": 1804939200,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjQxTD86i6c27zLp1InTPq3",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvhD86i6c27zLQqkMz1Ab"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 302,
+        "amount_paid": 302,
+        "attempt_count": 1,
+        "created": 1804939200,
+        "status_transitions": {
+          "finalized_at": 1804942800,
+          "marked_uncollectible_at": null,
+          "paid_at": 1804942800,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 302,
+              "period": {
+                "end": 1806559200,
+                "start": 1804939200
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": "ii_1UjQxTD86i6c27zLXSREQDVI",
+                  "proration": true,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvhD86i6c27zLQqkMz1Ab",
+                  "subscription_item": "si_VkwpfK6Rlz5ag8"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQviD86i6c27zL8GbbDsOD",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvhD86i6c27zLQqkMz1Ab"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1804334400,
+        "status_transitions": {
+          "finalized_at": 1804334400,
+          "marked_uncollectible_at": null,
+          "paid_at": 1804334400,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1804939200,
+                "start": 1804334400
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvhD86i6c27zLQqkMz1Ab",
+                  "subscription_item": "si_VkwpfK6Rlz5ag8"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "tiny_proration",
+    "stage": "trial_end_finalized",
+    "sub": {
+      "id": "sub_1UjQvkD86i6c27zLzHIF5faB",
+      "customer": "cus_Vkwo13VaxcNpmq",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1800856740,
+      "trial_end": 1801461540,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjQxiD86i6c27zLodf3LrRA",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvkD86i6c27zLzHIF5faB"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 500,
+        "amount_paid": 500,
+        "attempt_count": 1,
+        "created": 1801461600,
+        "status_transitions": {
+          "finalized_at": 1801465200,
+          "marked_uncollectible_at": null,
+          "paid_at": 1801465200,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 500,
+              "period": {
+                "end": 1803880800,
+                "start": 1801461600
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvkD86i6c27zLzHIF5faB",
+                  "subscription_item": "si_VkwpYE2Nas5zSE"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQxgD86i6c27zLwNTkHTVz",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvkD86i6c27zLzHIF5faB"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1801461540,
+        "status_transitions": {
+          "finalized_at": 1801465140,
+          "marked_uncollectible_at": null,
+          "paid_at": 1801465140,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1801461600,
+                "start": 1801461540
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": "ii_1UjQxgD86i6c27zLakK7mO1d",
+                  "proration": true,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvkD86i6c27zLzHIF5faB",
+                  "subscription_item": "si_VkwpYE2Nas5zSE"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQvkD86i6c27zLvahHQFu8",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvkD86i6c27zLzHIF5faB"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1800856740,
+        "status_transitions": {
+          "finalized_at": 1800856740,
+          "marked_uncollectible_at": null,
+          "paid_at": 1800856740,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1801461540,
+                "start": 1800856740
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvkD86i6c27zLzHIF5faB",
+                  "subscription_item": "si_VkwpYE2Nas5zSE"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "pilot_grace",
+    "stage": "trial_end_finalized",
+    "sub": {
+      "id": "sub_1UjQvmD86i6c27zLJfPpFI7T",
+      "customer": "cus_VkwoXNu2lCuXWB",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1801461600,
+      "trial_end": 1801980000,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjQxvD86i6c27zLgAdnaGzy",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvmD86i6c27zLJfPpFI7T"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 393,
+        "amount_paid": 393,
+        "attempt_count": 1,
+        "created": 1801980000,
+        "status_transitions": {
+          "finalized_at": 1801983600,
+          "marked_uncollectible_at": null,
+          "paid_at": 1801983600,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 393,
+              "period": {
+                "end": 1803880800,
+                "start": 1801980000
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": "ii_1UjQxvD86i6c27zLXJjyolaL",
+                  "proration": true,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvmD86i6c27zLJfPpFI7T",
+                  "subscription_item": "si_Vkwp4HtEAB9U9B"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQvmD86i6c27zL8yZBUOsk",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvmD86i6c27zLJfPpFI7T"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1801461600,
+        "status_transitions": {
+          "finalized_at": 1801461600,
+          "marked_uncollectible_at": null,
+          "paid_at": 1801461600,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1801980000,
+                "start": 1801461600
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvmD86i6c27zLJfPpFI7T",
+                  "subscription_item": "si_Vkwp4HtEAB9U9B"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "midmonth",
+    "stage": "first_full_renewal",
+    "sub": {
+      "id": "sub_1UjQtLD86i6c27zLEzYrpiVu",
+      "customer": "cus_VkwmFrQaBGGA3P",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1800014400,
+      "trial_end": 1800619200,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjQyPD86i6c27zLYADUtVq6",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQtLD86i6c27zLEzYrpiVu"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 500,
+        "amount_paid": 500,
+        "attempt_count": 1,
+        "created": 1801461600,
+        "status_transitions": {
+          "finalized_at": 1801465200,
+          "marked_uncollectible_at": null,
+          "paid_at": 1801465200,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 500,
+              "period": {
+                "end": 1803880800,
+                "start": 1801461600
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQtLD86i6c27zLEzYrpiVu",
+                  "subscription_item": "si_VkwmHvVXFta0mk"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQvAD86i6c27zLri8pGGfo",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQtLD86i6c27zLEzYrpiVu"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 157,
+        "amount_paid": 157,
+        "attempt_count": 1,
+        "created": 1800619200,
+        "status_transitions": {
+          "finalized_at": 1800622800,
+          "marked_uncollectible_at": null,
+          "paid_at": 1800622800,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 157,
+              "period": {
+                "end": 1801461600,
+                "start": 1800619200
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": "ii_1UjQvAD86i6c27zLf9zWjeRA",
+                  "proration": true,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQtLD86i6c27zLEzYrpiVu",
+                  "subscription_item": "si_VkwmHvVXFta0mk"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQtLD86i6c27zLgd5McaWC",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQtLD86i6c27zLEzYrpiVu"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1800014400,
+        "status_transitions": {
+          "finalized_at": 1800014400,
+          "marked_uncollectible_at": null,
+          "paid_at": 1800014400,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1800619200,
+                "start": 1800014400
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQtLD86i6c27zLEzYrpiVu",
+                  "subscription_item": "si_VkwmHvVXFta0mk"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "cross_month",
+    "stage": "first_full_renewal",
+    "sub": {
+      "id": "sub_1UjQvbD86i6c27zL0qBxY4X8",
+      "customer": "cus_VkwoV2ZDHyvxs3",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1801396800,
+      "trial_end": 1802001600,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjQyoD86i6c27zLn1Y2zCK2",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvbD86i6c27zL0qBxY4X8"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 500,
+        "amount_paid": 500,
+        "attempt_count": 1,
+        "created": 1803880800,
+        "status_transitions": {
+          "finalized_at": 1803884400,
+          "marked_uncollectible_at": null,
+          "paid_at": 1803884400,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 500,
+              "period": {
+                "end": 1806559200,
+                "start": 1803880800
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvbD86i6c27zL0qBxY4X8",
+                  "subscription_item": "si_VkwpOnqo5hhU1j"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQwhD86i6c27zLHbSkAms0",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvbD86i6c27zL0qBxY4X8"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 388,
+        "amount_paid": 388,
+        "attempt_count": 1,
+        "created": 1802001600,
+        "status_transitions": {
+          "finalized_at": 1802005200,
+          "marked_uncollectible_at": null,
+          "paid_at": 1802005200,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 388,
+              "period": {
+                "end": 1803880800,
+                "start": 1802001600
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": "ii_1UjQwhD86i6c27zLlW5owuJZ",
+                  "proration": true,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvbD86i6c27zL0qBxY4X8",
+                  "subscription_item": "si_VkwpOnqo5hhU1j"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQvbD86i6c27zLm7LiTNmB",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvbD86i6c27zL0qBxY4X8"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1801396800,
+        "status_transitions": {
+          "finalized_at": 1801396800,
+          "marked_uncollectible_at": null,
+          "paid_at": 1801396800,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1802001600,
+                "start": 1801396800
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvbD86i6c27zL0qBxY4X8",
+                  "subscription_item": "si_VkwpOnqo5hhU1j"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "exact_first",
+    "stage": "first_full_renewal",
+    "sub": {
+      "id": "sub_1UjQvdD86i6c27zLzgiLlRCQ",
+      "customer": "cus_VkwoZ1lAdKdz5l",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1800856800,
+      "trial_end": 1801461600,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjQwtD86i6c27zL4TzprxIp",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvdD86i6c27zLzgiLlRCQ"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 500,
+        "amount_paid": 500,
+        "attempt_count": 1,
+        "created": 1801461600,
+        "status_transitions": {
+          "finalized_at": 1801465200,
+          "marked_uncollectible_at": null,
+          "paid_at": 1801465200,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 500,
+              "period": {
+                "end": 1803880800,
+                "start": 1801461600
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvdD86i6c27zLzgiLlRCQ",
+                  "subscription_item": "si_VkwpcWBt0C1Kvt"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQvdD86i6c27zLLi9xAa4C",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvdD86i6c27zLzgiLlRCQ"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1800856800,
+        "status_transitions": {
+          "finalized_at": 1800856800,
+          "marked_uncollectible_at": null,
+          "paid_at": 1800856800,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1801461600,
+                "start": 1800856800
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvdD86i6c27zLzgiLlRCQ",
+                  "subscription_item": "si_VkwpcWBt0C1Kvt"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "leap_february",
+    "stage": "first_full_renewal",
+    "sub": {
+      "id": "sub_1UjQvfD86i6c27zL8vqS6SFu",
+      "customer": "cus_VkwoxEZCIjk5wW",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1834812000,
+      "trial_end": 1835416800,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjQzXD86i6c27zLCa5gm7Rj",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvfD86i6c27zL8vqS6SFu"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 500,
+        "amount_paid": 517,
+        "attempt_count": 1,
+        "created": 1835503200,
+        "status_transitions": {
+          "finalized_at": 1835506800,
+          "marked_uncollectible_at": null,
+          "paid_at": 1835506800,
+          "voided_at": null
+        },
+        "starting_balance": 17,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 500,
+              "period": {
+                "end": 1838181600,
+                "start": 1835503200
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvfD86i6c27zL8vqS6SFu",
+                  "subscription_item": "si_VkwpWrrmeLy7ZK"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQx5D86i6c27zLuEvQ9RoS",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvfD86i6c27zL8vqS6SFu"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 17,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1835416800,
+        "status_transitions": {
+          "finalized_at": 1835420400,
+          "marked_uncollectible_at": null,
+          "paid_at": 1835420400,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 17,
+        "lines": {
+          "data": [
+            {
+              "amount": 17,
+              "period": {
+                "end": 1835503200,
+                "start": 1835416800
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": "ii_1UjQx5D86i6c27zLb5vTok6U",
+                  "proration": true,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvfD86i6c27zL8vqS6SFu",
+                  "subscription_item": "si_VkwpWrrmeLy7ZK"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQvfD86i6c27zLdNU8Em4k",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvfD86i6c27zL8vqS6SFu"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1834812000,
+        "status_transitions": {
+          "finalized_at": 1834812000,
+          "marked_uncollectible_at": null,
+          "paid_at": 1834812000,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1835416800,
+                "start": 1834812000
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvfD86i6c27zL8vqS6SFu",
+                  "subscription_item": "si_VkwpWrrmeLy7ZK"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "spring_dst",
+    "stage": "first_full_renewal",
+    "sub": {
+      "id": "sub_1UjQvhD86i6c27zLQqkMz1Ab",
+      "customer": "cus_VkwoFKTW4iYRXO",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1804334400,
+      "trial_end": 1804939200,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjQzlD86i6c27zLwNDJIwRs",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvhD86i6c27zLQqkMz1Ab"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 500,
+        "amount_paid": 500,
+        "attempt_count": 1,
+        "created": 1806559200,
+        "status_transitions": {
+          "finalized_at": 1806562800,
+          "marked_uncollectible_at": null,
+          "paid_at": 1806562800,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 500,
+              "period": {
+                "end": 1809151200,
+                "start": 1806559200
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvhD86i6c27zLQqkMz1Ab",
+                  "subscription_item": "si_VkwpfK6Rlz5ag8"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQxTD86i6c27zLp1InTPq3",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvhD86i6c27zLQqkMz1Ab"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 302,
+        "amount_paid": 302,
+        "attempt_count": 1,
+        "created": 1804939200,
+        "status_transitions": {
+          "finalized_at": 1804942800,
+          "marked_uncollectible_at": null,
+          "paid_at": 1804942800,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 302,
+              "period": {
+                "end": 1806559200,
+                "start": 1804939200
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": "ii_1UjQxTD86i6c27zLXSREQDVI",
+                  "proration": true,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvhD86i6c27zLQqkMz1Ab",
+                  "subscription_item": "si_VkwpfK6Rlz5ag8"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQviD86i6c27zL8GbbDsOD",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvhD86i6c27zLQqkMz1Ab"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1804334400,
+        "status_transitions": {
+          "finalized_at": 1804334400,
+          "marked_uncollectible_at": null,
+          "paid_at": 1804334400,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1804939200,
+                "start": 1804334400
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvhD86i6c27zLQqkMz1Ab",
+                  "subscription_item": "si_VkwpfK6Rlz5ag8"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "cancel_during_trial",
+    "stage": "trial_end",
+    "sub": {
+      "id": "sub_1UjQzFD86i6c27zLV3Xl1PqW",
+      "customer": "cus_VkwtKDXCGJtjWd",
+      "livemode": false,
+      "status": "canceled",
+      "trial_start": 1802260800,
+      "trial_end": 1802865600,
+      "cancel_at": 1802865600,
+      "cancel_at_period_end": true,
+      "ended_at": 1802865600
+    },
+    "invoices": [
+      {
+        "id": "in_1UjQzFD86i6c27zLowdaB9vJ",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQzFD86i6c27zLV3Xl1PqW"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1802260800,
+        "status_transitions": {
+          "finalized_at": 1802260800,
+          "marked_uncollectible_at": null,
+          "paid_at": 1802260800,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1802865600,
+                "start": 1802260800
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQzFD86i6c27zLV3Xl1PqW",
+                  "subscription_item": "si_VkwtmXbBQT6w9P"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "cancel_after_payment",
+    "stage": "trial_end",
+    "sub": {
+      "id": "sub_1UjQzID86i6c27zL5x2cTCZV",
+      "customer": "cus_VkwtKJqq89QZGh",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1802260800,
+      "trial_end": 1802865600,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjR03D86i6c27zLLGICIKk4",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQzID86i6c27zL5x2cTCZV"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 210,
+        "amount_paid": 210,
+        "attempt_count": 1,
+        "created": 1802865600,
+        "status_transitions": {
+          "finalized_at": 1802869200,
+          "marked_uncollectible_at": null,
+          "paid_at": 1802869200,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 210,
+              "period": {
+                "end": 1803880800,
+                "start": 1802865600
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": "ii_1UjR03D86i6c27zLNr47SmJF",
+                  "proration": true,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQzID86i6c27zL5x2cTCZV",
+                  "subscription_item": "si_VkwtYuhQ7fYntW"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQzID86i6c27zL7SzlAKxO",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQzID86i6c27zL5x2cTCZV"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1802260800,
+        "status_transitions": {
+          "finalized_at": 1802260800,
+          "marked_uncollectible_at": null,
+          "paid_at": 1802260800,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1802865600,
+                "start": 1802260800
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQzID86i6c27zL5x2cTCZV",
+                  "subscription_item": "si_VkwtYuhQ7fYntW"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "cancel_after_payment",
+    "stage": "paid_period_expired",
+    "sub": {
+      "id": "sub_1UjQzID86i6c27zL5x2cTCZV",
+      "customer": "cus_VkwtKJqq89QZGh",
+      "livemode": false,
+      "status": "canceled",
+      "trial_start": 1802260800,
+      "trial_end": 1802865600,
+      "cancel_at": 1803880800,
+      "cancel_at_period_end": true,
+      "ended_at": 1803880800
+    },
+    "invoices": [
+      {
+        "id": "in_1UjR03D86i6c27zLLGICIKk4",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQzID86i6c27zL5x2cTCZV"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 210,
+        "amount_paid": 210,
+        "attempt_count": 1,
+        "created": 1802865600,
+        "status_transitions": {
+          "finalized_at": 1802869200,
+          "marked_uncollectible_at": null,
+          "paid_at": 1802869200,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 210,
+              "period": {
+                "end": 1803880800,
+                "start": 1802865600
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": "ii_1UjR03D86i6c27zLNr47SmJF",
+                  "proration": true,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQzID86i6c27zL5x2cTCZV",
+                  "subscription_item": "si_VkwtYuhQ7fYntW"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQzID86i6c27zL7SzlAKxO",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQzID86i6c27zL5x2cTCZV"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1802260800,
+        "status_transitions": {
+          "finalized_at": 1802260800,
+          "marked_uncollectible_at": null,
+          "paid_at": 1802260800,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1802865600,
+                "start": 1802260800
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQzID86i6c27zL5x2cTCZV",
+                  "subscription_item": "si_VkwtYuhQ7fYntW"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "pilot_grace",
+    "stage": "first_full_renewal",
+    "sub": {
+      "id": "sub_1UjQvmD86i6c27zLJfPpFI7T",
+      "customer": "cus_VkwoXNu2lCuXWB",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1801461600,
+      "trial_end": 1801980000,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjR0eD86i6c27zLfcs8ywQZ",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvmD86i6c27zLJfPpFI7T"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 500,
+        "amount_paid": 500,
+        "attempt_count": 1,
+        "created": 1803880800,
+        "status_transitions": {
+          "finalized_at": 1803884400,
+          "marked_uncollectible_at": null,
+          "paid_at": 1803884400,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 500,
+              "period": {
+                "end": 1806559200,
+                "start": 1803880800
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvmD86i6c27zLJfPpFI7T",
+                  "subscription_item": "si_Vkwp4HtEAB9U9B"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQxvD86i6c27zLgAdnaGzy",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvmD86i6c27zLJfPpFI7T"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 393,
+        "amount_paid": 393,
+        "attempt_count": 1,
+        "created": 1801980000,
+        "status_transitions": {
+          "finalized_at": 1801983600,
+          "marked_uncollectible_at": null,
+          "paid_at": 1801983600,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 393,
+              "period": {
+                "end": 1803880800,
+                "start": 1801980000
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": "ii_1UjQxvD86i6c27zLXJjyolaL",
+                  "proration": true,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvmD86i6c27zLJfPpFI7T",
+                  "subscription_item": "si_Vkwp4HtEAB9U9B"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjQvmD86i6c27zL8yZBUOsk",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjQvmD86i6c27zLJfPpFI7T"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1801461600,
+        "status_transitions": {
+          "finalized_at": 1801461600,
+          "marked_uncollectible_at": null,
+          "paid_at": 1801461600,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1801980000,
+                "start": 1801461600
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjQvmD86i6c27zLJfPpFI7T",
+                  "subscription_item": "si_Vkwp4HtEAB9U9B"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "autumn_dst_preview",
+    "stage": "trial_end_finalized",
+    "sub": {
+      "id": "sub_1UjR36D86i6c27zL5c6Xwldc",
+      "customer": "cus_VkwwAlZMR5YM1d",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1824897600,
+      "trial_end": 1825502400,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjR3YD86i6c27zLX4VbkpQX",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjR36D86i6c27zL5c6Xwldc"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 413,
+        "amount_paid": 413,
+        "attempt_count": 1,
+        "created": 1825502400,
+        "status_transitions": {
+          "finalized_at": 1825506000,
+          "marked_uncollectible_at": null,
+          "paid_at": 1825506000,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 413,
+              "period": {
+                "end": 1827640800,
+                "start": 1825502400
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": "ii_1UjR3YD86i6c27zLHO7yA4ny",
+                  "proration": true,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjR36D86i6c27zL5c6Xwldc",
+                  "subscription_item": "si_Vkww8eVlwAzPrr"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjR36D86i6c27zLJH0CjRme",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjR36D86i6c27zL5c6Xwldc"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1824897600,
+        "status_transitions": {
+          "finalized_at": 1824897600,
+          "marked_uncollectible_at": null,
+          "paid_at": 1824897600,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1825502400,
+                "start": 1824897600
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjR36D86i6c27zL5c6Xwldc",
+                  "subscription_item": "si_Vkww8eVlwAzPrr"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "autumn_dst_preview",
+    "stage": "first_full_renewal",
+    "sub": {
+      "id": "sub_1UjR36D86i6c27zL5c6Xwldc",
+      "customer": "cus_VkwwAlZMR5YM1d",
+      "livemode": false,
+      "status": "active",
+      "trial_start": 1824897600,
+      "trial_end": 1825502400,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "ended_at": null
+    },
+    "invoices": [
+      {
+        "id": "in_1UjR3mD86i6c27zLYVU2VveD",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjR36D86i6c27zL5c6Xwldc"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 500,
+        "amount_paid": 500,
+        "attempt_count": 1,
+        "created": 1827640800,
+        "status_transitions": {
+          "finalized_at": 1827644400,
+          "marked_uncollectible_at": null,
+          "paid_at": 1827644400,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 500,
+              "period": {
+                "end": 1830319200,
+                "start": 1827640800
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjR36D86i6c27zL5c6Xwldc",
+                  "subscription_item": "si_Vkww8eVlwAzPrr"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjR3YD86i6c27zLX4VbkpQX",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjR36D86i6c27zL5c6Xwldc"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 413,
+        "amount_paid": 413,
+        "attempt_count": 1,
+        "created": 1825502400,
+        "status_transitions": {
+          "finalized_at": 1825506000,
+          "marked_uncollectible_at": null,
+          "paid_at": 1825506000,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 413,
+              "period": {
+                "end": 1827640800,
+                "start": 1825502400
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": "ii_1UjR3YD86i6c27zLHO7yA4ny",
+                  "proration": true,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjR36D86i6c27zL5c6Xwldc",
+                  "subscription_item": "si_Vkww8eVlwAzPrr"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "in_1UjR36D86i6c27zLJH0CjRme",
+        "livemode": false,
+        "parent": {
+          "subscription_details": {
+            "subscription": "sub_1UjR36D86i6c27zL5c6Xwldc"
+          }
+        },
+        "status": "paid",
+        "amount_remaining": 0,
+        "total": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "created": 1824897600,
+        "status_transitions": {
+          "finalized_at": 1824897600,
+          "marked_uncollectible_at": null,
+          "paid_at": 1824897600,
+          "voided_at": null
+        },
+        "starting_balance": 0,
+        "ending_balance": 0,
+        "lines": {
+          "data": [
+            {
+              "amount": 0,
+              "period": {
+                "end": 1825502400,
+                "start": 1824897600
+              },
+              "parent": {
+                "invoice_item_details": null,
+                "subscription_item_details": {
+                  "invoice_item": null,
+                  "proration": false,
+                  "proration_details": {
+                    "credited_items": null
+                  },
+                  "subscription": "sub_1UjR36D86i6c27zL5c6Xwldc",
+                  "subscription_item": "si_Vkww8eVlwAzPrr"
+                },
+                "type": "subscription_item_details"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+]
