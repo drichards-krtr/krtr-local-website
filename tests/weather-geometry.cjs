@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
+const m={exports:{}};vm.runInThisContext('(function(exports){'+ts.transpileModule(fs.readFileSync('lib/weather/geometry.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText+'})')(m.exports);
+const {geometryIntersects:hit}=m.exports;
+const square=(x,y,w=1)=>({type:'Polygon',coordinates:[[[x,y],[x+w,y],[x+w,y+w],[x,y+w],[x,y]]]});
+assert.equal(hit(square(0,0),square(0.5,0.5)),true);
+assert.equal(hit(square(0,0),square(2,0)),false);
+assert.equal(hit(square(0,0),square(1,0)),true);
+const hole={type:'Polygon',coordinates:[square(0,0,10).coordinates[0],square(2,2,6).coordinates[0]]};
+assert.equal(hit(hole,square(3,3)),false);assert.equal(hit(hole,square(1,1)),true);
+assert.equal(hit({type:'MultiPolygon',coordinates:[square(0,0).coordinates,square(5,5).coordinates]},square(5.5,5.5)),true);
+const crossA={type:'Polygon',coordinates:[[[0,0],[4,4],[3,5],[-1,1],[0,0]]]};
+const crossB={type:'Polygon',coordinates:[[[0,4],[4,0],[5,1],[1,5],[0,4]]]};assert.equal(hit(crossA,crossB),true);
+assert.throws(()=>hit({type:'Point',coordinates:[0,0]},square(0,0)),/geometry/);
+console.log('PASS: intersection, containment, disjoint polygons, boundaries, holes, crossing edges, multipolygons and invalid geometry.');

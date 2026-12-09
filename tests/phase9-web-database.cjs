@@ -174,6 +174,22 @@ const id = n => `f9000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
     assert.equal(await label(), null);
     await db.exec("reset role");
     console.log("Chamber sponsorship eligibility, district moves, retained coverage, rename, removal and permissions passed.");
+    // Apply the new migration to the real receiving stack, after all existing regressions.
+    const taxonomyMigration=fs.readdirSync('supabase/migrations').find(f=>f.endsWith('_master_content_taxonomy_cms.sql'));
+    await db.exec(fs.readFileSync('supabase/migrations/'+taxonomyMigration,'utf8'));
+    const catalog=JSON.parse(fs.readFileSync('lib/content-taxonomy-v1.json','utf8'));
+    const selectTerm=(dimension,name)=>catalog.terms.find(t=>t.dimension===dimension&&t.name===name);
+    const metadata={version:1,dimensions:{news_category:{state:'known',terms:[selectTerm('news_category','Education')]},geography:{state:'known',terms:[selectTerm('geography','Union Community School District')]}},details:{contact_information:'EDITORIAL ONLY'}};
+    const classified={...base,request_id:id(803),source_id:id(802),revision:1,payload:{...base.payload,cms_article_id:null,story_id:id(800),copy_version_id:id(801),slug:'taxonomy-integration',status:'published',published_at:'2026-12-01T12:00:00Z',content_taxonomy:metadata}};
+    const classifiedReceipt=await send(classified);
+    const projected=(await db.query('select * from stories where id=$1',[classifiedReceipt.cms_article_id])).rows[0];
+    assert.equal(projected.content_taxonomy.dimensions.news_category.terms[0].name,'Education');
+    assert.equal(projected.content_taxonomy.details.contact_information,undefined);
+    assert.equal((await send(classified)).cms_article_id,classifiedReceipt.cms_article_id,'Replay retains stable identity');
+    const malformed={...classified,request_id:id(804),revision:2,payload:{...classified.payload,title:'Must roll back',content_taxonomy:{...metadata,dimensions:{bad_dimension:{state:'unknown',terms:[]}}}}};
+    await assert.rejects(()=>send(malformed));
+    assert.equal((await db.query('select title from stories where id=$1',[projected.id])).rows[0].title,projected.title,'Metadata failure rolls back article changes');
+    console.log('Master taxonomy real publication integration, privacy, replay, and atomic rollback passed.');
     console.log("Phase 9 PostgreSQL Web/Homepage/Daily/Alert identity, retry, atomic dependency rollback, DST, overlap, stale revisions and permissions passed.");
   } finally { await db.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

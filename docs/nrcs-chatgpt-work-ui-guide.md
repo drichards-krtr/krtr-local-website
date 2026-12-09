@@ -1,365 +1,238 @@
-# KRTR NRCS UI Guide for ChatGPT Work Agents
+# KRTR NRCS UI Guide for AI Workers
 
-This guide describes how to use the current KRTR Newsroom Computer System (NRCS) user interface to draft and edit Stories, Events, Program Editions/Rundowns, and graphics. It is an operating guide for an authenticated ChatGPT Work agent, not authorization to publish or remove content.
+UI reference updated December 8, 2026.
 
-## 1. Operating Rules
+## Sign in and navigate
 
-1. Use only the district named in the assignment. Do not change a record's district to make it visible or selectable.
-2. Treat **drafting** and **publishing** as separate actions. A Producer can complete assigned editorial work without repeated approval, but cannot schedule or publish Web/Social outputs.
-3. Do not archive, delete, or remove records. The Producer role intentionally does not expose those destructive actions.
-4. Do not alter Programs, Templates, Taxonomy, Event Classes, Schools, Users, or district configuration unless the assignment specifically calls for administrative work.
-5. NRCS forms do not generally autosave. Use the relevant **Save** button and wait for the green success message or updated version number before leaving a page.
-6. A page refresh after a save is normal. A success message confirms the NRCS save. For an Event, also inspect the separate CMS delivery result.
-7. Do not retry a save merely because the page refreshed. First check for the success message and verify the saved values.
-8. Preserve supplied wording, attribution, dates, times, locations, and links. Do not invent missing facts.
-9. Report errors exactly as displayed, including the page, record title, operation, and error text.
+1. Open the NRCS login page (`/login`).
+2. Choose **Continue with Google**, or enter **Email** and **Password** and choose **Sign in with email**.
+3. If the authenticator screen appears, select the authenticator, enter its six-digit **Authenticator code**, and choose **Verify authenticator**.
+4. Use the left sidebar to open a section. The header displays the signed-in email, role, and active district. Use **Sign out** to end the session.
 
-## 2. Access and Roles
+**Account Security** opens authenticator settings. **Set up authenticator** displays a QR code and a manual setup key; **Verify and enable authenticator** completes enrollment. An existing verified session can add a backup authenticator. The UI does not issue recovery codes and does not allow removal of the last verified authenticator.
 
-Sign in at the production NRCS login page with the credentials provided for the assignment.
+Navigation, records, status choices, and editing controls depend on the account's permissions and district access. Role names alone do not describe all available controls. Some features also depend on deployment configuration.
 
-The account must be active and assigned to the required district.
-
-| Work | Minimum role |
+| Sidebar section | Navigation and controls |
 | --- | --- |
-| Create or edit the agent's own Stories and Events | Contributor |
-| Create or edit district Stories and Events assigned to the agent | Producer |
-| Draft Web/Social outputs without publishing | Producer |
-| Create or edit Editions and Rundowns | Producer |
-| Create Story or Edition/Rundown graphics | Producer |
-| Manage Programs and Templates; schedule/publish outputs | Editor |
-| Manage other users or destructive maintenance tools | Admin |
+| Dashboard | Open linked newsroom records and summary sections. |
+| Assignment Desk | Filter entries, expand **Submit a pitch**, and use **Add entry**. Assignment editing opens **Update Assignment**; use **Search** and **Save Assignment Change** in that dialog. |
+| Radar | Filter entries, expand **Add Radar entry**, or open an entry's linked record. **Create Assignment Desk entry** converts a Radar entry into a desk entry. |
+| Stories | Search, filter, open, and create Stories. |
+| Homepage & Alerts | Open homepage placement and alert controls. |
+| Official Alerts | Open the separate Official Alerts portal, when enabled. |
+| Programs | Open Programs, Templates, Editions, and Rundowns. |
+| Events | Search, filter, open, create, and duplicate Events. |
+| Graphics | Open the Generic, Sports, and Weather generators. |
+| Follow-Ups | Open and update Follow-Ups. |
+| Global Search | Search across available records and open results; also shows recently opened and recently updated records. |
+| Story/Tips Intake | Open incoming Story/tip records. |
+| Admin | Expand to see available CMS Deliveries, classification, metadata, taxonomy, sponsorship, user, and media tools. |
+
+## Filters, forms, and save feedback
+
+- Use the page's **District** selector and other filters, then choose **Apply**, **Filter**, or **Search**, according to the displayed button. District selection scopes the list or form; different pages can have their own selector.
+- To locate a Story, open **Stories**, enter text in **Search stories**, set lifecycle and district filters, and choose **Apply**. Open a result by its title. **Global Search** provides an alternative entry point.
+- Forms have separate save controls. Saving one Story tab or copy stream does not save another. Use the section's named save button.
+- Wait for **Saving…** to finish and read the success or error message. Some forms refresh or navigate after saving. Copy saves also update **Current version**.
+- If confirmation times out, reload and inspect the saved values or version before retrying. A refreshed page alone does not indicate failure.
+- Output editors can prompt before leaving with unsaved changes. Cancel that prompt to return to the form and save.
+- NRCS save feedback and CMS delivery feedback describe separate operations. The delivery panel identifies the saved revision and its CMS state.
 
-The intended role for an autonomous Work agent is **Producer**. A Producer can work across district editorial records and production Rundowns, but cannot administer Programs/Templates, publish Web/Social outputs, archive Editions or Events, or delete Rundown items. Contributor visibility remains intentionally restricted to owned work and otherwise-visible published/active content.
+## Stories
 
-## 3. NRCS Concepts
+### Create and open
 
-### District
+1. Open **Stories** and choose **New Story**.
+2. Set **District**, **Lifecycle**, and title in the creation form.
+3. Choose **Create Story** to open the new record.
 
-Stories, Events, Programs, Editions, Rundowns, and editorial placements belong to a district. Confirm the district selector before creating a record. `DLPC` is a normal current district, not a universal fallback that should be applied to every assignment.
+Story lifecycle choices are `idea`, `reporting`, `ready`, `active`, `dormant`, and `closed`. Lifecycle and Web publication status are separate fields.
+
+### Story tabs
 
-### Story lifecycle versus publication
+| Tab | How to use it |
+| --- | --- |
+| Overview | Edit district, lifecycle, title, and category; choose **Save Overview**. |
+| Facts | Edit internal notes; choose **Save Notes**. Facts are separate from the article body. |
+| Copy | Edit the independent Web, Rundown, and Social copy streams. |
+| Production | Select an upcoming Edition and attach the current saved Rundown Copy version. This tab appears when available to the account. |
+| Workflow | Create/update Follow-Ups and set or change Story wake times. |
+| Web Output | Follow **Edit Web & Social Outputs** to the output editor. |
+| Tags | Select a tag and choose **Add Tag**; attached tags have **Remove** controls. |
+| Review Flags | Read open flags; **Resolve** changes a flag's state. A highlighted tab with `!` and a count indicates open flags. |
+| Sources | Add source records and upload private supporting documents. |
+| Assets | Attach images, graphics, and videos; open **Create Graphic**. |
+| Links | Search for and select related Events and Stories. |
 
-A Story lifecycle describes newsroom progress:
+The Story also has a **Content classification** form with its own **Save classification** button, separate from the tab save controls.
 
-- `idea`
-- `reporting`
-- `ready`
-- `active`
-- `dormant`
-- `closed`
+### Copy editors and versions
 
-Lifecycle is not the same as Web publication status. Web and Social publication instructions are managed separately under **Web Output**.
+1. Open **Copy**.
+2. Locate **Web Copy**, **Rundown Copy**, or **Social Copy**.
+3. Edit that stream's Headline and rich-text body.
+4. The **Information changed** checkbox records whether the save changes underlying information.
+5. Choose **Save New [stream name] Version** and check **Current version**.
 
-### Story content areas
+Each save creates a new immutable copy version. An existing Rundown item or output can reference an exact earlier version; saving new copy does not automatically replace that reference.
 
-- **Overview**: district, lifecycle, title, and category.
-- **Facts**: internal facts and reporting notes. This is not the public article body.
-- **Copy**: separate Web, Rundown, and Social copy streams.
-- **Production**: attach an exact Rundown Copy version to an Edition. Editor only.
-- **Workflow**: follow-ups and future-wake handling.
-- **Web Output**: Web and Social delivery instructions and selected media.
-- **Tags**: canonical NRCS tags.
-- **Review Flags**: unresolved warnings that need review. A yellow tab with `!` and a count means flags are open.
-- **Sources**: source records and private supporting documents.
-- **Assets**: Cloudinary images/graphics, Mux videos, and other Story assets.
-- **Links**: related Events and Stories.
+The rich-text toolbar includes Normal text, Heading 1, Heading 2, Bold, Italic, Link, numbered lists, bullet lists, and blockquotes. To insert a link, select its visible text, choose **Link**, and enter the URL. NRCS sanitizes saved HTML.
 
-### Copy versions
+### Sources, documents, and media
 
-Saving copy creates a new immutable version. A Rundown Story item points to one exact Rundown Copy version; later copy saves do not silently replace the version already in a Rundown.
+- In **Sources**, fill the source fields and choose **Add Source**. In the document upload form, select an associated source and file, then choose **Upload Document**. The upload control is disabled until a source is associated. Documents appear under **Private Source Documents**.
+- In **Assets**, use the Cloudinary picker/uploader for images and graphics. Select or upload through the control and inspect the attached asset preview.
+- Use the Mux uploader for a new video or **Mux Library** for an existing accessible video. Processing videos can be listed before they are selectable. Use **Refresh Status** to update processing information; selection requires `ready` status.
+- **Create Graphic** opens the generator with the Story attachment context.
+- In **Links**, use the Event and related Story search pickers to select records.
 
-### Rich text
+## Content classifications
 
-The editor supports Normal text, Heading 1, Heading 2, Bold, Italic, Link, numbered lists, bullet lists, and blockquotes. Select visible link text before using **Link**, then enter the actual URL. Saved HTML is sanitized by NRCS.
+Stories and Events have a structured **Content classification** panel in addition to legacy category/classification fields and Tags.
 
-## 4. Draft a New Story
+1. Locate the dimension, such as News category, Event category, Geography, Sport, or Audience.
+2. Choose **Add** or **Edit** to open its controls.
+3. Use the selector to choose a classification. Large lists also have **Find a classification**.
+4. Multi-select dimensions display removable chips. Choose a chip's `×` to remove it. **Clear** resets the dimension; **Unknown** and **Not applicable** appear where supported.
+5. Choose **Done** to collapse the dimension controls. This does not save the record.
+6. Save with **Save classification** on a Story, or the Event form's save button.
 
-1. Open **Stories** in the sidebar.
-2. Select the required district in the list filters and apply it if necessary.
-3. Choose **New Story**.
-4. Confirm **District**.
-5. Leave **Lifecycle** as `idea` unless the assignment specifies another lifecycle.
-6. Enter the canonical Story title.
-7. Choose **Create Story**.
-8. Wait for the Story page and the green saved confirmation.
+The panel shows context-dependent dimensions as the category or applicability settings change. For School Athletics Events, Sport and Event activity are separate controls; **Show all activity types** expands the activity list.
 
-The new Story is created with initial Web, Rundown, and Social copy versions. Continue through the tabs below.
+Expandable sections contain advanced classifications, applicability/school scope overrides, admission/registration/contextual details, and accessibility assessments. Accessibility entries have a state selector and verification notes.
 
-### Overview
+**Use these suggestions** fills missing classification fields in the form. Suggested organization defaults also fill the form; neither control saves it. Unavailable retained terms are marked in the selector. Required-field messages and optional review notes appear below the fields.
 
-1. Confirm district and title.
-2. Select a Category if one is applicable. Do not force a category when none fits.
-3. Set the requested lifecycle.
-4. Choose **Save Overview** and verify the success message.
+## Events
 
-### Facts
+### Create or edit
 
-Enter internal reporting notes, verified facts, attribution details, unanswered questions, and other material that should inform copy but is not itself the public article. Choose **Save Notes**.
+1. Open **Events**, select list filters, and open an Event or choose **New Event**.
+2. Use the form's **District** and **Status** controls.
+3. Enter **Title**, **Start**, and **End** using the date/time fields.
+4. Enter location information. Type at least two characters in **Location Name** to search. Selecting a result fills its associated location fields; inspect the resulting Location Name, Address, City, State, and ZIP.
+5. The legacy **Classification** selector accepts one classification or **None**. Structured **Content classification** has additional independent dimensions.
+6. Use the Cloudinary **Event Image** control to upload/select an image and display its preview.
+7. Edit **Details** in the rich-text editor and **Internal Notes** in the notes field. Internal Notes remain in NRCS and are not sent to CMS.
+8. Submit with the form's create/save button; existing Events use **Save Event**. **Cancel** returns to the Event list.
+9. Read the NRCS save result and the separate CMS delivery result.
 
-Do not use Facts as a substitute for Web Copy.
+Drafts can be incomplete. The form identifies title, start time, location name, address, city, state, and ZIP as publication requirements.
 
-### Copy
+### Status and duplication controls
 
-The page contains three independent editors:
+Available status options depend on permissions and the record's existing state:
 
-- **Web Copy** for the public article.
-- **Rundown Copy** for presenter/script use.
-- **Social Copy** for social output.
+| Status | UI behavior |
+| --- | --- |
+| Draft | Stores a draft. |
+| Published | Sets or restores the normal published Event state. |
+| Cancelled | Keeps a public cancellation notice through the scheduled end time, with a red `CANCELLED: ` title. |
+| Postponed - No New Date/Time | Retains the original schedule while displaying the postponed state. |
+| Rescheduled | Uses the new schedule entered in Start/End. |
+| Archived | Sets the archived state. |
 
-For each requested stream:
+**Duplicate** in the Event list opens an editable new Draft containing copied fields. Change the copied fields and submit to save the new Event. Event repetition uses duplication rather than a recurrence editor.
 
-1. Enter or revise its Headline.
-2. Enter the body in the rich-text editor.
-3. Check **Information changed** only when the underlying reported information changed, not for ordinary wording or formatting edits.
-4. Choose **Save New [stream name] Version**.
-5. Verify that **Current version** increments.
+## Web and Social outputs
 
-Saving one stream does not save the other streams.
+Open a Story's **Web Output** tab, then **Edit Web & Social Outputs**.
 
-### Sources and documents
+### Web Output
 
-Use **Sources** for people, organizations, records, or other reporting sources. After a source is associated with the Story, select it in the document-upload area and upload the supporting document. Source documents are private reporting material; do not expose them as public Story assets.
+1. Select **Exact Copy Version**.
+2. Set the available **Publication Instruction**: Draft, Scheduled, Published, or Unpublished. The choices and editability depend on permissions and saved output state.
+3. Edit Slug, Scheduled At, Published At, Tease, SEO Title, and SEO Description. Date fields display their timezone.
+4. Use **Choose Hero Image** and **Use as Hero** to select/attach a hero. This updates the editor; save the Web Output to persist the hero selection. **Clear Hero Image** clears the selection.
+5. Select **Article Media** with checkboxes and reorder with the arrow buttons. The hero stays first. Select **Primary Video** separately; unready media is disabled.
+6. Choose **Preview Selected Copy** to inspect the selected version and media. Use the image arrows for multiple images; **Close** or Escape dismisses the preview.
+7. Choose **Save Web Output**.
 
-### Assets
+### Social Outputs
 
-Use the **Assets** tab for public media:
+Select an existing output in **Select social output**, or choose **New Social Output**. Select its copy version, destination, available publication instruction, dates, and media, then choose **Save Social Output**. Switching outputs can display a prompt that unsaved changes will be discarded. **Copy Selected Social Text** copies the selected version's plain text to the clipboard.
 
-- Use the Cloudinary library/uploader to select or upload images. Do not paste a manual Cloudinary URL.
-- Use the Mux uploader for a new video.
-- Use the Mux Library picker for an existing accessible video. A contributor is limited to the contributor's own uploads.
-- A Mux video can be visible before it is ready, but it cannot be selected until processing reaches `ready`.
-- Use **Create Graphic** to open a graphics generator already scoped to this Story. A graphic saved from that route is stored in Cloudinary and attached to the Story.
+### CMS delivery panel
 
-After adding media, verify that it appears in the attached asset list with the expected preview and title.
+Where shown, the panel displays saved revision, delivery state, errors, and CMS receipt information. **Queue CMS Delivery** sends a saved revision; **Retry CMS Delivery** retries a failed delivery. **Check CMS Status** refreshes a received Web output's confirmation. Delivery controls are disabled while there are unsaved changes or a save is in progress.
 
-### Tags and links
+Read the full confirmation label: receipt can be non-public, superseded, or have no current public projection. CMS receipt and public visibility are different states.
 
-Use canonical Tags already present in NRCS. Link related Events and Stories with the search pickers. Do not create duplicate taxonomy merely to satisfy a task.
+## Programs, Editions, and Rundowns
 
-### Review flags
+### Create a Rundown
 
-Open flags require editorial attention. Do not resolve a flag merely to clear the warning. Resolve it only after performing the requested review and only when the assignment authorizes that action.
+1. Open **Programs** and select the district.
+2. Locate the Program and choose **Create Rundown from Template**.
+3. Enter an Edition Title, or leave it empty for the generated Program/date title.
+4. Select the Template and **Live** or **Recorded** mode.
+5. Enter the required **Scheduled Air Date/Time** in the displayed timezone and the Recording Date/Time when used.
+6. Choose **Create Rundown** to open the copied template items.
 
-### Web and Social outputs
+Template edits affect future Rundowns; they do not rewrite existing Rundowns. Program and Template editing controls depend on account access.
 
-Open **Web Output**, then **Edit Web & Social Outputs**, only when the assignment includes output preparation or publication. Select the intended saved copy version and media. Publication/delivery is a separate editorial action; drafting copy alone does not require it.
+### Edition settings and items
 
-## 5. Edit an Existing Story
+- Edit Title, Status, Mode, Scheduled Air Date/Time, and Recording Date/Time under **Edition Settings**, then choose **Save Edition**. Status choices include draft, ready, recorded, aired, and archived, subject to available controls.
+- Under **Add Story**, choose **Search Stories To Add**, search/select a Story, and select its saved Rundown Copy version. Selection immediately adds that exact version. A Story needs saved Rundown Copy and must match the Edition district to be available.
+- The Story's **Production** tab provides another attachment route when visible: select the upcoming Edition and attach the saved Rundown Copy version.
+- Under **Add Segment, Script, or Note**, select Type, enter Title and Body, set Segment Kind for segment items, and choose **Add Item**.
+- Use **Up** and **Down** to reorder. Edit an item's fields or **Checked in rundown** state and choose **Save Item**.
+- Story items retain their pinned copy version. New Story copy versions are separate from the version already attached.
+- **Carry To Tomorrow** carries the pinned version. **Carry With New Copy Version** creates a new version for the carried item. **Remove Item**, when visible, removes the item from the Rundown.
 
-1. Open **Stories**.
-2. Apply the correct district and lifecycle filters.
-3. Search for the Story by title.
-4. Open the record and confirm the title and district before editing.
-5. Change only the requested tabs.
-6. Save each changed section separately and verify every success message or version increment.
+### Prompter view
 
-If a requested Story is not visible, stop and report the problem. Do not recreate it. The cause may be district scope, role visibility, lifecycle, or ownership.
+The continuous script is available through **Prompter View** and omits Production Notes. Older Edition links using script mode redirect to the Prompter.
 
-## 6. Create or Edit an Event
+**Prompter View** opens the presentation display in a new tab. Return to the Edition in the original tab to edit the Rundown. Scroll within the text area. Use **Text size** to adjust from 20 to 120 pixels, and **Flip horizontally** or **Flip vertically** to mirror the text. These controls change the display rather than the saved copy.
 
-### Create an Event
+## Follow-Ups and Story wakes
 
-1. Open **Events**.
-2. Confirm the district.
-3. Choose **New Event**.
-4. Set **Status** to `Draft` unless publication is explicitly authorized.
-5. Enter the title.
-6. Enter Start and, when known, End date/time.
-7. Enter Location Name, Address, City, State, and ZIP.
-8. Select one Classification when applicable, or leave it as **None**.
-9. Use the Cloudinary Event Image control to upload or select an image. Verify the image preview.
-10. Enter Details in the rich-text editor.
-11. Enter newsroom-only information in **Internal Notes**. Notes remain in NRCS and are never sent to CMS or displayed publicly.
-12. Choose **Save Event**.
-13. Verify both the NRCS save confirmation and the CMS delivery result shown after save.
+In a Story's **Workflow** tab, fill **New Follow-Up**, including its required **Due Date** and optional **Due Time** and opening note, and choose **Create Follow-Up**. Existing Follow-Ups have **Update** and a timestamped-note field with **Add Note**. The **Follow-Ups** sidebar provides a separate list entry point.
 
-Drafts may be incomplete. Publishing requires title, start time, location name, address, city, state, and ZIP.
+Under **Story Wake**, use the wake date/time and reason fields with **Set Wake**. Existing wakes have **Snooze Tomorrow**, **3 Days**, **1 Week**, **Custom Snooze**, **Activate**, and **Close** controls. These controls update the stored wake/workflow state.
 
-Event Classification is mutually exclusive and may be a district-managed Sport, Extracurricular Activity, or Other Event Type. Disabled classifications remain on existing Events but cannot be selected for a new Event.
+## Graphics
 
-### Edit an Event
+### Open and save
 
-1. Open **Events** and apply district/status filters.
-2. Open the correct Event and verify title, date, and district.
-3. Make the requested changes.
-4. Choose **Save Event**.
-5. Verify the NRCS confirmation and CMS delivery result.
+- Story attachment: open **Assets** and choose **Create Graphic**.
+- Edition attachment: use **Create Graphic** under **Edition Graphics** in the Rundown.
+- Standalone asset: open **Graphics** in the sidebar. This route has no Story or Edition attachment context.
 
-### Duplicate an Event
+Switch among **Generic**, **Sports**, and **Weather**. The page displays district and attachment context.
 
-Use **Duplicate** from the Event list only when requested. Duplication copies the Event into an editable new Draft. Review every copied field, especially dates and times, before saving or publishing.
+**Download PNG** exports a local file. To store the graphic in NRCS, enter **Asset Title**, Category, and Tags below the generator, then choose the outer **Save to Cloudinary** button. Wait for `Saving to Cloudinary and NRCS...` to finish. A successful save displays confirmation and an image preview; context-linked graphics also appear in the Story or Edition assets. **Retry Save** retries an upload after rendering succeeds but upload fails.
 
-Do not use recurrence. NRCS intentionally uses Event duplication instead of recurring-event logic.
-
-### Event image rule
-
-Always use the Cloudinary control. Do not type or paste an image URL. Confirm that a submitted or selected image appears in the preview before reporting the Event complete.
-
-## 7. Create and Edit Program Rundowns
-
-This workflow requires the Producer role or higher.
-
-### Create a Rundown from a Template
-
-1. Open **Programs**.
-2. Confirm the district.
-3. Locate the correct Program and Template.
-4. Choose **Create Rundown from Template**.
-5. Enter an Edition Title, or leave it empty to use the generated Program/date title.
-6. Confirm the selected Template.
-7. Select **Live** or **Recorded**.
-8. Enter the mandatory **Scheduled Air Date/Time** in the displayed district timezone.
-9. Enter **Recording Date/Time** when applicable.
-10. Choose **Create Rundown**.
-11. Verify the success message and inspect the copied template items.
-
-Only Editors/Admins manage Programs and Templates. Template edits affect future Rundowns only and do not rewrite an already-created Rundown.
-
-### Edition settings
-
-In the Rundown editor, verify or update:
-
-- Title
-- Status: `draft`, `ready`, `recorded`, `aired`, or `archived`
-- Mode: `live` or `recorded`
-- Scheduled Air Date/Time
-- Recording Date/Time, when applicable
-
-Choose **Save Edition** and verify the success message. Unless instructed otherwise, keep a newly drafted Edition at `draft`.
-
-### Add a Story from the Rundown
-
-1. Ensure the Story already has saved Rundown Copy.
-2. In the Edition, find **Add Story**.
-3. Choose **Search Stories To Add**.
-4. Enter at least two characters to search, or use the initial results.
-5. Select the correct Story and copy version. Selection immediately adds that exact version to the Rundown.
-6. Verify that the Story item appears in the Rundown list.
-
-If the Story does not appear, return to the Story's **Copy** tab and save a Rundown Copy version. Also confirm that the Story and Edition belong to the same district.
-
-### Add a Story from the Story page
-
-Editors can also open the Story's **Production** tab, choose an upcoming Edition, and attach the current Rundown Copy version. Save Rundown Copy first. Verify the item in the destination Edition afterward.
-
-### Add manual items
-
-Under **Add Segment, Script, or Note**:
-
-1. Select an item Type: Segment Item, Script Item, or Production Note.
-2. Enter the Title.
-3. For Segment Items, select a Segment Kind when applicable: Intro, News, Events, Weather, Sports Scores, Upcoming Sports, Break, or Outro.
-4. Enter Body content.
-5. Choose **Add Item**.
-6. Verify that the item appears in the Rundown.
-
-Production Notes are excluded from the continuous Script View.
-
-### Edit and order Rundown items
-
-- Use **Up** and **Down** to place items in the intended running order.
-- Use **Save Item** after editing an item's title, body, Segment Kind, or checked state.
-- **Checked in rundown** is a production state; do not change it unless asked.
-- A Story item's copy body is pinned to its selected version. Edit the Story's Rundown Copy and deliberately add/use a new version when updated text is required.
-- **Carry To Tomorrow** keeps the same pinned copy version.
-- **Carry With New Copy Version** creates a new copy version for the carried item.
-- **Remove Item** is destructive and is not available to a Producer.
-
-### Script View
-
-Use **Script View** to inspect the continuous script. It excludes Production Notes. Return with **Edit Rundown**. This is currently an inspection view inside NRCS; no automatic scrolling should be assumed.
-
-## 8. Create Graphics
-
-NRCS provides Generic, Sports, and Weather generators. The preferred entry point is the related Story or Edition so the saved graphic is attached automatically.
-
-### Open with the correct context
-
-- Story: open **Assets** and choose **Create Graphic**.
-- Edition: open the Rundown and choose **Create Graphic** under **Edition Graphics**.
-- The standalone **Graphics** sidebar page creates a district asset but has no Story or Edition attachment context.
-
-At the top of Graphics, switch among **Generic**, **Sports**, and **Weather**. Confirm the district and the context label before saving.
-
-The generator preview has a **Download PNG** control. That downloads a file only. To store and attach the current graphic in NRCS, complete the metadata below the generator and choose the outer **Save to Cloudinary** button.
-
-### Generic generator
+### Generic
 
 1. Select Color Mode: Default, Alert, or Breaking.
-2. Enter optional Kicker/category, Headline, and Body.
-3. Choose whether to reserve photo space for later composition.
+2. Enter Kicker/category, Headline, and Body.
+3. Toggle reserved photo space and Transparent background as needed for the selected output.
 4. Select Canvas size: Vertical 1080 x 1920, Horizontal 1920 x 1080, or KRTR Panel 1080 x 1160.
-5. Use Transparent background only when required.
-6. The photo guide is preview-only and is not exported.
-7. Review the preview for clipped or undersized text.
+5. Inspect the preview. The photo guide is preview-only and is not exported.
 
-### Weather generator
+### Weather
 
-1. For Today, select the weather icon and enter High, Heading, and Short description.
-2. For Tonight, select the weather icon and enter Low, Heading, and Short description.
-3. Select Canvas size.
-4. Enter the Top title.
-5. Use Transparent background only when required.
-6. Review the preview. Weather icons require network access to load.
+1. For Today, select an icon and enter High, Heading, and Short description.
+2. For Tonight, select an icon and enter Low, Heading, and Short description.
+3. Select Canvas size, Top title, and transparency.
+4. Inspect the preview. Weather icons require network access to load.
 
-### Sports generator
+### Sports
 
-1. Select **Upcoming** or **Past / Final**.
-2. Select Sport.
-3. Select Event type: Game / Match / Dual or Meet / Invitational / Tournament.
-4. Enter Date, Time when applicable, Location, and optional Event name.
-5. Select the Primary school.
-6. For head-to-head events, select Opponent and Home/VS or Away/AT.
-7. For multi-school events, optionally select the Host school and enter the opponent/field label.
-8. For Past / Final, enter scores and outcome label, or the result/finish and optional highlight for a multi-school event.
-9. Select Canvas size and transparency.
-10. Verify school identities, mascots, opponent, score, and home/away wording in the preview.
+1. Select **Upcoming** or **Past / Final**, Sport, and Event type.
+2. Enter Date, Time, Location, and optional Event name.
+3. Select Primary school.
+4. For head-to-head events, select Opponent and Home/VS or Away/AT.
+5. For multi-school events, use Host school and the opponent/field label.
+6. Past / Final exposes score/outcome fields or multi-school result/finish and highlight fields.
+7. Select Canvas size and transparency, then inspect the preview before saving.
 
-### Save a generated graphic
+## Official Alerts and administrative screens
 
-1. Below the generator, enter an **Asset Title**.
-2. Select a Category when appropriate.
-3. Search for and select applicable Tags.
-4. Choose **Save to Cloudinary**.
-5. Wait for the `Saving to Cloudinary and NRCS...` status to finish.
-6. Verify the green success message and saved image preview.
-7. Return to the Story or Rundown and verify that the graphic appears in its asset section.
+**Official Alerts**, when enabled, opens a separate portal. AI accounts display **AI account · read-only**. Use **Select an alert**, **Load older alerts**, and available history/resource controls to inspect records. Editing and publication forms are absent for read-only accounts.
 
-If rendering succeeds but upload fails, use **Retry Save**. Do not repeatedly create new assets for the same graphic.
-
-## 9. Final Verification Checklist
-
-Before reporting a drafting task complete, verify:
-
-- Correct district and correct record; no accidental duplicate was created.
-- Requested status/lifecycle was used, with no unrequested publication or archive action.
-- Every edited form shows a successful save.
-- Story: Facts and public Copy are in the correct tabs.
-- Story: each requested copy stream has the expected current version.
-- Event: date/time, location, classification, image preview, and CMS delivery result are correct.
-- Rundown: mode, air time, status, item order, and exact Story copy versions are correct.
-- Graphic: correct generator, dimensions, content, school identity, metadata, and attachment are visible.
-- No unresolved error banner was ignored.
-
-## 10. Completion Report
-
-Use this concise format when returning work to the requester:
-
-```text
-Completed:
-- [record type and title]
-- District: [district]
-- Status/lifecycle: [value]
-- Saved sections/versions: [details]
-- Assets/graphics: [details]
-- Rundown/Edition: [details, if applicable]
-
-Not changed:
-- [publication, archive, flags, or other intentionally untouched areas]
-
-Issues requiring review:
-- [exact error or ambiguity, or "None"]
-```
-
-Do not report publication, CMS delivery, media attachment, or a save as successful unless the UI visibly confirmed it.
+Expand **Admin** to access the screens visible to the account. **CMS Deliveries** provides delivery inspection. **Master Classifications**, **Metadata Quality**, **Taxonomy**, and **Taxonomy Review** open their respective classification and metadata screens. **Users** opens user records and available permission settings. A missing navigation item or disabled control can reflect account permissions, district scope, record state, or a disabled feature.
