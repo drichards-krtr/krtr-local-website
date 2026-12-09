@@ -45,3 +45,20 @@ quotes (two Draft, two Accepted, two Withdrawn) and two signed agreements. None
 was archived or modified for verification. Anonymous archive execution and direct
 authenticated quote updates remain denied. Advisor review showed only the expected
 new authenticated, internally authorized archival RPC; anonymous exposure is unchanged.
+
+## Connected release
+
+Application code was pushed in 11aca05171478e12a47ce98e5b09237b5aac75e7.
+Its deployment exposed an existing shallow-history problem in Sales' ignore command:
+the previous deployed commit was absent from Vercel's checkout. Follow-up commit
+489df6bd1fef43891f296b74421a5c1b371ceb15 replaces the fragile diff command with a
+dependency-free check that fetches a missing base when possible and requests a build
+when history cannot be proven, instead of failing the deployment. Its isolated Git
+test passes for unrelated NRCS commits, relevant Sales commits and missing history.
+
+Sales deployment dpl_Feu4vDcVtVk7Cuiz3FHEmudZDQTb reached READY and is assigned
+to sales.krtrlocal.tv. Main/CMS and NRCS builds for that commit were CANCELED by
+their app-specific guards. Deployed quote/archive-filter/customer routes redirect
+unsigned requests to login; no application error/fatal entries appeared in the
+deployment's release-time runtime-log scan. Existing production records were not
+archived or signed for testing. Signed-in visual acceptance remains a user check.
