@@ -27,10 +27,15 @@ export function signCloudinaryParameters(parameters: Record<string, string>, sec
 function cloudinaryText(value: string) {
   return value.trim().replace(/[|=]/g, " ").replace(/\s+/g, " ").slice(0, 240);
 }
-export async function uploadGeneratedImage(file: Blob, publicId: string, title?: string, originalFilename?: string) {
+export function cloudinaryTaxonomyTags(district: string, categoryId: string | null, tagIds: string[]) {
+  return [...(categoryId ? [`nrcs-category-${district}-${categoryId}`] : []), ...[...new Set(tagIds)].map((id) => `nrcs-tag-${id}`)];
+}
+
+export async function uploadGeneratedImage(file: Blob, publicId: string, title?: string, originalFilename?: string, tags: string[] = []) {
   const { cloudName, apiKey, apiSecret } = getCloudinaryCredentials();
   const cleanTitle = title ? cloudinaryText(title) : "";
   const parameters: Record<string, string> = { public_id: publicId, timestamp: String(Math.floor(Date.now() / 1000)), overwrite: "false" };
+  if (tags.length) parameters.tags = tags.join(",");
   if (cleanTitle) {
     parameters.context = `title=${cleanTitle}|caption=${cleanTitle}`;
     parameters.display_name = cleanTitle;

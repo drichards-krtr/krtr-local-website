@@ -66,7 +66,7 @@ export default function NrcsGraphicBuilder({ builder, documentHtml, context, cat
       if(context.storyId) query.set("story",context.storyId);
       if(context.editionId) query.set("edition",context.editionId);
       if(context.itemId) query.set("item",context.itemId);
-      return <Link key={kind} aria-current={builder === kind ? "page" : undefined} href={`/graphics?${query}`} className={`border-b-2 px-2 py-2 text-sm font-semibold capitalize ${builder === kind ? "border-neutral-900" : "border-transparent text-neutral-500"}`}>{kind}</Link>;
+      return <Link key={kind} aria-current={builder === kind ? "page" : undefined} href={`/graphics/builders?${query}`} className={`border-b-2 px-2 py-2 text-sm font-semibold capitalize ${builder === kind ? "border-neutral-900" : "border-transparent text-neutral-500"}`}>{kind}</Link>;
     })}</nav>
     {context.storyId && <Link href={`/stories/${context.storyId}?district=${context.districtKey}&tab=assets`} className="text-sm underline">Back to Story</Link>}
     {context.editionId && <Link href={`/editions/${context.editionId}`} className="text-sm underline">Back to Rundown</Link>}</div>
