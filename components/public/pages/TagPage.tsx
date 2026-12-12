@@ -11,6 +11,7 @@ import {
 } from "@/lib/tags";
 import { findPublicTag } from "@/lib/publicTaxonomy";
 import { storyListSize } from "@/lib/storyListSize";
+import { navigationStoryFilter } from "@/lib/navigationStoryFilter";
 
 
 type Story = {
@@ -63,7 +64,7 @@ export default async function TagPage({ params, districtKey, storyCount }: { par
     .eq("district_key", districtKey)
     .eq("status", "published")
     .or(publishVisibilityFilter)
-    .overlaps("tags", tagFilters)
+    .or(navigationStoryFilter(tagFilters))
     .order("published_at", { ascending: false })
     .order("id")
     .limit(count + 1);
