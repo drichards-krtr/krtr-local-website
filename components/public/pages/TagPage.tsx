@@ -75,7 +75,9 @@ export default async function TagPage({ params, districtKey, storyCount }: { par
   }
 
   const stories = (data || []) as Story[];
-  const childTags = isTopLevelTag(districtKey, slug)
+  const childTags = districtKey === "dlpc" && (slug === districtUcsdTag || isDistrictSchoolChildTag)
+    ? []
+    : isTopLevelTag(districtKey, slug)
     ? getChildTags(districtKey, slug)
     : isDistrictSchoolChildTag
       ? getChildTags(districtKey, districtUcsdTag)
