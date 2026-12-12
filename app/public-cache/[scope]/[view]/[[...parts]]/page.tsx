@@ -42,7 +42,7 @@ async function resolve(params: Promise<RouteParams>) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { view, districtKey, origin, parts } = await resolve(params);
+  const { scope, view, districtKey, origin, parts } = await resolve(params);
   if (informationViews.has(view)) {
     const page = await getSitePage(districtKey, view as SitePageSlug);
     return buildPageMetadata({ districtKey, origin, title: page?.title, description: markdownToDescription(page?.body_markdown), path: `/${view}` });
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const daily = await getPublishedDailyBySlug(districtKey, parts[0]);
     return buildPageMetadata({ districtKey, origin, title: daily?.title || "Not found", path: `/${parts[0]}`, type: "article", image: daily?.image_url || (daily?.mux_playback_id ? `https://image.mux.com/${daily.mux_playback_id}/thumbnail.jpg?time=0` : null) });
   }
-  return buildPageMetadata({ districtKey, origin, title: titles[view], path: view === "home" ? "/" : view === "tag" ? `/tags/${parts[0]}` : `/${view}` });
+  return buildPageMetadata({ districtKey, origin, title: titles[view], path: view === "home" ? "/" : view === "tag" ? `/tags/${parts[0]}` : `/${view}`, image: view === "home" && scope === "global" ? "/social/krtr-local-square.png" : undefined });
 }
 
 export default async function CachedPublicPage({ params }: Props) {
