@@ -29,6 +29,7 @@ export default function MuxPlayer({ playbackId, poster, orientation = "vertical"
         />
         {React.createElement("mux-player", {
           ...muxProps,
+          className: "public-video-player",
           style: {
             ...muxProps.style,
             width: "100%",
@@ -44,14 +45,13 @@ export default function MuxPlayer({ playbackId, poster, orientation = "vertical"
         src="https://cdn.jsdelivr.net/npm/@mux/mux-player@2/dist/mux-player.js"
         strategy="afterInteractive"
       />
-      <div className="w-full lg:aspect-[9/16] lg:w-[min(100%,36dvh)]">
+      <div className="public-video-portrait w-full">
         {React.createElement("mux-player", {
           ...muxProps,
-          className: "lg:block lg:h-full",
+          className: "public-video-player",
           style: {
             ...muxProps.style,
             width: "100%",
-            maxHeight: "72vh",
           },
         })}
       </div>

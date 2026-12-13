@@ -2,6 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
+.public-video-portrait > .public-video-player {
+  max-height: 72vh;
+}
+
+@media (min-width: 768px), (hover: hover) and (pointer: fine) {
+  .public-video-portrait {
+    width: min(100%, 36dvh);
+    aspect-ratio: 9 / 16;
+  }
+
+  .public-video-player,
+  .public-video-portrait > .public-video-player {
+    display: block;
+    max-height: 64dvh;
+    --media-object-fit: contain;
+  }
+
+  .public-video-portrait > .public-video-player {
+    height: 100%;
+  }
+}
+
 :root {
   --max: 1100px;
   --gap: 24px;
