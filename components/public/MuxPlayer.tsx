@@ -44,9 +44,10 @@ export default function MuxPlayer({ playbackId, poster, orientation = "vertical"
         src="https://cdn.jsdelivr.net/npm/@mux/mux-player@2/dist/mux-player.js"
         strategy="afterInteractive"
       />
-      <div className="w-full lg:w-[min(100%,calc(72vh*9/16))]">
+      <div className="w-full lg:aspect-[9/16] lg:w-[min(100%,36dvh)]">
         {React.createElement("mux-player", {
           ...muxProps,
+          className: "lg:block lg:h-full",
           style: {
             ...muxProps.style,
             width: "100%",
