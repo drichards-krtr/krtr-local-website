@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 
 type Props = {
@@ -9,35 +9,32 @@ type Props = {
   orientation?: "vertical" | "horizontal";
 };
 
-export default function MuxPlayer({ playbackId, poster, orientation = "vertical" }: Props) {
-  const muxProps = {
-    "stream-type": "on-demand",
-    "playback-id": playbackId,
-    poster: poster || undefined,
-    "thumbnail-time": "0",
-    "prefer-playback": "mse",
-    "accent-color": "#d71e1f",
-    style: { borderRadius: "8px", overflow: "hidden" },
-  };
+type MuxElement = HTMLElement & { videoWidth?: number; videoHeight?: number };
 
-  if (orientation === "horizontal") {
-    return (
-      <div className="videoWrap">
-        <Script
-          src="https://cdn.jsdelivr.net/npm/@mux/mux-player@2/dist/mux-player.js"
-          strategy="afterInteractive"
-        />
-        {React.createElement("mux-player", {
-          ...muxProps,
-          className: "public-video-player",
-          style: {
-            ...muxProps.style,
-            width: "100%",
-          },
-        })}
-      </div>
-    );
-  }
+export default function MuxPlayer(props: Props) {
+  return <Video key={props.playbackId} {...props} />;
+}
+
+function Video({ playbackId, poster, orientation = "vertical" }: Props) {
+  const player = useRef<MuxElement>(null);
+  const [nativeRatio, setNativeRatio] = useState<number>();
+  const ratio = nativeRatio ?? (orientation === "vertical" ? 9 / 16 : 16 / 9);
+
+  useEffect(() => {
+    const element = player.current;
+    if (!element) return;
+    const readDimensions = () => {
+      const { videoWidth, videoHeight } = element;
+      if (videoWidth && videoHeight) setNativeRatio(videoWidth / videoHeight);
+    };
+    element.addEventListener("loadedmetadata", readDimensions);
+    element.addEventListener("resize", readDimensions);
+    readDimensions();
+    return () => {
+      element.removeEventListener("loadedmetadata", readDimensions);
+      element.removeEventListener("resize", readDimensions);
+    };
+  }, []);
 
   return (
     <div className="mb-4 flex justify-center">
@@ -45,14 +42,18 @@ export default function MuxPlayer({ playbackId, poster, orientation = "vertical"
         src="https://cdn.jsdelivr.net/npm/@mux/mux-player@2/dist/mux-player.js"
         strategy="afterInteractive"
       />
-      <div className="public-video-portrait w-full">
+      <div className={`public-video-frame${ratio < 1 ? " public-video-portrait" : ""}`}
+        style={{ "--video-ratio": ratio } as React.CSSProperties}>
         {React.createElement("mux-player", {
-          ...muxProps,
+          ref: player,
+          "stream-type": "on-demand",
+          "playback-id": playbackId,
+          poster: ratio >= 1 ? poster || undefined : undefined,
+          preload: "metadata",
+          "thumbnail-time": "0",
+          "prefer-playback": "mse",
+          "accent-color": "#d71e1f",
           className: "public-video-player",
-          style: {
-            ...muxProps.style,
-            width: "100%",
-          },
         })}
       </div>
     </div>
