@@ -1,0 +1,81 @@
+My KRTR Local — Prelaunch Verification Without Iowa Registration
+December 6, 2026
+
+LIVE WEBHOOK VERIFICATION — PASSED
+Observed Stripe-origin product.updated event evt_1UjihWDBmIbBFtiPCwyHtZvz at
+the dedicated live destination we_1Uji36DBmIbBFtiPTJE4tX8h. Stripe Dashboard
+shows Delivered, HTTP 200, response received true. Original attempt took 371 ms.
+Manual resend also shows HTTP 200 and Resent manually / Delivered.
+Test method: temporarily added product.updated to the destination, added a private
+diagnostic metadata tag to the inactive membership product, observed delivery,
+restored the exact original 11 billing event subscriptions, then removed the tag.
+Product remained inactive, approved tax code unchanged, original metadata restored.
+The independent KRTR Sales endpoint was not changed.
+This resolves the prior Stripe-origin TRANSPORT verification exception. It proves
+Stripe can reach the deployed endpoint and its real signatures are accepted.
+It is not a live financial lifecycle test: product updates are intentionally ignored
+by the membership gateway. No fake invoice, subscription, charge, customer,
+entitlement or membership billing job was created. Supported billing-event durable
+processing, retries and deduplication remain covered by isolated/Sandbox acceptance.
+
+PRODUCTION CONFIGURATION AND SECURITY — PASSED
+Dedicated restricted live key, webhook signing secret and repair secret are
+sensitive Vercel Production-only variables. MYKRTR_LIVE_CHECKOUT_ENABLED=false;
+MYKRTR_LIVE_BILLING_ENABLED=true enables only reconciliation/webhook runtime.
+Actual authenticated production repair: HTTP 200, processed 0, errors 0, 597 ms
+for this empty-account run. Unauthenticated repair and membership crons: 401.
+Unauthenticated billing API: 404. Account, billing and terms pages: 200.
+Missing/invalid signatures and signed sandbox-event rejection were verified in the
+preceding setup checks. No secret values were written into this report.
+Live product and price are inactive. Price is USD 500/month, exclusive of tax.
+Portal policy verified: cancel at period end, no proration/refund, no plan changes,
+address/name and payment-method updates available, invoice history available,
+shareable login page disabled. Terms/privacy/return URLs match the website.
+Production live billing accounts/events: 0. No review, overdue, stale or unsettled
+billing state. Pending membership jobs and billing notices: 0.
+Live account/invoice/event and notice tables: RLS enabled, no anon/member SELECT.
+Sender my@krtrlocal.tv; reply hello@krtrlocal.tv; postal address configured.
+No participant or billing test email was sent by these checks.
+
+DELIVERY BOUNDARIES, RECOVERY AND NOTICES — PASSED
+Reran isolated live-launch, billing-route, membership integration, schedule, pilot
+transition, billing lifecycle, authentication-notice and cancellation-notice tests.
+All passed. Coverage includes strict account/environment ownership, consent/CSRF,
+no premature activation, storage-failure retry, leases and duplicate-event handling,
+uncertain-creation recovery, seven-day grace and payment recovery, stale-provider
+fail-closed access, final-submission gate recheck, immutable retries, unsubscribe
+and suppression, January-only digests, daily/Friday weekly 5 a.m. Central including
+CST/CDT, and no duplicate paid/pilot follow-up editions.
+Existing Sandbox inbox/3DS recovery acceptance remains valid; no live-charge claim.
+Expiring-card Sandbox delivery limitation remains the publisher-accepted nonblocking
+exception; ACH remains inapplicable. No previously accepted exception was reopened.
+Source cron configuration remains /api/mykrtr/cron every five minutes. Supabase
+cron is not the scheduler for membership. Function console-log search returned no
+entries; this is not evidence of a failed or successful scheduled invocation.
+
+CAPACITY REVIEW — BASELINE PASSED; COHORT CHECK REMAINS
+Production contains one account record, zero registered pilot volunteers and zero
+live billing accounts. Current empty reconciliation is healthy. Isolated storage
+exercise drained 100 synthetic due accounts in four batches of at most 30 (86 ms
+local storage time) and verified non-overlapping five-event claims against a
+25-event queue. No synthetic data was inserted into production.
+This exercise does not measure real Stripe/network or email provider throughput.
+The worker has an 18-second billing budget in the five-minute membership cron,
+claims five lifecycle events and selects at most 30 due accounts per run; account
+freshness is refreshed after 15 minutes and fails closed after 20. These are bounded
+workers, not an unlimited-throughput guarantee. Recheck actual processing time,
+backlog and freshness against the enrolled January cohort before public launch;
+increase capacity if required. No arbitrary safe subscriber count is asserted.
+
+REMAINING LAUNCH ITEMS
+1. Iowa registration and confirmed effective date; configure the matching Stripe
+   registration, verify representative Iowa tax calculations and address changes.
+2. Actual-cohort reconciliation/delivery throughput check during the January pilot
+   and a fresh final status check immediately before public activation.
+3. Explicit publisher authorization, then controlled product/price, checkout and
+   paid-delivery activation for the approved launch date. Recheck after activation.
+No new functional blocker was discovered in checks feasible without tax/paid users.
+All database launch/readiness gates remain false; checkout_open=false.
+January pilot authorization and schedule are unchanged. Live payments and public
+checkout remain disabled. No application code, deployment, Git push, tax registration,
+customer subscription or charge was created by this verification work.

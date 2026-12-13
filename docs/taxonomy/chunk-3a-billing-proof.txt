@@ -1,0 +1,143 @@
+MY KRTR LOCAL — CHUNK 3A SANDBOX BILLING PROOF
+Completed December 5, 2026
+Closed by publisher: accepted, including small-proration carry-forward.
+
+RESULT
+Billing feasibility proof completed in KRTR Local, LLC sandbox only.
+The approved trial, calendar-month proration, renewal and cancellation model is
+supported. One collection-timing edge case is documented below for acceptance.
+This is not a production checkout or application billing integration.
+
+ISOLATION
+Account: acct_1Uh9AzD86i6c27zL (sandbox; all objects livemode=false).
+CLI authorization was confirmed sandbox-only. Stable API used for the selected
+hosted-setup flow and follow-up proofs: 2026-11-18.endive. Initial connector-created
+fixtures used the connector's 2026-09-30.preview schema; the autumn scenario and
+hosted setup/subscription path were created and verified on the stable API.
+Product: prod_VkwlWpPkCEZ9qk.
+Monthly USD $5 price: price_1UjQsQD86i6c27zLIqXx3OzW.
+Synthetic customers/test cards only. No real volunteer payment details or email.
+One synthetic non-deliverable example.invalid email was entered in hosted setup.
+No live Stripe write, live key installation, application deployment, production
+database change, participant email or paid public checkout was performed.
+The separately authorized January pilot email configuration was not changed.
+
+SELECTED APPROACH FOR CHUNK 3B
+1. Verified member sees an exact quote and recurring-payment disclosure in the
+   public My KRTR Local account UI.
+2. Server creates Stripe-hosted Checkout in setup mode for the mapped Customer.
+   Currency is USD; eligible methods are configured in Stripe, not hardcoded in
+   payment_method_types. Card details are entered only on Stripe's hosted form.
+3. Verified setup completion and succeeded SetupIntent supply the saved payment
+   method. Server idempotently creates the Billing subscription with flexible mode,
+   $5 monthly price, explicit trial_end or trial_period_days, explicit first-of-month
+   billing_cycle_anchor, and create_prorations behavior.
+4. Signed lifecycle/invoice events drive canonical access in Chunk 3B. Checkout
+   success navigation is never an entitlement grant. Setup mode creates no
+   subscription automatically; the subscription is a separate server operation.
+5. Customer Portal manages payment methods, invoice history and period-end cancel.
+
+The generic single-step subscription Checkout flow does not meet the exact
+trial-plus-anchor requirement. Setup mode plus Billing APIs was actually exercised.
+Do not use trial_settings.end_behavior.billing_cycle_anchor=unchanged with a trial
+created via trial_period_days/trial_end: Stripe rejected that combination. It is
+unnecessary for this flow; explicit original anchor was preserved in the clock tests.
+Do not pass setup_intent_data.usage into Checkout: Stripe rejects that field. Setup
+mode handles payment-method setup; verify its SetupIntent result instead.
+
+TEST RESULTS (invoice totals and collected amounts verified, amounts USD)
+Scenario                         First invoice after free access     Renewal
+Midmonth Jan 15 -> Jan 22         $1.57, collected                     $5.00 Feb 1
+Jan 31 -> Feb 7                  $3.88, collected                     $5.00 Mar 1
+Trial ends exactly Feb 1         $5.00 full month; no duplicate        First on Feb 1
+Leap-year Feb 22 -> Feb 29        $0.17 deferred to balance            $5.17 Mar 1
+Spring DST Mar 6 -> Mar 13        $3.02, collected                     $5.00 Apr 1
+One minute before month end      $0.00 after cent rounding            $5.00 Feb 1
+Pilot grace Feb 1 -> Feb 7        $3.93, collected for Feb 7–28         $5.00 Mar 1
+Autumn Oct 30 -> Nov 6            $4.13, collected                     $5.00 Dec 1
+
+Seven-day trials were exactly 604800 elapsed seconds; pilot remainder was six days
+because February 1–6 preserves the already approved complimentary access.
+All initial free-period invoices were zero. No seven-day trial was extended to the
+next month just to align billing. No exact-first duplicate proration was generated.
+Autumn invoice preview was $4.13 and matched the finalized $4.13 payment/period.
+Stripe calculates proration from timestamps and rounds to cents; do not implement
+an independent rounded daily-rate approximation in the customer-facing quote.
+
+TIME ZONES
+Proofs used first-of-month anchors at 06:00 UTC, which remains on the 1st in Central
+time (midnight CST or 1 a.m. CDT). Billing need not happen at digest time. These tests
+prove first-of-month billing, not automatic preservation of midnight Central across
+DST. Display actual Central timestamps accurately. A constant midnight-Central
+renewal hour would require separate tested scheduling behavior; it was not approved
+as a requirement and is not silently assumed. Daily digests remain 5 a.m. Central.
+
+CANCELLATION
+- Cancel during trial: status stayed trialing until the exact trial end, then
+  canceled; total collected $0; no new paid invoice.
+- Cancel after prorated payment: $2.10 remained paid through March 1; cancellation
+  retained that coverage, then canceled; no renewal charge or refund/credit invoice.
+  Application delivery gating against these dates belongs to Chunk 3B/3E.
+- Hosted setup test subscription was marked cancel-at-period-end after proof to
+  prevent unattended real-time sandbox renewals. Clock fixtures remain frozen.
+
+HOSTED SETUP AND ABANDONMENT
+Hosted browser form visibly identified the sandbox. Test card setup succeeded;
+Checkout session was complete and SetupIntent succeeded. Its saved payment method
+created a trialing seven-day subscription on the stable API. No app entitlement
+was granted and no live payment occurred.
+Separate abandoned setup session was expired: zero subscriptions for that customer.
+Application-level retry/duplicate-checkout protection still belongs to Chunk 3B.
+
+PORTAL COMPATIBILITY
+Sandbox configuration bpc_1UjR39D86i6c27zLd8Ux8E1l enables invoice history, payment
+method updates and at-period-end cancellation. Creating a portal session for a
+flexible subscription succeeded. Full account ownership enforcement, actual portal
+actions and webhook synchronization remain Chunk 3B/3C acceptance, not claimed here.
+
+DOCUMENTED COLLECTION EDGE CASE
+Stripe will not immediately collect a USD amount below its minimum charge. In the
+leap-year test, a 17-cent proration invoice became paid with zero collected and a
+17-cent debit carried forward. The next $5 invoice collected $5.17, clearing the
+balance. A one-minute proration rounded to zero and collected nothing extra.
+
+Recommended treatment: preserve Stripe's calculated amount and carry-forward,
+disclose it clearly, and retain access for a legitimately settled zero-due invoice.
+Do not start failed-payment grace merely because amount_paid is zero. Do not raise
+the prorated price to 50 cents or silently waive an amount without publisher policy.
+This is an exception to the literal promise of an immediate prorated charge; record
+publisher acceptance before final billing copy/production. Also define treatment of
+a carried debit if a subscriber cancels before the next invoice in Chunk 3B.
+
+CHUNK 3A ACCEPTANCE MATRIX
+A1 Seven-day trial/proration/$5 renewal: passed, subject to small-balance behavior.
+A2 Month-end/exact-first/February/leap/DST/rounding boundaries: passed.
+A3 Preview/final invoice agreement: passed in autumn test.
+A4 Trial and paid-period cancellation: passed at Stripe level.
+A5 Hosted setup/abandoned session/portal compatibility: passed at Stripe level.
+A6 Sandbox/live separation: passed; no My KRTR Local live checkout configured.
+
+NEXT CHUNK HANDOFF
+Chunk 3B must implement owner mappings, idempotent setup/subscription creation,
+durable verified webhook processing, invoice/access state, cancellation, seven-day
+failed-payment grace, reconciliation, abuse/repeat-trial protection and audit.
+Do not equate subscription active or invoice paid with collected cash: zero invoices,
+customer-balance deferrals and pending invoice finalization need distinct handling.
+Finalization/payment can lag the billing boundary; grace/access rules must account
+for legitimate pending collection without granting unlimited paid access.
+Tax remains unverified and is a live-launch gate. No tax calculation was enabled
+for this isolated arithmetic proof; no tax-exemption conclusion has been drawn.
+
+EVIDENCE
+Companion JSON includes safe object IDs, invoice totals/statuses, coverage timestamps
+and amounts collected. No keys, client secrets or signed hosted invoice URLs exported.
+Raw sandbox snapshots are retained locally under work/stripe-3a. Test clocks expire
+automatically; exported evidence is the durable record rather than a promise that
+these clock IDs remain available indefinitely.
+
+REFERENCES
+https://docs.stripe.com/billing/subscriptions/billing-cycle
+https://docs.stripe.com/payments/checkout/save-and-reuse
+https://docs.stripe.com/billing/subscriptions/trials/free-trials
+https://docs.stripe.com/billing/customer/balance
+https://docs.stripe.com/billing/testing/test-clocks

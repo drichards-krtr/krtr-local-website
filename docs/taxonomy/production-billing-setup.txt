@@ -1,0 +1,65 @@
+My KRTR Local — Production Credentials and Webhook Setup
+December 6, 2026 — credentials installed; public launch held
+
+PRODUCTION RESTRICTED KEY
+Created dedicated key: My KRTR Local — production membership billing.
+Stored directly as MYKRTR_STRIPE_LIVE_KEY, sensitive, Production only, in CMS
+Vercel project prj_vi6qnxnYxZIPfDdo0AR0FinX8fNh. No credential file committed.
+Read: Accounts, Products, Prices, Setup Intents, Payment Intents, Invoices
+(includes invoice payments and invoice previews), Tax Settings/Registrations.
+Write: Customers, Checkout Sessions, Subscriptions, Customer Portal.
+All other scopes None. No payouts, transfers, refunds or key administration.
+Existing KRTR Sales key and webhook left unchanged.
+
+LIVE WEBHOOK
+Endpoint we_1Uji36DBmIbBFtiPTJE4tX8h on acct_1Uh9saDBmIbBFtiP.
+https://www.krtrlocal.tv/api/mykrtr/billing/live-webhook
+API version 2026-11-18.endive; account-only, not Connect; 11 supported billing events.
+Separate signing secret installed as MYKRTR_STRIPE_LIVE_WEBHOOK_SECRET,
+sensitive and Production only. Dedicated billing repair secret installed likewise.
+MYKRTR_LIVE_BILLING_ENABLED=true enables webhook and reconciliation runtime.
+MYKRTR_LIVE_CHECKOUT_ENABLED=false preserves the separate sales hold.
+
+VERIFIED ON ACTUAL PRODUCTION HOST
+Valid HMAC-signed live transport probe: 200, received true.
+Missing signature: 400. Tampered payload: 400. Signed sandbox event: 400.
+Probe deliberately used an unsupported diagnostic event: no fake invoice,
+subscription, customer, entitlement or durable billing job was created.
+Authenticated billing repair cron using the restricted key: 200,
+processed 0, errors 0. This exercises real account/catalog validation.
+Deployment dpl_5PpuLNEC7yBMrqGiWpGEqDiY1z41 reached READY, preserving the
+concurrent deployment source rather than replacing unrelated changes.
+A subsequent concurrent deployment dpl_6H3FJZRCSNgzGcQuAjavpJfnaEeT is READY
+and owns www.krtrlocal.tv; the above production checks passed on that host.
+No application code change or Git push was needed for this configuration work.
+
+REMAINING VERIFICATION EXCEPTION
+Stripe-origin live delivery has not yet been observed. The dedicated destination
+currently shows zero deliveries; no existing supported membership billing event
+exists. Dashboard exposes no resend action for the available account events, the
+connector does not expose event resend, and CLI authorization is sandbox-only.
+The signed probe verifies deployed signature/environment handling and transport,
+not Stripe-initiated delivery or durable lifecycle processing. Sandbox lifecycle,
+retry and deduplication acceptance remains documented separately.
+Before public launch, verify a Stripe-origin event delivery and its reconciliation;
+if necessary authorize live CLI access for a harmless existing-event transport test.
+Do not create a charge or customer subscription solely to manufacture this test.
+
+HOLDS VERIFIED
+mykrtr_launch_report(): tax, notices, delivery, resources and authorized gates false.
+mykrtr_checkout_open() false. Live billing accounts 0; event/account review,
+overdue events, stale accounts and unsettled access all 0.
+Product and price remain inactive; no live sale, payment, subscription or participant
+email was created. January pilot and its existing authorized schedule are unchanged.
+Iowa registration/effective date still required before Stripe Tax registration and
+collection verification. No tax registration was added. Public launch still requires
+explicit publisher authorization and final activation checks.
+Chunk 3E remains closed; this is separately tracked launch activation preparation.
+
+STRIPE-ORIGIN DELIVERY EXCEPTION RESOLVED — DECEMBER 6, 2026
+Supersedes REMAINING VERIFICATION EXCEPTION above. Actual Stripe-origin event
+evt_1UjihWDBmIbBFtiPCwyHtZvz and its manual resend both show Delivered / HTTP 200.
+Temporary product.updated subscription and diagnostic product tag were restored.
+No charge, subscription or live billing account was created. See
+prelaunch-verification.txt for precise transport proof, passing readiness checks,
+capacity limits and the remaining tax/cohort/activation items.

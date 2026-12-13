@@ -1,0 +1,52 @@
+My KRTR Local — Delivery-channel planning requirement
+Recorded December 5, 2026, following publisher closure of Chunk 1.
+Historical planning record. Subsequently authorized Chunk 2 implementation is documented in chunk-2-implementation.txt.
+
+Finding
+The existing NRCS/CMS separation, canonical identities, complete structured taxonomy,
+published-content projections, Next.js application and Supabase foundation can be
+reused for email, personalized website experiences and a future mobile application.
+The initial feasibility report is email-focused and is not, by itself, a complete
+multi-channel implementation specification. Its older pilot sequencing and annual
+billing suggestions are superseded by later publisher decisions.
+
+Requirements to incorporate before Chunk 2 implementation
+1. Shared membership identity independent of email address, delivery provider and
+   billing-provider customer IDs. Reuse that identity on website and future app.
+   Keep public member signup separate from CMS/NRCS staff permissions.
+2. Separate membership entitlements, billing state, shared content interests and
+   per-channel delivery preferences. Email unsubscribe/bounce suppression must not
+   silently cancel membership or disable website/app access. Define account-wide
+   actions separately and clearly.
+3. One deterministic content-selection service over eligible public CMS projections.
+   Reuse canonical taxonomy IDs, source IDs and revisions; preserve publication,
+   geography, audience and All ages semantics. No NRCS private editorial fields.
+4. A documented, versioned JSON interface for member profile, preferences, authorized
+   membership state, selected content and relevant event changes. Validate ownership
+   and eligibility server-side; never place privileged keys in browser/mobile clients.
+   Website server functions may wrap the same domain logic; mobile must not require
+   copying that logic into a separate backend.
+5. Structured content selection precedes rendering. Email HTML/plain text, website
+   cards and future mobile screens are independent presentations of shared results.
+   Define dates/timezones, stable item links and version handling explicitly.
+6. Use durable change identity/revisions and channel-specific delivery jobs/receipts.
+   Keep email-specific deduplication and read/delivery history from hiding items in
+   website or mobile feeds. Membership content remains current even after email send.
+7. Keep channel integrations modular. Later mobile UI, deep links, device-token
+   management, push delivery, offline caching and any applicable app-store purchase
+   integration are additive work. Do not build unused mobile systems for the pilot.
+8. Verify shared account/preferences across two clients and matching content IDs for
+   the same selection parameters/as-of time, without sending an email to compute the
+   selection. Test channel-specific opt-out and server authorization boundaries.
+
+Preserved product decisions
+Existing public news, events and Morning Kickstart remain free. Membership monetizes
+personalization/convenience and support for reporting. Monthly-only $5 membership;
+annual billing deferred. Pilot approximately one month after production readiness.
+Pilot delivery choices and event-change requirements were subsequently approved; see chunk-2-implementation.txt.
+
+Practical limit
+This design avoids an anticipated replacement of the editorial pipeline, taxonomy,
+database platform or membership core merely to add a delivery channel. It does not
+eliminate new channel development or future capacity upgrades. Hosting/database
+headroom and mobile distribution/payment requirements must be checked at that stage.

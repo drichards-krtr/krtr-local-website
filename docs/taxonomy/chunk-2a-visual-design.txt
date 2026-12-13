@@ -1,0 +1,90 @@
+My KRTR Local — Chunk 2A visual design review
+December 5, 2026
+
+Status
+Chunk 2 was closed by the publisher. Chunk 2A is open for visual design review.
+These are concrete previews from the proposed application/email components, using
+public published sample stories and events. No production deployment, subscriber
+preference change, new test email or pilot activation was performed in this step.
+Forms in the standalone previews are visual only, not live account workflows.
+
+Design decisions implemented in the proposed source
+Original publisher-supplied logo retained without creative alteration. Navy brand
+header and restrained red divider; spacious white reading area; news before events;
+18px email body text with larger headings and standard Arial/Helvetica fallbacks.
+Story images display up to 520px wide and approximately 280px high; Cloudinary assets
+use a padded canvas so portrait content stays within that size without cropping.
+Event thumbnails display at 88px square, with the text beneath them on small screens.
+Other HTTPS image hosts preserve their natural proportions and need asset-specific
+sizing checks before approval. Images are optional; title/date/location/details links
+remain text. Supplied editorial image alt text is used when available; otherwise
+illustrations duplicating the text have empty alt, never invented descriptions.
+
+Normal, fallback, event-change and sign-in emails share the brand header. Sign-in
+email remains transactional, with no marketing unsubscribe action. Fallback retains
+its prominent amber explanation before content. Cancellation titles stay red;
+postponed/rescheduled titles use their exact approved prefixes and normal text color.
+The same logo/header treatment is proposed for signup, preferences and unsubscribe.
+Unsubscribe retains no scripts/analytics, no-referrer, no-store and restrictive CSP;
+only same-origin images are allowed so the logo cannot leak signed links externally.
+
+Email implementation choices
+Presentation tables, inline critical styling, a 640px Outlook conditional wrapper,
+96-DPI Outlook settings, explicit image widths, no object-fit dependency, no external
+fonts, fluid mobile width, plain-text alternatives and descriptive event links.
+Remote story/event photos use HTTPS. Cloudinary variants use JPEG rather than relying
+on WebP/AVIF support. Layout tables are presentational; headings are ordered; images
+have alt attributes. Text and semantic warning colors pass WCAG AA contrast checks.
+Logo-only or image-only information is avoided. Color is never the sole status cue.
+
+Verified
+TypeScript; shared selection and signing tests; existing membership database tests;
+new email-layout checks for headings, language/direction, table roles, image alt,
+unsafe URL rejection, Outlook fallback, news-first ordering, standard-font layout,
+representative 49-event message size below 100KB, and minimum 4.5:1 text contrast.
+Browser visual review at desktop and 375px phone width; no horizontal overflow;
+loaded story images measured 320x172 on phone, event thumbnails 88x88. Signup,
+preferences, unsubscribe and the fallback notice were inspected. An additional
+images-unavailable preview demonstrates readable text even without graphics.
+
+Limits and remaining acceptance
+Browser responsive previews are not Gmail, Apple Mail or Outlook rendering engines.
+Real desktop/mobile inbox tests (including Outlook Windows), dark-mode behavior,
+200% text scaling and an assistive-technology pass remain required before Chunk 2A
+can close. Compare complete content and links, not pixel-identical rendering.
+Use existing available accounts/devices; no paid testing service was purchased.
+Optimize the supplied 1.29MB source logo into a visually faithful delivery asset
+through the normal asset pipeline before activation, and verify its public HTTPS URL
+without changing the approved artwork. Its original is preserved in this review.
+Longer real inventories must be checked against Gmail's clipping behavior; no content
+will be silently dropped simply to meet a layout-size target.
+
+Next
+Publisher reviews header/logo size, story-image size, event thumbnails, spacing and
+fallback prominence. Apply the approved design and perform live email-client and
+account-flow regression acceptance afterward. Scheduled delivery stays paused until
+pilot activation is separately authorized after readiness.
+
+Compatibility references checked
+https://www.caniemail.com/features/html-table/
+https://www.caniemail.com/features/css-max-width/
+https://www.caniemail.com/features/css-object-fit/
+
+Preferences review revision
+Multi-select interests and community choices now use labeled checkboxes. Daily/weekly
+cadence uses mutually exclusive radio options. Primary news and event type groups
+are visible with their community groups instead of hidden inside optional filters.
+All content mode explicitly explains why individual interest checkboxes are disabled;
+turn it off to customize. Empty community selections mean all available communities,
+and an explicit All available communities checkbox represents that choice.
+Primary categories use the complete approved taxonomy. Optional activity/topic,
+audience and advanced school filters remain collapsed. Selected values remain visible
+when searching a long list. News and event communities are independent; regular event
+matches must satisfy the event community filter before any type matching. The prior
+fallback exception is stated explicitly and preserved.
+Static preview contains sample checked communities and primary types for review.
+Read-only rendered HTML checks and TypeScript passed; selection tests confirm a
+matching event type cannot broaden its selected communities. Live layout remains
+unchanged. Browser automation could not open the local file because its security
+policy does not permit file: URLs; the user-facing HTML is available through the
+ordinary output-file link. No alternative browser route was used to bypass that.

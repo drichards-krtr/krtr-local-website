@@ -1,0 +1,47 @@
+My KRTR Local — Chunk 2A acceptance status, December 5, 2026
+
+Publisher approved the design, including checkbox preferences and primary news/event
+types. Production CMS deployment dpl_J7G1gh66nyh3z1hp2ACSS6FXhQdc is READY. Emails and
+signup/preferences/unsubscribe pages use the approved brand. No NRCS deployment or
+database migration was needed for this design release.
+
+Live preferences save/reload and keyboard controls, labels, 320/375/640px reflow,
+anonymous signup, script-free signed unsubscribe GET and invalid POST rejection,
+news-first edition preview and cancelled title styling were verified. Original
+test-account settings were restored; temporary preview access ended. Optimized
+logo PNG verified: 640x306, 29,772 bytes. Unsupported quality=85 was corrected to 75.
+
+Three direct, labeled design tests went only to the previously authorized publisher
+Gmail address, without enabling scheduled sending or changing member delivery
+history. Provider delivery and Gmail receipt verified; SPF/DKIM/DMARC passed.
+Normal full inventory: 49 events + 5 stories, HTML 79,850 bytes; fallback 20,701 bytes;
+event-change 5,353 bytes. All 43 distinct image URLs returned valid image responses.
+TypeScript, core/layout, membership database, event-state and cache checks passed.
+
+Chunk 2A CLOSED by publisher acceptance on December 5, 2026.
+The publisher explicitly deferred the checks below into the approximately one-month
+trial because not all apps/devices are available. They remain unverified and are
+trial observations to collect where access permits, not pre-pilot closure blockers:
+- Actual Gmail/Apple Mail/Outlook desktop/mobile rendering, dark mode, blocked images
+  and visual clipping/footer checks need the relevant signed-in accounts/devices.
+  The available browser has only the separate Workspace account, not the authorized
+  personal test inbox. Gmail API receipt does not prove its inbox rendering.
+- Actual 200% text zoom was not available through the in-app browser shortcut;
+  narrow viewport reflow does not substitute for that result.
+- Real screen-reader listening verification remains outstanding. Labels, contrast,
+  headings and keyboard success are not a screen-reader pass.
+
+This decision supersedes earlier requirements to complete this matrix before
+Chunk 2A closure. It does not authorize pilot launch, enable delivery, enroll test
+participants or start charging. Prepare pilot participants, dates and onboarding
+next; keep scheduled sending paused until explicit launch authorization.
+
+Global sending stayed false throughout; there are zero active member grants and
+zero queued/claimed/failed/review jobs at final verification. Test account is paused,
+daily, pending, unsubscribed=false. The one-month pilot has not started.
+
+Detailed user-facing evidence and checklist:
+C:/Users/Dan/Documents/Codex/2026-12-04/nam/outputs/My KRTR Local - Chunk 2A deployment and exceptions.txt
+
+Earlier chunk-2a-visual-design.txt and preview notes describe the pre-deployment
+design-review stage. This status supersedes their preview-only deployment statements.

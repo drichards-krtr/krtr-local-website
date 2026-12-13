@@ -1,0 +1,111 @@
+MY KRTR LOCAL — CHUNK 3C ACCOUNT, PRICING AND BILLING
+December 6, 2026
+
+STATUS
+Publisher closed Chunk 3C and authorized Chunk 3D on December 6, 2026.
+Publisher closed Chunk 3B and authorized Chunk 3C. Implementation and the acceptance
+checks below are complete. This is not public-launch authorization. Live My KRTR
+Local payments remain disabled. The authorized January pilot retains its signup
+settings, 5 a.m. Central schedule and January-only digest guards.
+
+CUSTOMER EXPERIENCE
+- /my-krtr/subscribe: $5 monthly plan, no annual plan, seven-day public trial,
+  billing on the first, proration, small-balance carry-forward, cancellation,
+  failed-payment grace, pilot transition and support links.
+- /my-krtr/billing: existing verified sign-in, preferences navigation, exact offer,
+  trial/paid/grace/expired/processing states, recent invoices, Stripe portal/payment
+  updates and two-step cancellation with retained-access date.
+- /my-krtr/terms: planned subscription terms reflecting approved business rules.
+  Pages are private/no-store and noindex until the later public launch.
+- Approved logo, spacious layout, labelled controls, keyboard consent and focus.
+- Normal visitors see paid subscriptions not yet open. Only an explicitly configured
+  sandbox user can reach sandbox billing controls; production configuration is off.
+
+EXPLICIT CONFIRMATION
+Saving a card never automatically starts a subscription. An owned, five-minute
+offer shows the exact first invoice/collection amount, free-period endpoint,
+paid-period endpoint, renewal, balance/credit and carry amount. Stripe previews the
+future paid start, avoiding a misleading zero-dollar trial invoice. Immutable
+creation parameters reserve those dates/amounts for review. Users must select an
+unchecked recurring agreement and confirm the specific offer. Expired, forged or
+changed-balance offers must be refreshed. Retries cannot create another subscription.
+Identity and verified email come from server authentication. Private payment-method
+identifiers and creation parameters are not sent to browsers. Returning expired
+subscribers can start again without overlapping an active subscription.
+
+DATABASE AND DEPLOYMENT
+Migration 20261206125718_mykrtr_billing_confirmation.sql applied to CMS Supabase.
+Adds private quote/confirmation fields and ready-for-review phase; retains leases,
+audit, RLS, service-only functions and sandbox-only mode constraint. No member
+delivery entitlement, consent, editorial metadata or pilot date was changed.
+Production billing ledger remains empty; anon SELECT and authenticated RPC denied.
+No billing keys, worker schedule or activation flags installed.
+Final production deployment dpl_DqHoa4Wjd6yDk8TZShvbdx8BzLRL is READY.
+Synthetic test route excluded: production /my-krtr/billing/test-preview returns 404.
+No Git push or unrelated monorepo deployment. Rollback: redeploy prior CMS release
+dpl_5KNBfVCYasYdpyCUzqcNFe29rzzV with checkout off. Additive private schema can
+remain during rollback; do not drop billing evidence.
+
+ACCEPTANCE EVIDENCE
+- Real Stripe Sandbox setup saved a synthetic 4242 card. Reconciliation left phase
+  ready with zero subscriptions, proving setup/webhook replay cannot subscribe.
+- Final confirmation after a delay produced the exact offered trial start/end and
+  January 1 anchor. Previewed and actual upcoming prorated invoice both $3.01.
+  Repeated confirmation left one subscription. Portal available; cancellation
+  retained the trial endpoint. No real money or participant email.
+- Actual billing component in a labelled synthetic browser harness: unchecked
+  confirmation disabled; keyboard Space selected agreement; confirmation changed
+  to active; cancellation required review/confirmation; grace, expired, processing
+  and assistance states visible. No overflow at 375px and 320px widths.
+- Production browser plan -> billing -> saved preferences worked with the existing
+  publisher session; paid checkout remained unavailable.
+- Production HTTP: plan/billing/terms 200 with noindex and private/no-store; billing
+  API 404; unauthenticated worker 401; disabled webhook 503; test-preview route 404.
+- Automated passes: billing lifecycle/database; API ownership/consent/webhooks;
+  presentation; membership+both billing migrations; content/fallback; email layout;
+  5 a.m. schedule/January guards; trial enrollment and cutoffs. Vercel build passed.
+- Billing tests reject invalid/expired offers and changed balances, preserve retry
+  parameters, prevent automatic setup subscription/repeat trials, and check private
+  ownership, leases, duplicate events, payment recovery and cancellation retention.
+- Local Next type generation passed. Local default typecheck encountered a stale
+  generated development validator referencing the removed temporary preview route.
+  The final check excludes only generated .next/dev artifacts; production route
+  generation/build independently validated the deployed source. No source workaround.
+
+RECEIPTS AND NOTICE OWNERSHIP
+Stripe owns payment receipts/invoice links, failed-payment/authentication reminders
+and paid-trial-ending notices. The application displays immediate setup, confirmation
+and cancellation results plus billing history/support, without a duplicate invoice
+email. Stripe branding, support contact, receipt/reminder settings and actual email
+delivery tests are Chunk 3E activation checks. These emails were not configured or
+sent in this chunk. February 1 pilot thank-you/subscription offer belongs to Chunk 3D
+and must honor consent, opt-outs and suppressions. Daily/weekly editions and event
+updates retain their established controls.
+
+EXCEPTIONS AND LATER LAUNCH GATES
+No functional exception blocks this disabled/sandbox delivery. Production sandbox
+controls are intentionally off. UI requests were mocked; the same gateway and SQL
+confirmation flow used real Stripe Sandbox. This does not claim a full production
+browser-to-live-invoice-to-email test. Invoice finalization vs paid digest timing
+remains an explicit Chunk 3E check, along with live delivery eligibility cutover.
+
+Read-only live merchant check: charges/payouts enabled, details submitted, no due
+requirements. Business-profile support email and URL are absent. Add/verify the
+approved support contact and billing URL during launch setup; no live merchant
+setting changed here. Iowa tax treatment still requires publisher verification.
+Confirm final public terms against that outcome before enabling checkout.
+
+Supabase advisors include intentional service-only RLS without public policies plus
+existing unrelated function-execution and password-protection notices. No billing
+function is publicly executable and no billing table anonymously readable. Existing
+unrelated advisories were not altered by this customer UI work.
+References:
+https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy
+https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable
+https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable
+
+NEXT PLAN CHUNKS (NOT EXECUTED HERE)
+3D: audited pilot-grace transition and February 1 thank-you/subscription offer.
+3E: live-mode extension, webhook/worker setup, notices, paid delivery cutover,
+monitoring/recovery and final checks. Explicit publisher authorization is required
+before enabling public checkout or live My KRTR Local payments.

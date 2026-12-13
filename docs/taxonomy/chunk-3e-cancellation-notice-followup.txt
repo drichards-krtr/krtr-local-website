@@ -1,0 +1,43 @@
+My KRTR Local — Chunk 3E Cancellation, Icon, and Notice Follow-up
+December 6, 2026 — America/Chicago
+
+CANCELLATION DISPLAY AND ACKNOWLEDGMENT
+Implemented and deployed to the existing CMS/website project. Final deployment: dpl_8D3LAggYRsKFcbKAiRB8ohJKC3EK (READY).
+The billing display recognizes a future Stripe cancel_at even when cancel_at_period_end is false. It suppresses the redundant cancellation action. An already-cancelled subscription with retained paid access is also labelled accurately.
+An atomic database trigger captures newly scheduled cancellations from the canonical billing-state commit, including app actions, portal changes, webhook processing and reconciliation. Replays do not enqueue duplicate notices. Undoing and re-cancelling creates a new notice; superseded pending notices are cancelled or flagged for review if already prepared.
+The acknowledgment states the exact current access endpoint in Central time, the no-refund policy, preservation of account/preferences, and outstanding-balance responsibility. It does not promise that unpaid balances disappear or imply immediate loss of retained access.
+Durable processing includes private service-only storage, leases, sandbox recipient allowlisting, suppression checks, immutable payloads, provider idempotency, backoff, bounded retries, manual review after the safe idempotency window, and delivery/bounce/complaint event processing. Transactional billing acknowledgments operate independently of digest pauses. Normal operation submits acknowledgments on the existing membership processing schedule, rather than waiting until the subscription actually ends.
+
+ACTUAL ACKNOWLEDGMENT TEST
+An actual sandbox subscription with actual settled invoice data was cancelled, projected and committed through the canonical SQL workflow in an isolated local Postgres test database. The real notice worker claimed the resulting durable notice; its transport was bridged to the connected Resend sender for this test. No production member or entitlement was inserted or changed.
+Authorized recipient: drichards@krtrlocal.tv.
+Sender: My KRTR Local <my@krtrlocal.tv>. Reply-To: hello@krtrlocal.tv.
+Resend ID: 01a24c0d-8134-7ee8-b4f7-53291cd74547. Provider status: delivered.
+Gmail message: 1a24c0d89847120c, INBOX. SPF, DKIM and DMARC passed.
+The email retained test access through January 6, 2027 at 9:48 AM CST, end time exclusive. Reprocessing accepted zero additional messages.
+The final template changes the small heading from Secure account access to Subscription and billing; that cosmetic heading change was covered by local render checks after the delivered test.
+
+SQUARE ICON
+Prepared My KRTR Local Square Icon.png, 512 x 512, 191,299 bytes (below Stripe's 512 KB limit). Full logo wording is visible with navy padding for circular presentation.
+Prepared with the built-in image tool using the approved logo reference; prompt requested unchanged, uncropped full artwork centered on a square navy canvas, at approximately 76% width with generous circular-mask padding. Output was resized for upload and visually checked. This is a generated adaptation, not a claim of pixel-identical source preservation.
+User upload destination: https://dashboard.stripe.com/acct_1Uh9saDBmIbBFtiP/settings/branding — Icon field. Preserve the existing wide Logo field.
+Live upload is assigned to the publisher and has not been performed by this agent. An attempted sandbox upload did not complete and was discarded without saving.
+File: C:/Users/Dan/Documents/Codex/2026-12-04/nam/outputs/My KRTR Local Square Icon.png
+
+REMAINING STRIPE NOTICE CHECKS
+Already delivered and authenticated: receipt, trial-ending reminder, upcoming renewal, failed-card-payment notice, final-ended cancellation notice.
+Newly delivered and authenticated: application-owned scheduled-cancellation acknowledgment.
+Payment-authentication email: setting enabled, actual invoice.payment_action_required event and requires_action PaymentIntent exercised; email delivery remains unverified in sandbox. No matching email was found on final inbox check.
+Expiring-card reminder: setting enabled; Stripe preview inspected and confirms one-month lead time. A real sandbox saved card was updated to January 2027 expiration and the associated clock advanced to January 1. Clock completed successfully; no reminder email arrived on final inbox check. Actual delivery remains an exception.
+Failed-bank-debit notice: setting enabled, but the sandbox's dynamically available payment methods exclude us_bank_account. A sandbox setup attempt was rejected by Stripe for that reason. No additional payment method was enabled. End-to-end delivery is untested/not currently applicable to the available checkout methods; revisit if ACH is enabled later.
+Stripe documents sandbox support for failed payments, upcoming invoices, trial endings and expiring cards at https://docs.stripe.com/billing/revenue-recovery/customer-emails. Lack of a delivered test is recorded as an exception, not a pass.
+
+VALIDATION AND HOLDS
+Passed: cancellation presentation regression (including the actual prior portal event), durable queue/privacy/replay/undo/retry/expiry tests, billing lifecycle, membership integration, live launch isolation, route ownership/signature checks, email layout/accessibility checks, and scoped TypeScript check.
+Production smoke checks: billing/signup pages 200 and show held checkout; unauthenticated billing API 404; live webhook disabled 503; unauthenticated billing cron 401.
+Database recheck: checkout_open=false; paid launch authorization/delivery/tax/notices/live-resource gates remain false; zero live billing accounts and zero production cancellation notices. No participant billing emails were sent.
+Pilot signup remains open through December 31 Central. Pilot delivery window remains January 1–31, 2027, with the previously approved 5 AM Central schedule unchanged.
+No live payments or public checkout were enabled. Chunk 3E retains the notice-delivery exceptions and the publisher's pending icon upload.
+
+
+PAYMENT AUTHENTICATION RESOLVED — December 6, 2026: application-owned notice delivered and authenticated; its Stripe link completed the actual sandbox 3DS challenge, settled the invoice, and restored paid access without duplicate notices. Deployed dpl_BsDyY5KC3ES2GshjyZvGTLFTgEfE. See chunk-3e-authentication-acceptance.txt. Public-launch holds remain in place.

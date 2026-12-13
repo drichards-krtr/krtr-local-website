@@ -1,0 +1,44 @@
+My KRTR Local — pilot check-in and issue log template
+Copy a daily entry for each January service date. Keep this log restricted.
+
+DAILY CHECK
+Service date (Central):
+Checked at / operator:
+Sending switch / cron and webhook health:
+Registered trial members:
+Expected eligible daily digests:
+Expected eligible weekly digests (Friday only):
+Excluded members and reasons (counts):
+Due members without digest jobs:
+Digest job counts: delivered / accepted / queued / claimed / failed / review /
+  bounced / complained / cancelled:
+Any duplicates or late sends:
+Delivered fallback digest count:
+Change notices: eligible observed cases / submitted / delivered / exceptions:
+New suppressions / opt-out concerns:
+Ordinary/fallback content and link spot-check:
+New volunteer feedback / app-device observations:
+Exceptions, owner, next action and recheck time:
+Reconciled by / final outcome:
+
+ISSUE ENTRY
+Issue ID / received at:
+Participant alias (no email in shared reports):
+Edition service date / digest or change notice:
+Category: delivery / account / relevance / content / rendering / accessibility:
+Severity: critical / high / normal:
+App/device/settings if volunteered:
+Observed behavior / expected behavior:
+Reproduction and restricted evidence reference (no codes/private links):
+Scope / owner / next action:
+Resolution / verification / closed at:
+
+END-OF-PILOT SUMMARY
+Participants registered / participants giving feedback:
+Expected digest opportunities / delivered / late / unresolved / justified exclusions:
+Fallback editions / change notices / suppressions / opt-outs:
+Confirmed privacy, consent or duplicate incidents:
+Apps/devices/accessibility settings observed and remaining coverage gaps:
+Most common benefits / problems / requested improvements:
+Open issues, owner and disposition:
+Publisher decision and next authorization required:

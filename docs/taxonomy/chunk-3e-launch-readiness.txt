@@ -1,0 +1,209 @@
+MY KRTR LOCAL — CHUNK 3E LAUNCH PREPARATION
+December 6, 2026
+
+STATUS — CLOSED BY PUBLISHER, DECEMBER 6, 2026
+Chunk 3E development and acceptance work is closed by explicit publisher instruction.
+Payment-authentication notification and recovery are verified; the square icon upload
+is reported complete by the publisher. The expiring-card sandbox delivery limitation
+is retained as nonblocking; ACH testing is inapplicable to current payment methods.
+Live activation prerequisites remain tracked separately: Iowa tax registration and
+Stripe collection verification; restricted production runtime credentials and a separate
+live webhook; final live-environment/recovery/capacity checks; explicit public-launch
+authorization and controlled activation. Closure does not enable these gates.
+Live payments and public checkout remain disabled. January pilot dates and 5 a.m.
+Central delivery remain unchanged.
+
+PUBLISHER TAX DECISIONS RECORDED THIS TURN
+- The product is taxable; publisher identified Iowa information services rules.
+- Price is $5.00 USD per month PLUS applicable sales tax, not tax-inclusive.
+- KRTR Local is not yet registered to collect Iowa sales tax.
+- Publisher approved Stripe category txcd_10701411, Electronically Delivered
+  Information Services — Personal Use, for the current email subscription.
+- A future paid website/app offering receives its own tax-category review.
+
+PREPARED LIVE STRIPE RESOURCES — NOT ACTIVATED FOR SALES
+Merchant: acct_1Uh9saDBmIbBFtiP.
+Product: prod_mykrtr_local_2027, active FALSE, approved tax category applied.
+Price: price_1UjgjlDBmIbBFtiP5Rnq7UNC, active FALSE, USD 500 cents monthly,
+tax_behavior exclusive; lookup mykrtr_local_usd_monthly_2027. No annual plan.
+Dedicated portal: bpc_1UjgjlDBmIbBFtiPTIyu0dXy. Payment method, name/address and
+invoice history enabled; cancellation at period end without prorated refund; plan
+changes disabled; shareable portal login page disabled. The configuration is active
+as a configuration object, but no app key, customer session or public access exists.
+It is the account's first/default live portal configuration. Runtime pins its ID.
+
+Read-only merchant checks: charges/payouts enabled already, details submitted, no due
+requirements. Support contacts and policy links are now saved in the Dashboard;
+see the verified settings update below.
+Stripe Tax Settings are active, but active Tax Registrations list is empty. No
+registration was added, no origin/default tax settings changed and no live tax
+calculation was purchased. Adding a registration in Stripe must wait until the
+publisher confirms the actual Iowa registration; it does not register the business.
+
+IMPLEMENTED
+- Separate private live accounts/invoices/events/RPCs; sandbox objects and events
+  never authorize real delivery. Live runtime requires a restricted rk_live key,
+  configured account/price/portal IDs and separate webhook signing secret.
+- Gateway verifies environment, $5 monthly USD price, tax-exclusive behavior and
+  exact approved product tax code. Checkout also requires active Iowa tax setup.
+- Saving a card remains separate from subscribing. Live setup collects/persists
+  billing address. Offer shows first subtotal, tax, total, collection amount, dates,
+  balance and renewal. Final confirmation rechecks address, balance and tax total.
+  Changed data/expired offers require review again. Automatic tax is applied to the
+  actual subscription. Future address/rule changes are disclosed, not promised fixed.
+- Updated public plan, terms, recurring consent and February 1 offer to say plus tax.
+  Terms version mykrtr-monthly-2026-12-06-tax. Existing card-only setup cannot imply
+  consent to the new tax terms. No existing live account requires migration today.
+- Live webhook endpoint /api/mykrtr/billing/live-webhook verifies its own signature,
+  rejects sandbox/Connect events, durably queues lifecycle updates and safely retries.
+- Existing five-minute membership cron reconciles live billing before enqueueing;
+  signed webhooks also queue events. A separately authenticated billing repair cron
+  supports live mode. No new timer or third-party automation was installed.
+- Existing subscribers retain payment/cancellation management when new checkout is
+  held. Uncertain creation is held while checkout is paused, requiring reconciliation.
+- A canonical server-side eligibility function combines preserved manual/pilot grants
+  with fresh live billing evidence. A pending member can gain verified subscription
+  access without overwriting their original entitlement/consent. Explicit ended
+  access is respected. Sandbox evidence is excluded. Live projections older than
+  20 minutes fail closed; numeric trial/paid/grace deadlines still expire normally.
+- Digest enqueue AND final submission retain the January window unless the paid
+  launch, tax, notices, resources and paid-delivery gates are all ready after Feb 1.
+  Pilot offers likewise require complete checkout/delivery readiness. Existing pause,
+  unsubscribe, suppression, frequency, immutable payload and deduplication guards stay.
+- CMS membership dashboard adds launch gate/date and billing health counts: stale
+  accounts, account review, event review, overdue events and unsettled access.
+  Authorized staff can reconcile live billing, without enabling checkout.
+
+CURRENT PRODUCTION HOLDS
+paid_launch_authorized FALSE; paid_delivery_enabled FALSE; billing_tax_ready FALSE;
+billing_notices_ready FALSE; billing_live_resources_ready FALSE; pilot_offer_enabled
+FALSE. Earliest launch timestamp February 1, 2027 at 00:00 Central (06:00 UTC).
+Live runtime/checkout flags and live secrets are not installed. Live and sandbox
+application billing ledgers contain zero accounts. No registered pilot volunteers.
+Global January sending and trial signup remain as previously authorized.
+
+MIGRATION / DEPLOYMENT
+Migration 20261206143135_mykrtr_live_launch_gates.sql applied atomically to CMS.
+Live tables have RLS, no anonymous/authenticated table grants; functions service-only.
+Final held deployment dpl_L1XRgCm3qzNtSwQPAJjVHMimREeS is READY. Source package
+uses the exact prior release plus 18 scoped files, not unrelated worktree changes.
+No Git push, new secrets in source, live activation, registration or participant mail.
+
+VALIDATION COMPLETED
+Isolated Postgres and mocked-provider tests: separate ledgers, mode and ownership,
+tax setup, address/tax reconfirmation, no duplicate subscription, launch/date gates,
+private functions, fresh/stale access, explicit ended grants, post-launch once-only
+digest, and a launch hold checked again at final submission. Actual official-alert
+coordination plus billing/pilot migrations are installed together in the live test.
+Signed-route tests verify separate live vs sandbox secrets/events and owner API.
+Existing billing, membership, pilot transition, trial, matching, layout and schedule
+regressions pass. TypeScript and production Next build pass. Security issues check
+complete with no new live-billing/gate findings; existing unrelated warnings unchanged.
+Deployed plan/terms disclose applicable tax and keep launch closed. Billing API 404,
+disabled live webhook 503, unauthenticated repair cron 401. No full live-money,
+provider-tax, live notice-delivery or production-paid digest claim is made.
+
+NEXT ACTIONS / ACTIVATION SEQUENCE
+1. Publisher completes Iowa tax registration and confirms jurisdiction/effective date.
+2. Add ONLY that confirmed registration to Stripe; verify the approved category with
+   representative Iowa addresses and invoice previews. A zero-tax not_collecting
+   result is a failed setup, not successful tax collection. Test applicable local
+   variations and address changes; do not hardcode a guessed statewide flat rate.
+3. Complete Stripe Dashboard support contacts (hello@krtrlocal.tv, billing URL),
+   branding and billing-notice settings. Verify receipts, trial-ending reminders,
+   failed-payment/authentication reminders and cancellation communications. Do not
+   send duplicate app receipts; Resend continues to own editions and pilot follow-up.
+   Dashboard configuration is now saved and verified after fresh navigation. Actual
+   notice delivery, branding and cancellation-message verification remain pending.
+4. Provision a dedicated restricted live runtime key, store it directly as a Vercel
+   Production-sensitive variable; never paste into chat/source. Required resource
+   scopes: account/product/price/tax setup read, customers and Checkout Sessions
+   write, SetupIntent read, subscriptions write, invoice preview/history access,
+   portal configuration read/session creation. Validate restrictions in Sandbox and
+   grant only required permissions. No payouts, refunds or API-key management needed.
+5. Set live account/price/portal IDs, create a separate live signing endpoint and put
+   its secret into a Production-sensitive variable. Verify signature/retry behavior
+   and webhook/worker health while public checkout stays held. Watch event backlog.
+6. Perform final scheduled-boundary/recovery and mail delivery checks. Benchmark
+   reconciliation capacity against actual cohort before relying on the 20-minute
+   freshness threshold. A billing processing failure must show attention, not be
+   masked as a successful edition run. Test recovery sends the still-due edition once.
+7. Present concrete gate/resource/test results for explicit PUBLIC-LAUNCH approval.
+   Only after that approval: activate product/price, complete readiness gates, set
+   runtime/checkout flags and authorize paid delivery/follow-up for the agreed date.
+   No paid flow or offer is opened just because development chunk work is approved.
+
+ROLLBACK AND OPERATING CHECKS
+Emergency: close new checkout first; keep reconciliation, existing subscriber
+billing/cancellation and provider webhooks running. Pause global sending if messages
+must stop. Do not roll back to code unaware of existing live subscriptions, drop
+ledgers, reset provider idempotency, overwrite preferences or remove suppressions.
+Use this release's closed gates while repairing. Closing all readiness/delivery
+gates can stop paid mail, so record the intervention and review unsent jobs before
+resuming. Already-submitted payloads require provider reconciliation, not blind resend.
+Before 5 a.m. Central: dashboard stale/review/backlog counts should be zero; after
+send: inspect accepted/delivered/failure counts and verify a representative normal
+and fallback edition. Publisher remains the daily monitor and feedback reviewer.
+
+SUPPORT CONTACT AND BILLING-NOTICE UPDATE — DECEMBER 6, 2026
+User returned authenticated Stripe control and authorized these settings.
+Saved public support email hello@krtrlocal.tv and support URL
+https://www.krtrlocal.tv/my-krtr/billing; privacy policy
+https://www.krtrlocal.tv/termsprivacy and terms
+https://www.krtrlocal.tv/my-krtr/terms. Existing legal identity, addresses, phone
+and statement descriptor were preserved. Fresh Customer emails page confirms
+customer replies go to hello@krtrlocal.tv. Stripe remains the billing email sender;
+no custom sending domain was added. These are merchant-account-wide settings.
+
+Verified saved after fresh navigation:
+- Trial-ending reminder seven days before trial end.
+- Upcoming-renewal email, with existing seven-day advance setting.
+- Expiring-card, failed-card and failed-bank-debit emails.
+- Stripe-hosted payment method update links and subscription management portal links.
+- Stripe-hosted payment-confirmation/authentication links when required.
+- Successful-payment receipts and refund receipts. Refund receipts do not change
+  the no-refund subscription policy or authorize any refund.
+
+The payment-update migration required Stripe's confirmation to replace legacy mixed
+links with a single Stripe-hosted destination. Confirmed and verified persisted.
+An initially hidden confirmation dialog blocked subsequent controls; resolved.
+No outstanding UI-settings error remains. Unrelated payment methods, 3DS rules,
+retry/status policies, statement descriptor and application seven-day grace unchanged.
+
+Verification limit: settings persistence is verified, actual message generation,
+inbox delivery, rendering and seven-day-trial reminder timing are not yet verified.
+Cancellation communication and branding checks remain in the launch checklist.
+billing_notices_ready remains FALSE pending those checks. No live customer, charge,
+subscription, test notice or participant mail was created by this settings work.
+No application flags, live secrets, price activation or public-launch gates changed.
+My KRTR Local live payments and public checkout remain disabled. January pilot unchanged.
+
+EMAIL ACCEPTANCE FOLLOW-UP — DECEMBER 6, 2026
+Five real sandbox notice types delivered and authenticated in the newly authorized
+business inbox. Logo and approved colors saved to Stripe. Acceptance remains OPEN:
+square email icon required; scheduled cancellation display defect reproduced;
+immediate future-dated cancellation email coverage missing; authentication notice
+delivery unverified. See My KRTR Local - Chunk 3E Email Acceptance.txt for evidence,
+limits and next development work. Earlier untested-notice notes above are superseded
+by this report. No live payments, checkout gates or application source activated.
+
+
+PAYMENT AUTHENTICATION RESOLVED — December 6, 2026: application-owned notice delivered and authenticated; its Stripe link completed the actual sandbox 3DS challenge, settled the invoice, and restored paid access without duplicate notices. Deployed dpl_BsDyY5KC3ES2GshjyZvGTLFTgEfE. See chunk-3e-authentication-acceptance.txt. Public-launch holds remain in place.
+
+PRODUCTION CREDENTIAL UPDATE — DECEMBER 6, 2026
+Supersedes earlier statements that the live key/runtime/secrets are not installed.
+Dedicated restricted runtime key and live webhook signing secret are installed as
+sensitive Production-only Vercel variables. Reconciliation/webhook runtime enabled;
+public checkout remains explicitly disabled and all database launch gates false.
+Actual production reconciliation passes with processed 0/errors 0; signed transport
+probe accepted and unsigned/tampered/sandbox probes rejected. Stripe-origin live
+event delivery remains an explicit unverified exception, not an acceptance claim.
+See production-billing-setup.txt for permissions, deployment evidence and remaining
+activation prerequisites. No live charge, sale, subscription or tax registration.
+
+NON-TAX PRELAUNCH CHECKS — DECEMBER 6, 2026
+Actual Stripe-origin webhook delivery and resend now verified HTTP 200. Production
+security/holds, price/portal policy and isolated recovery/schedule/notice regressions
+pass. See prelaunch-verification.txt. Real-provider throughput against the January
+cohort remains a prelaunch check once participants are enrolled; current cohort zero.
+Tax registration/calculation verification and explicit public launch approval remain.

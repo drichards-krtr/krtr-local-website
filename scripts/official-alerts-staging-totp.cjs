@@ -1,0 +1,7 @@
+const {createHmac}=require('node:crypto');
+module.exports=function totp(secret){
+ let bits='';for(const c of secret.toUpperCase().replace(/=+$/,'')){const n='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c);if(n<0)throw Error('Invalid synthetic TOTP secret');bits+=n.toString(2).padStart(5,'0');}
+ const bytes=[];for(let i=0;i+8<=bits.length;i+=8)bytes.push(parseInt(bits.slice(i,i+8),2));
+ const count=Buffer.alloc(8);count.writeBigUInt64BE(BigInt(Math.floor(Date.now()/30000)));const h=createHmac('sha1',Buffer.from(bytes)).update(count).digest(),offset=h.at(-1)&15;
+ return String((h.readUInt32BE(offset)&0x7fffffff)%1000000).padStart(6,'0');
+};

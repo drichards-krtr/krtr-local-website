@@ -1,0 +1,44 @@
+My KRTR Local — Chunk 3E Payment Authentication Acceptance
+December 6, 2026 — America/Chicago
+
+RESULT
+The payment-authentication notice blocker is resolved. Chunk 3E is ready for closure with the previously documented nonblocking expiring-card sandbox limitation and ACH inapplicability. The publisher reports the square icon has been uploaded.
+
+IMPLEMENTATION
+A My KRTR Local transactional notice now uses the existing durable billing notice queue. It is captured atomically from reconciled invoice facts in the separate sandbox/live billing ledgers. The gateway verifies invoice ownership, subscription/plan ownership, invoice-payment association, PaymentIntent customer/environment, current requires_action state, and a secure Stripe-hosted invoice URL before recording the need for a notice. No card details, authentication codes, or PaymentIntent client secrets are stored in the email payload.
+One application notice is recorded per environment, invoice and PaymentIntent. Replayed events and repeat reconciliation do not create duplicates. A new PaymentIntent can create a distinct notice. Payments resolved before submission cancel unsubmitted notices; uncertain earlier submissions are flagged for review. Existing queue leases, immutable retries, provider idempotency, bounded retries, suppression controls and delivery-event processing apply.
+The message explains the amount requiring confirmation, provides the secure Stripe confirmation link, states the recorded access/grace endpoint in Central time, and explains that repeated payment attempts do not extend the seven-day grace period.
+Stripe's merchant-wide native confirmation and reminder settings were left unchanged. The My KRTR Local application notice is the independently verified notification path; Stripe may also send its own supplemental message in live mode. Deduplication covers the application's own sends, not independent Stripe-generated messages.
+
+REAL SANDBOX ACCEPTANCE
+Account: acct_1Uh9AzD86i6c27zL. All provider objects livemode=false.
+Subscription: sub_1UjhpaD86i6c27zLoab5ctde.
+Invoice: in_1UjhpgD86i6c27zLD8lYUKrg; actual amount $5.00.
+Actual invoice.payment_action_required event: evt_1UjhpkD86i6c27zLE6FSpAVj.
+The real BillingGateway ingested the event twice, reconciled current Stripe objects, and committed actual invoice facts through the canonical SQL workflow in an isolated local Postgres test database. Exactly one authentication notice resulted. No production member or entitlement was inserted or changed.
+The real notice worker generated the message and submitted it through a test transport bridge to the connected Resend sender, using the worker's stable idempotency key and exact payload.
+Recipient: drichards@krtrlocal.tv, previously authorized by the publisher.
+From: My KRTR Local <my@krtrlocal.tv>. Reply-To: hello@krtrlocal.tv.
+Resend message: 01a24c19-33c3-74db-aee2-0e5f0017de7e; provider status delivered.
+Gmail message: 1a24c1936967d624; INBOX. SPF, DKIM and DMARC all passed.
+The link in the received message opened the correct Stripe sandbox invoice, showed the $5 amount and saved test Visa ending 3184, and offered Confirm payment.
+Confirm payment opened the 3D Secure 2 Test Page. Completing the synthetic bank challenge produced Invoice paid on the Stripe-hosted page.
+The gateway then reconciled paid invoice state and restored paid access. The actual invoice.paid event was also processed. Exactly one authentication notice remained; replay processing accepted zero additional messages.
+This verifies actual authentication-required event -> ownership-checked reconciliation -> canonical persistence -> durable notice -> real inbox -> secure bank confirmation -> paid recovery. The bridge replaces only the HTTP email transport for the isolated acceptance test; no production cron credentials or live payment keys were used.
+
+RELEASE AND CHECKS
+CMS/website project: prj_vi6qnxnYxZIPfDdo0AR0FinX8fNh.
+Deployment: dpl_BsDyY5KC3ES2GshjyZvGTLFTgEfE, READY and serving www.krtrlocal.tv.
+Migration: 20261206155958_mykrtr_payment_authentication_notices.sql, applied to CMS Supabase only.
+Passed: provider ownership/environment checks, safe invoice links, no notice for already-paid/non-actionable payment, atomic queue capture, replay deduplication, paid-before-send cancellation, sandbox/live isolation, cancellation notice regression, billing lifecycle, live launch isolation, route ownership/signature checks, membership integration, email layout/accessibility checks and scoped TypeScript check. Production build succeeded.
+Production smoke checks: held billing/signup pages return 200; unauthenticated billing API 404; live webhook remains disabled (503).
+Private notice-table access remains unavailable to authenticated members. Production has zero live billing accounts and zero queued billing notices.
+Restricted live-key provisioning remains a launch prerequisite; include the required invoice-payment and PaymentIntent read permissions for reconciliation.
+
+PRESERVED HOLDS
+checkout_open=false. Paid launch authorization, paid delivery, tax readiness, notice readiness and live-resource gates were not enabled. No live payment credentials were installed and no real charge was made.
+January pilot signup and delivery dates remain unchanged. Live payments and public checkout remain disabled pending the publisher's public-launch authorization.
+
+OTHER NOTICE EXCEPTIONS
+Expiring-card reminder delivery in sandbox remains documented as unverified; configuration/preview and expiry-condition checks were completed previously.
+ACH failed-debit delivery remains inapplicable to the currently available payment methods. No ACH method was enabled.

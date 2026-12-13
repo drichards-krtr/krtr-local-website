@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {createClient} from '@supabase/supabase-js';
+const require=createRequire(import.meta.url),totp=require('./official-alerts-staging-totp.cjs');
+const infrastructure=JSON.parse(readFileSync('.codex-alert-staging-release.json')),path='.codex-alert-acceptance-release.json',f=JSON.parse(readFileSync(path));
+assert.equal(f.project,'vamcuawytekcczntilgz');assert.equal(infrastructure.nrcsProject,f.project);assert.ok(!f.browserUser,'Use a fresh fixture rather than changing a prior test identity');
+const admin=createClient(`https://${f.project}.supabase.co`,infrastructure.nrcsSecretKey,{auth:{persistSession:false}});
+const user=await admin.auth.admin.createUser({email:'browser@alerts-acceptance.invalid',password:f.password,email_confirm:true});assert.ifError(user.error);f.browserUser=user.data.user.id;
+assert.ifError((await admin.from('nrcs_actor_identities').insert({user_id:f.browserUser,kind:'human'})).error);
+assert.ifError((await admin.from('official_alert_memberships').insert({organization_id:'22222222-2222-4222-8222-222222222222',user_id:f.browserUser,role:'authorized_representative',allowed_types:['evacuation-notice','activity-cancellation'],critical_enabled:true})).error);
+const client=createClient(`https://${f.project}.supabase.co`,f.publishableKey,{auth:{persistSession:false}});assert.ifError((await client.auth.signInWithPassword({email:'browser@alerts-acceptance.invalid',password:f.password})).error);
+const enrolled=await client.auth.mfa.enroll({factorType:'totp',friendlyName:'Disposable browser acceptance'});assert.ifError(enrolled.error);f.browserMfaSecret=enrolled.data.totp.secret;
+assert.ifError((await client.auth.mfa.challengeAndVerify({factorId:enrolled.data.id,code:totp(f.browserMfaSecret)})).error);f.browserSession=(await client.auth.getSession()).data.session;writeFileSync(path,JSON.stringify(f));
+console.log('Prepared one disposable staging browser identity with scoped publishing and MFA. No production account changed and no email sent.');

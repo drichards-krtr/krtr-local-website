@@ -1,0 +1,134 @@
+MY KRTR LOCAL — CHUNK 3B BILLING LIFECYCLE AND ACCESS
+December 5, 2026
+
+STATUS
+Chunk 3A is closed: publisher approved its results and small-proration carry-forward.
+Chunk 3B backend implementation and sandbox acceptance checks are complete.
+Publisher closed Chunk 3B and authorized Chunk 3C on December 6, 2026.
+Live payments and public paid checkout remain disabled.
+
+IMPLEMENTED
+- Pinned Stripe SDK 23.2.0 / API 2026-11-18.endive.
+- Verified-member backend actions for payment setup, billing status, portal,
+  cancellation and refresh. Member identity comes from server-verified authentication;
+  the browser cannot supply a different member/customer/subscription/price/access date.
+- Separate account-to-Stripe mapping, invoice facts, billing access state, event inbox
+  and audit. Sandbox records never change production membership entitlement fields.
+- Serialized account operations, expiring worker leases and stable per-attempt Stripe
+  idempotency keys. Repeated setup events cannot create duplicate subscriptions.
+  An uncertain request older than 23 hours is held for review, rather than risking a
+  new charge after Stripe's idempotency retention window.
+- Trial eligibility is remembered. New public trials use seven days; returning
+  members do not receive another trial. Pilot registrations use the approved fixed
+  grace endpoint when converted; actual pilot migration remains Chunk 3D.
+- Verified setup completion creates the approved subscription on the server.
+  Success-page navigation is not evidence of subscription access or payment.
+- Signed, timestamp-checked Stripe webhook receipt; duplicate event IDs stored once.
+  Events are acknowledged only after durable storage. Storage failure returns 503.
+- Leased background event processing, bounded retries and a review state. Processing
+  retrieves current Stripe objects instead of applying stale event payload status.
+- Periodic reconciliation path repairs missed webhook updates. Large/unsupported
+  invoice histories fail visibly instead of silently truncating access evidence.
+- Separate trial, paid-through, payment-grace and expired access projection. Stripe
+  status 'active' by itself never grants paid access. Dates are re-evaluated against
+  the clock; no repeated-failure or new-overdue-invoice extension of the grace period.
+- Zero-due settled invoices and small balances are handled without falsely declaring
+  a failed payment. Carry-forward is retained through the same Stripe Customer.
+- Cancellation is at trial/paid period end; no refund or proration-credit operation
+  is called. The portal is pinned to a validated configuration with period-end
+  cancellation, payment-method updates and invoice history, with plan changes off.
+
+ACCESS AND BILLING BOUNDARIES
+This chunk produces the canonical sandbox billing/access state. It does not connect
+sandbox payments to real email eligibility or replace the authorized January-only
+digest guards. Delivery cutover remains Chunk 3E; pilot-grace rollout is Chunk 3D.
+Pause, unsubscribe, suppressions and preferences are not modified by billing events.
+Paid email eligibility must continue to combine those controls with billing access
+at enqueue and final submission when live delivery is wired in the later chunk.
+
+DEPLOYMENT AND DEFAULT-OFF CONTROLS
+Private billing storage migration applied to CMS, with RLS and no public or ordinary
+authenticated table/RPC access. Production billing tables remain empty.
+The application backend is deployed with billing flags unset/off, no Stripe billing
+keys installed and no tester allowlist. No public pricing or checkout links added.
+Only test-key prefixes are accepted. Live-key prefixes, live Stripe objects and
+connected-account event contexts are rejected; the storage mode is sandbox-only.
+There is no live-key environment setting or automatic paid-public activation switch.
+
+The endpoints are:
+ /api/mykrtr/billing — verified, explicitly allowlisted sandbox member only
+ /api/mykrtr/billing/webhook — separate Stripe signature secret, durable receipt
+ /api/mykrtr/billing/cron — separate authenticated worker endpoint
+Worker scheduling and alert presentation are part of the later operations rollout.
+No production Stripe webhook destination or billing worker schedule was activated.
+This preserves the live-payment prohibition while making the backend ready for
+the account UI and sandbox wiring in Chunk 3C.
+
+TEST EVIDENCE
+1. Database and lifecycle regression passed:
+   RLS/privilege denial, stale/concurrent leases, simultaneous starts, repeated setup,
+   a timeout after provider creation, exact parameter replay, stale-idempotency review,
+   repeat-trial prevention, ownership, old events after cancellation, and recovery.
+2. HTTP-handler checks passed:
+   disabled defaults, anonymous/unapproved-user rejection, same-origin checks,
+   strict fields/explicit agreement, raw-body signature/timestamp validation,
+   live-event rejection, storage failure/retry response and worker authentication.
+3. Real Stripe Sandbox + actual gateway + local Postgres engine proof passed:
+   browser saved a synthetic card; gateway completed setup and created one
+   subscription; repeating reconciliation kept one subscription; pinned portal
+   opened; cancellation retained trial access and scheduled the end correctly.
+   SDK requests were authenticated through the already approved sandbox CLI
+   transport. No long-lived project API key was extracted or installed.
+4. A real Stripe setup-completed event was ingested twice, stored once and processed
+   once by the durable worker (processed=1, errors=0). Current cancellation state
+   remained scheduled despite replay of the earlier completion event.
+5. Real failed-payment invoice proof passed:
+   a declining sandbox card generated past_due/open invoice state; the gateway
+   projected a seven-day grace deadline; simulated application time at that exact
+   deadline denied access; paying the real sandbox invoice with a success test card
+   restored paid-through coverage. Retry timestamps did not restart grace.
+6. Minimized real Chunk 3A fixtures test invoice projection, including carry-forward
+   and clearing of the 17-cent balance after the $5.17 collection.
+7. Existing membership database, trial enrollment, schedule, fallback/rendering and
+   signed-link regressions passed with the new billing migration installed.
+8. TypeScript and optimized Next.js production build passed. Existing React 18
+   deprecation notice remains nonblocking and was not changed by this chunk.
+9. Database inspection confirmed RLS on all three new tables, no authenticated
+   SELECT or billing-lock execution, zero production billing accounts, and the
+   previously authorized pilot sending/signup flags preserved.
+
+TIME AND FAILURE RULES
+First-of-month anchor stays at 06:00 UTC (00:00 CST / 01:00 CDT), on the 1st in
+Central time. Digests retain their separate 5 a.m. Central schedule.
+For a missed failed-payment webhook, an open attempted invoice's finalization time
+is a conservative persisted fallback; retries cannot move the deadline later.
+Stripe invoice finalization can lag the cycle boundary. Until payment/settlement
+or failure evidence exists, status alone does not grant a new paid period. The UI
+must explain processing states, and launch checks must verify that normal timing
+does not create missed digests. That cross-system check belongs to Chunk 3C/3E.
+
+SAFE CLEANUP
+The standalone real-time sandbox test subscription was scheduled to cancel at trial
+end. The failed/recovered test subscription was scheduled to cancel at period end;
+its clock remains frozen. No real money, participant emails or live customer data.
+Test evidence export excludes keys, signatures, setup/client secrets and portal URLs.
+
+REMAINING WORK IS THE APPROVED LATER SCOPE
+Chunk 3C: public pricing, account/billing UI, exact amount/date disclosures, recurring
+terms, receipts/notices ownership and accessible customer flows. No public launch.
+Chunk 3D: audited pilot-grace transition and February 1 thank-you/subscription offer,
+preserving opt-outs and existing longer access grants.
+Chunk 3E: explicit live-mode rollout, delivery eligibility cutover, production webhook
+and worker scheduling, monitoring/recovery, final tax verification and publisher
+public-launch authorization. Sandbox-only schema/runtime guards must be deliberately
+extended for live mode as part of that reviewed rollout; a test key swap cannot do it.
+
+No new business decision is required to begin Chunk 3C. Iowa tax treatment remains
+pending publisher verification before live checkout. No claim of live settlement or
+full paid-public launch readiness is made by closing this backend development chunk.
+
+FINAL DEPLOYED CHECK
+Deployment dpl_5KNBfVCYasYdpyCUzqcNFe29rzzV is READY. Production GET billing returns
+404 Not available; billing worker without credentials returns 401; webhook returns
+503 Disabled. No billing keys/activation flags are installed. Pilot sending/signup
+remain authorized and unchanged; production billing ledger has zero accounts.

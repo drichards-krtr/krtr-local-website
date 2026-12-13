@@ -1,0 +1,18 @@
+My KRTR Local — January 2027 pilot
+Signup is OPEN: https://www.krtrlocal.tv/trial
+
+Anyone willing to participate may join using the shared URL or QR code. No invitation code, email allowlist or roster restriction applies.
+Complete email verification, preferences and explicit consent by December 31, 2026, 11:59 p.m. Central. New enrollment closes January 1, 2027 at midnight Central (2027-01-01T06:00:00Z exclusive). Existing registrants can continue editing preferences afterward.
+
+Pilot delivery: January 1–31, 2027 Central, inclusive. Access starts 2027-01-01T06:00:00Z and ends 2027-02-01T06:00:00Z exclusive. Signup grants no December delivery. Repeat saves do not extend access.
+Daily editions: 5 a.m. Central. Weekly editions: Fridays January 1, 8, 15, 22 and 29 at 5 a.m. Central. Approved fallback and optional event-change rules remain in effect.
+
+Participants use standard verified-email onboarding, preferences and explicit consent. No payment/card, charge or automatic paid conversion. Accounts and preferences remain available afterward. Paid billing is not enabled. Volunteers receive no staff privileges.
+
+Pilot delivery authorized December 5, 2026. Scheduled sending is enabled with a hard January-only digest window at enqueue and final submission. Daily and Friday-weekly digests begin at 5 a.m. Central. No digest may submit before January 1 or on/after February 1, including delayed retries. Signup/authentication email may operate now; no new preference-confirmation email trigger was added. Signup and delivery controls remain separate. No invitations were sent.
+
+Verification: production URL redirect and enrollment passed with the authorized test account. January-only dates persisted through repeat saves. Test member restored pending/paused. Automated confirmed-email, consent/null, ownership, cutoff, fixed dates, repeat registration, pre-start enqueue/prepare and expiry checks passed. Deployed QR independently decoded to the exact signup URL. At authorization, authenticated production cron returned processed, zero accepted/claimed/errors. No queued/claimed/review/failed jobs.
+
+Security advisor review: the authenticated enrollment SECURITY DEFINER RPC is intentional; it checks identity/confirmed email, allows only preference inputs and applies fixed dates. Anonymous execution and owner entitlement edits are denied. Existing unrelated project advisor notices remain outside this change.
+
+Previously deferred native email-app/device, dark-mode, blocked-image, text-zoom and screen-reader observations remain part of the trial; they are not represented as passed.

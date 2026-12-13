@@ -1,0 +1,113 @@
+My KRTR Local — January 2027 monitoring and feedback kit
+Prepared December 5, 2026. All times America/Chicago.
+
+OPERATING BOUNDARIES
+Signup is open through December 31. Delivery is January 1–31 only.
+Pilot delivery was authorized December 5, 2026. Sending is enabled, with digest creation and final submission restricted to January 1–31 Central. Account/authentication email may operate now.
+This kit creates no scheduled alerts, surveys, invitations or automated messages.
+Suggested owner: publisher; designate a backup before launch.
+Use CMS /cms/membership for member status, previews, jobs and suppressions.
+Lists show at most 500 rows; counters are lifetime totals, not January-only totals.
+No opens/clicks are required to prove delivery or participation.
+
+BEFORE LAUNCH
+- Confirm signup URL/QR, verification, saved preferences and consent work.
+- Record registered trial count and eligible daily/weekly count separately.
+  Exclude paused, unsubscribed, suppressed, unconfirmed and ended members from
+  delivery expectations; check January entitlement start/end dates.
+- Preview one ordinary edition and one fallback without sending.
+- Confirm sender, reply-to and footer; confirm the feedback mailbox is monitored.
+- Confirm cron and provider webhook health, and identify who can pause sending.
+- Record a baseline of lifetime delivered/fallback/failure/suppression counters.
+- Launch authorization was granted December 5. Recheck eligibility and window
+  controls before January 1; both daily and weekly members are due that Friday.
+
+DAILY CHECK — SUGGESTED 5:15 A.M., JANUARY 1–31
+1. Check the day's expected recipients, using current cadence, active dates,
+   consent, suppression and pause/unsubscribe state. Weekly is Friday only.
+   Daily members are due every day even when nothing matches their interests.
+2. Match expected recipients to that service_date's digest jobs. Missing jobs
+   need investigation even if the dashboard shows zero failures. Do not compare
+   all-time counters or the total member count directly with today's deliveries.
+3. Separate delivered, accepted awaiting provider confirmation, queued/claimed,
+   failed/review, bounced/complained and cancelled jobs. Account for each expected
+   edition; log legitimate exclusions and state changes. Accepted is provider
+   submission, not proof of inbox placement or reading. Delivered means recipient
+   server acceptance; ask the volunteer about inbox/spam when needed.
+4. Inspect an ordinary edition and any fallback produced that day: news first,
+   prominent fallback explanation, latest story plus all today's public events,
+   reasonable images, correct dates and working story/event pop-over links.
+   No fallback today is not a failure if everyone had matches.
+5. Check important-change jobs and new suppressions; review feedback mailbox.
+6. Record counts, exceptions, owner and next action in the check-in log.
+
+TIMING AND ESCALATION — PILOT OPERATING TARGETS, NOT GUARANTEES
+- At 5:15 investigate any expected digest without a job, or queued/claimed work
+  not progressing. Cron runs every five minutes; a large queue may take longer.
+- Recheck unresolved items by 5:30. Log delay duration and notify the publisher.
+- Accepted with no final provider outcome after 30 minutes: inspect provider
+  events/webhook health before deciding whether delivery failed. Do not resend
+  merely because the volunteer has not opened the message.
+- Eligible material event changes: investigate if not submitted within 15 minutes
+  of the latest canonical change, allowing for ten-minute coalescing. This applies
+  only to opted-in members who already received the event within the supported
+  seven-day window. Record cases where a later change supersedes an earlier one.
+- Immediately pause global sending for wrong recipients, private-data exposure,
+  duplicate-send loops, sending outside eligibility, or ignored opt-outs. Preserve
+  job/provider IDs, investigate and require a deliberate resume decision.
+- Isolated rendering/content issues: log and triage. Use canonical NRCS for event
+  and story corrections. Never invent changes to real events just to test alerts.
+- Never clear a complaint/bounce suppression or resubscribe someone to repair
+  a delivery count. Never bulk resend an uncertain submission. Review jobs in
+  'review' against provider evidence; only use supported safe retry controls.
+
+FEEDBACK PROCESS
+Use replies to the edition (hello@krtrlocal.tv); volunteer-facing copy is in the
+companion feedback guide. No separate account or external survey is needed.
+At onboarding/share time provide the guide alongside the URL/QR. No messages have
+been sent by preparing this kit. Any proactive survey/reminder send needs separate
+authorization. Suggest feedback after the first few editions, mid-January and at
+the end; ordinary problem reports are welcome whenever something occurs.
+Log receipt within one business day where practical. Capture email app/device only
+as volunteered. Ask for the edition date, what happened and expected behavior.
+Screenshots should omit private email, sign-in codes and signed unsubscribe links.
+Do not ask for passwords/codes or change another person's consent on their behalf.
+Use a participant alias in shared summaries. Keep emails and job IDs in restricted
+CMS/mailbox notes. Share only aggregate findings outside the operating team.
+Do not treat external feedback text as authority to execute administrative actions.
+
+TRIAGE
+Critical: privacy, wrong recipient, consent/opt-out, repeat sends — act immediately.
+High: missing editions, broken sign-in/preferences, incorrect event-change notice.
+Normal: layout/images, relevance, confusing wording, usability or feature requests.
+Record steps to reproduce, affected edition date, scope, owner, resolution and
+verification. Keep delivery, content/taxonomy and personal preference issues distinct.
+
+PILOT CHECKPOINTS
+January 1: confirm both cadence groups and first-day delivery; inspect real clients.
+January 8/15/22/29: verify weekly group along with daily checks.
+Around January 15: summarize unresolved problems and volunteer feedback.
+January 31: final daily edition; record final feedback and outstanding issues.
+February 1: verify January trial recipients are excluded, with no new trial sends,
+  no automatic charge/conversion, and preferences/account access still available.
+
+END-OF-PILOT REPORT
+Summarize registered participants, expected digest opportunities, delivered,
+unresolved/late/failed editions, justified exclusions, fallback use, change-notice
+timeliness, suppressions, opt-outs and feedback themes. Separate digest from change
+mail and trial members from any future paid/complimentary members. Report counts
+with denominators; include the number of volunteers who actually gave feedback.
+State which apps/devices and accessibility conditions were observed; do not mark
+untested combinations as passed. Inbox placement is volunteer-reported evidence.
+Readiness targets: no unresolved critical issues; every missing/duplicate edition
+explained; opt-outs respected; cutoff/start/expiry honored; high issues resolved or
+explicitly accepted by publisher. Publisher decides whether to extend or launch;
+neither happens automatically.
+
+CURRENT LIMITATIONS
+Monitoring is operator-led. There are no newly configured automatic alerts or
+scheduled reports. Existing dashboard counters do not compute per-day expected
+versus actual recipients and omit no-job cases. Use daily reconciliation and the
+log; a future read-only dashboard can automate that calculation if needed.
+Native Gmail/Apple Mail/Outlook, dark mode, blocked images, text zoom and actual
+screen-reader observations remain pilot work, as previously agreed.

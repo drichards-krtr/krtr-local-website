@@ -1,0 +1,150 @@
+MY KRTR LOCAL — CHUNK 3E EMAIL, BRANDING AND CANCELLATION CHECKS
+December 6, 2026 — checks performed with public payments and checkout disabled
+
+RESULT
+Five distinct billing email types reached the publisher's confirmed Stripe-team
+inbox: manual payment receipt, trial-ending reminder, failed-card payment notice,
+upcoming renewal reminder, and actual subscription cancellation confirmation.
+Each verified message was in INBOX and passed SPF, DKIM and DMARC. These are real
+provider-generated SANDBOX emails, not app-generated facsimiles or live charges.
+Historical initial findings follow; the publisher closed Chunk 3E on December 6 after
+the cancellation and authentication follow-up checks. Expiring-card sandbox delivery
+remains a documented nonblocking limitation; ACH is inapplicable. Public-launch
+authorization and readiness gates remain held. See chunk-3e-authentication-acceptance.txt.
+
+EMAIL DELIVERY
+Stripe rejected the initially authorized Gmail recipient because sandbox mail may
+only go to confirmed team members or registered aliases. Publisher then explicitly
+authorized drichards@krtrlocal.tv for the remaining billing tests. No team access,
+email alias, custom sending domain or live payment was added to work around this.
+
+Verified provider behavior:
+- Manual receipt: synthetic $5 sandbox subscription payment, test card ending 4242;
+  invoice and receipt PDFs attached, correct $5 total and paid date.
+- Seven-day trial: the seven-days-before-end reminder arrives at trial creation
+  for a seven-day trial. The tested message showed the correct trial endpoint,
+  recurring price, card and Stripe-hosted payment-update link. Three isolated
+  customer scenarios received their own reminders; they are not duplicate sends
+  for one subscription. This fixture had a simple monthly cycle, so its dates do
+  not validate the production first-of-month/prorated/tax-inclusive invoice copy.
+- Failed payment: test card ending 0341 produced an open $5 invoice and past-due
+  subscription. The email offered a Stripe-hosted recovery page. Opened that link
+  and verified the same failed card, product and $5 amount. Did not submit a new
+  payment method or pay an invoice through that page.
+- Renewal: advanced the isolated test clock to seven days before the next renewal;
+  received the correct January 13 reminder for this synthetic fixture. This is not
+  a change to the production first-of-month schedule or January pilot dates.
+- Actual cancellation: a sandbox-only Stripe automation sent the expected product
+  cancellation message after the synthetic subscription became canceled.
+
+Delivery evidence (business Gmail message IDs):
+Receipt 1a24bf4d07c3e384; trial 1a24bf73cb0610a7;
+cancellation 1a24bf728df447d6; failure 1a24bf88f45ddd45;
+renewal 1a24bfa96a6bd0b0.
+
+UNVERIFIED EMAIL CASES
+- Payment authentication: simulated a card requiring 3DS. Stripe PaymentIntent
+  pi_3UjhMWD86i6c27zL1uqoSZS0 reached requires_action, and event
+  evt_1UjhMaD86i6c27zLiJ0Z3D2a / invoice.payment_action_required exists. The sandbox
+  confirmation-email setting is saved and checked. No corresponding email was
+  observed in the authorized inbox during these checks. This is UNVERIFIED, not a
+  successful end-to-end notification check and not proof of a live-delivery defect.
+- Expiring-card and bank-debit failure email delivery were not exercised. No
+  card-expiry, bank mandate or live-payment changes were made solely to test them.
+- Provider receipts do not automatically send for sandbox payments; receipt proof
+  uses Stripe's manual test-receipt mechanism, not live automatic-delivery proof.
+- No cross-client/device acceptance is claimed from MIME and Dashboard inspection.
+
+BRANDING
+Saved and independently read back live merchant logo file_1UjhBkDBmIbBFtiP0OgxFqV9,
+primary #24263d and secondary #bd1223, matching the approved application design.
+Used the existing site's 640px image rendition of the original approved artwork;
+the original 1.29 MB file exceeds Stripe's 512 KB limit. No artwork was redesigned.
+Sandbox branding was separately set to the same artwork and colors. A real portal
+session displays the complete logo and the navy background, with legible controls.
+The live portal header, billing return URL and policy URLs remain correct.
+
+Branding exception: Stripe's logo field does not supply email-header imagery.
+Emails use the separate square icon. Uploading the wide logo as the icon produces
+a destructive circular/center crop in the receipt preview. That unsaved preview
+was discarded and the absent icon verified after reload. No cropped icon was
+saved in live or sandbox mode. Prepare a square, uncropped padded rendition of
+the approved logo, preview at Stripe's small icon size, then verify actual email.
+The first received sandbox emails currently show the merchant name and brand
+color, without the My KRTR Local image. Sandbox contact details still contain its
+existing test phone and drichards@krtrlocal.tv reply-to, while live support is
+hello@krtrlocal.tv. Mirror live support in sandbox before the final branded rerun.
+Stripe's branding is merchant-account-wide, not restricted to this product.
+
+CANCELLATION MESSAGES
+Verified live portal settings: cancellation enabled at the end of billing period,
+no required cancellation survey, no coupons or retention offers; public portal
+login link remains inactive. Live automation list contains no cancellation-email
+automation. No live cancellation rule was published during these checks.
+
+Actual sandbox portal confirmation said access continues to January 6, 2027;
+after confirmation it showed service ending on that same date. Provider readback
+confirmed the future cancel_at timestamp 1799248849 and active status. Thus the
+portal did not immediately terminate service or refund the payment.
+
+Confirmed application display defect: the current provider normalizer preserves
+cancel_at_period_end=false when the flexible-mode portal schedules cancel_at.
+The account component/headline relies only on cancelAtPeriodEnd. With this actual
+event and an isolated synthetic paid-access fact, it returns 'Subscription active'
+instead of 'Cancellation scheduled' and can continue offering Review cancellation.
+Observed event: evt_1UjhHUD86i6c27zLstcUMjDL.
+Reproduction: work/stripe-3e/mail-checks/cancellation-display-check.mjs.
+No application-source fix or deployment was made as part of this checks-only pass.
+Fix the display to recognize a scheduled cancelAt independently of the legacy flag,
+and test portal, in-app cancellation, trial retention and actual end-date states.
+
+Cancellation-email gap: Stripe's 'Subscription is canceled' automation sends the
+final-ended message, not an immediate acknowledgment of a future scheduled end.
+The tested message says the subscription has been canceled and won't be charged
+again; it contains no future retained-access date. Keep that message for actual
+termination only. Add a separate immediate, idempotent scheduled-cancellation
+acknowledgment with the retained-access date, unchanged preferences and refund
+policy; cover cancellation through both the app and the portal. Do not send a
+misleading final-ended message while paid/trial access remains. Reconcile any
+outstanding-balance exception before promising no further charges.
+
+Sandbox-only automation 'My KRTR Local cancellation confirmation' was created,
+published and tested with no survey. It remains a sandbox test configuration;
+there is no corresponding live automation. Scope any eventual live rule to this
+product and verify it does not alter other merchant workflows or duplicate mail.
+
+SAFETY AND RELEASE STATUS
+Production mykrtr_launch_report readback: checkout_open FALSE; paid launch,
+delivery, tax, notices and resource gates all FALSE; live billing accounts zero;
+review/backlog/stale counts zero. January pilot unchanged. No live card, customer,
+subscription, charge, refund, tax registration or live credentials were created.
+The approved live product/price remain inactive; no app activation flags changed.
+Iowa tax registration and the existing live-resource prerequisites remain pending.
+
+Synthetic billing tests were isolated from application membership ledgers. Test
+clock clock_1UjhL2D86i6c27zLcURcSaNt finished advancing and is frozen/ready at the
+renewal-check boundary. No ongoing monitoring automation was installed in Codex.
+
+NEXT DEVELOPMENT WORK
+1. Correct and regression-test scheduled cancellation display.
+2. Add and test scheduled-cancellation acknowledgment across app and portal paths;
+   configure product-scoped final-ended notification without duplicate messages.
+3. Prepare a square email icon preserving the complete approved artwork and rerun
+   branded delivery checks with live-equivalent support details in the sandbox.
+4. Resolve/verify payment-authentication notice delivery and cover remaining
+   applicable card-expiry/debit cases. Keep notice readiness held until accepted.
+5. Continue the existing tax registration, restricted runtime key/webhook and final
+   launch checklist. Public launch still requires explicit publisher authorization.
+
+PROVIDER SOURCES REVIEWED
+https://docs.stripe.com/billing/revenue-recovery/customer-emails
+https://docs.stripe.com/receipts
+https://docs.stripe.com/get-started/account/branding
+https://docs.stripe.com/billing/automations
+https://docs.stripe.com/customer-management/cancellation-page
+
+
+FOLLOW-UP: Cancellation display and scheduled acknowledgment resolved and deployed. Square icon prepared for publisher upload. Authentication and expiring-card email delivery remain unverified; bank debit unavailable in current sandbox methods. See chunk-3e-cancellation-notice-followup.txt for evidence and remaining exceptions.
+
+
+PAYMENT AUTHENTICATION RESOLVED — December 6, 2026: application-owned notice delivered and authenticated; its Stripe link completed the actual sandbox 3DS challenge, settled the invoice, and restored paid access without duplicate notices. Deployed dpl_BsDyY5KC3ES2GshjyZvGTLFTgEfE. See chunk-3e-authentication-acceptance.txt. Public-launch holds remain in place.

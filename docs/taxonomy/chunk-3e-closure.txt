@@ -1,0 +1,29 @@
+My KRTR Local — Chunk 3E Closure and Public-Launch Prerequisites
+December 6, 2026 — closed by explicit publisher instruction
+
+Chunk 3E is CLOSED. The payment-authentication blocker is resolved and verified,
+including actual inbox delivery, 3DS confirmation, paid reconciliation and replay
+protection. Cancellation fixes are deployed. The publisher reports the icon uploaded.
+The expiring-card sandbox delivery limitation remains nonblocking; ACH is inapplicable.
+
+Remaining before public launch:
+1. Publisher completes/confirms Iowa sales-tax registration and its effective date.
+2. Configure that actual registration in Stripe and verify tax calculation on
+   representative Iowa billing addresses and address changes.
+3. Provision/store the restricted production billing key and live resource IDs,
+   configure the separate live signing endpoint/secret, and verify webhook processing
+   while public checkout stays closed. Include invoice-payment/PaymentIntent reads.
+4. Complete final production-environment tax/payment/recovery/email checks and
+   reconciliation-capacity checks against the pilot cohort. Any live charge test
+   requires explicit authorization; no such test is authorized by this closure.
+5. Obtain explicit public-launch authorization, then activate the product/price,
+   readiness gates, live checkout and paid-delivery/follow-up settings for the
+   approved launch date. Recheck production after activation.
+
+No additional feature-development chunk is currently identified for the agreed paid
+launch scope. Remaining work is launch configuration, external tax-registration
+readiness, production verification and activation. Findings in final checks may
+require corrections.
+
+Live payments and public checkout remain disabled. Pilot enrollment and January
+1–31, 2027 delivery remain unchanged, with 5 a.m. Central editions.

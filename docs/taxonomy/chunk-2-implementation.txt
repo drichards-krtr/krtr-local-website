@@ -1,0 +1,240 @@
+My KRTR Local — Chunk 2 implementation and operator guide
+December 5, 2026 — Implementation complete; pilot activation remains separate.
+
+Publisher decision update, December 5: Chunks 2 and 2A are CLOSED. The publisher
+accepted the deployed visual design and explicitly deferred unavailable email-app,
+dark-mode, 200% zoom and screen-reader checks into the trial. Earlier requirements
+below to finish those checks before pilot acceptance are superseded. Record them as
+unverified trial observations, not passed checks. Delivery remains paused; trial
+launch still requires explicit authorization. No automatic billing is enabled.
+
+Access
+Subscriber account: https://www.krtrlocal.tv/my-krtr
+CMS operator: https://www.krtrlocal.tv/cms/membership (existing staff admin only).
+Email sign-in uses a verified one-time code. Sign-in alone does not enroll or consent.
+Only the publisher's approved Gmail address received test messages.
+
+Delivery behavior
+Daily at 7 a.m. America/Chicago, or Friday weekly at the same local time. DST is
+handled by local calendar dates, not a fixed UTC hour. Each edition covers today
+and the next six days. News appears above event sections in HTML and plain text. News is drawn from the preceding seven calendar days and
+normally appears once per member. Event titles and detail links open the event district calendar at its occurrence week with the selected-event pop-over open. Taxonomy/geographic filters use canonical IDs;
+All ages matches age-specific interests. Broad interests match any selected broad
+interest; school/building/sport/competition/admission filters narrow together.
+
+Every scheduled no-match edition is delivered, using the normal layout with a
+prominent amber notice: No matches for your selected interests. It includes the
+latest published story (even if previously sent or news is off) and all published
+eligible events occurring today, including ongoing events. An empty inventory is
+explicitly stated. Content acquisition failures are errors, never fabricated
+no-match editions. No-match fallback differs from pause, unsubscribe, suppression,
+expired access or global suspension; those deliberately prevent email.
+
+Important event changes
+Only changes published through the canonical CMS projection are eligible. Compare
+previously delivered event snapshots with current published schedule, venue and
+real-world status. Original or revised occurrence must be within the seven-day
+window. Cancel/postpone/reschedule/material venue changes and explicit known
+restoration are included. Archive/delete, taxonomy-only and copy-only edits do not
+mean cancellation. Clearing a status does not establish restoration. Rapid changes
+coalesce for ten minutes; the five-minute cron then targets submission within 15
+minutes under normal provider availability and pilot load. This is a target, not a
+provider inbox SLA. Multiple mature changes for a member are grouped. Change emails
+are optional; important updates can also appear in the scheduled digest.
+
+Sender configuration
+From: My KRTR Local <my@krtrlocal.tv>
+Reply-To: hello@krtrlocal.tv
+Footer: KRTR Local, LLC, 502 Main Street, La Porte City, IA 50651.
+The existing verified Resend domain and account are reused. No paid plan upgrade.
+No per-member AI generation. Keep open/click tracking off for this pilot.
+Server-only variables: RESEND_API_KEY, MYKRTR_LINK_SECRET,
+MYKRTR_RESEND_WEBHOOK_SECRET, CRON_SECRET. MYKRTR_ORIGIN is the production HTTPS
+origin. Never publish secrets in NEXT_PUBLIC variables, logs, screenshots or docs.
+
+Start a pilot only after acceptance
+1. Review the normal and fallback emails sent to the publisher and account workflow.
+2. Finish pre-pilot email-client/accessibility checks and a controlled event-change
+   delivery acceptance exercise; no real public cancellation was fabricated for tests.
+3. Invite the limited test group. Each person confirms their own email code and
+   consent, saves interests and selects daily/weekly plus optional change emails.
+4. In CMS, grant Pilot access through the agreed end date, approximately one month.
+   Through date includes the entire selected day in Central time. Grants do not
+   override unsubscribe, pause, suppression or missing consent. Do not collect codes.
+5. Confirm sender settings and enable scheduled sending in CMS. Review health daily.
+   Process due deliveries now is an admin-only action and respects the global switch.
+6. At pilot end, access expires; evaluate delivery, use and editorial effort before
+   deciding on a longer-term product. No automatic conversion or charging is enabled.
+
+Current safe state
+Global scheduled sending is OFF. The publisher's test account is paused and its
+short test entitlement has ended (pending, no end date). No one-month pilot has
+started. Two test editions were delivered: one normal and one deliberate fallback.
+Test delivery receipts are retained for audit. Unsubscribe was exercised and then
+renewed explicitly with delivery still paused. Existing stories/events were not
+changed by delivery testing; test-only event transitions were rolled back.
+
+Monitoring and recovery
+The CMS page shows exact all-record totals for members, delivered editions,
+fallback editions, unresolved failed/review jobs and suppressions. Record lists
+show at most 500 entries. Durable database jobs carry leases, preference versions,
+immutable submitted payloads and unique keys. A per-member claim prevents concurrent
+sends for the same member. Provider submission uses the same job's idempotency key.
+Accepted is provider acceptance, not delivery; delivered requires the signed webhook.
+
+Transient transport/429/5xx failures retry with backoff. Expired leases are reclaimed.
+Changed content/preferences after an ambiguous submission, or submissions older than
+23 hours, require reconciliation rather than blind resend outside provider retention.
+Use the job UUID/provider ID in Resend logs. Determine whether the provider accepted
+or delivered it before any manual recovery; never create a replacement job merely
+because the network request timed out. Safe retry is available only when no provider
+ID exists and within the safe window. Do not clear bounce/complaint suppressions to
+force a test. Obtain a corrected address or follow provider remediation.
+
+Webhooks verify signature and timestamp, persist before acknowledging, tolerate
+retries/out-of-order/early delivery, and preserve hard suppression. Endpoint:
+https://www.krtrlocal.tv/api/mykrtr/webhook . Existing Sales webhook is unchanged.
+No inbound email is processed as instructions.
+
+Unsubscribe confirmation GET does not change state, preventing scanner opt-outs.
+POST supports one-click unsubscribe; signed bearer links have no analytics/scripts,
+no-referrer and no-store. Unsubscribe suppresses email but retains entitlement.
+Explicit renewed consent can remove unsubscribe suppression, never bounce/complaint.
+
+Suspend or roll back
+Disable sending in CMS first. Retain jobs, receipts, suppressions and audit history.
+Revert the application deployment if necessary; the additive membership migrations
+can remain safely in place. Do not drop membership tables or replay applied SQL.
+Database recovery uses the existing Supabase backup/PITR facilities as available to
+the account, not an unverified promise of a new backup service. Existing editorial
+workflow and public content remain independent of paused membership delivery.
+
+Architecture and versioned API
+CMS public projections remain the content source; NRCS stays canonical for editorial
+writes. Auth user UUID and membership UUID are stable and independent of email,
+provider IDs and billing. Member entitlements are separate from email preferences.
+Future app/push/device/offline/app-store work is additive; no mobile UI is built here.
+
+GET /api/mykrtr/v1 -> {version:1,email,member,registry:{terms,edges}}
+GET /api/mykrtr/v1?edition=1 -> same plus channel:email and edition preview.
+GET /api/mykrtr/v1?edition=1&channel=feed -> current reusable web/mobile selection;
+email delivery history does not hide its stories or event cards. Email-only change
+history is not used to suppress current feed events. No read endpoint sends mail.
+POST /api/mykrtr/v1 -> {preferences:{display_name,cadence,preferences:{all,events,
+stories},include_news,change_emails,paused,unsubscribed},consent:boolean}.
+Unknown keys/terms and attempts to change entitlement/user ID are rejected. Initial
+and renewed email consent must be explicit. Access to an edition requires active
+unexpired pilot/complimentary/paid entitlement; unsubscribe alone does not revoke it.
+Responses are private/no-store. Unauthorized reads return 401; missing entitlement
+returns 403 for edition reads. Cookie clients require same-origin writes. A future
+trusted app can use a valid Supabase user Bearer token; service keys stay server-side.
+
+Edition v1: date (Central YYYY-MM-DD), fallback, events, stories, changes, ledger.
+Canonical source IDs deduplicate items; CMS IDs identify their published projection.
+Story timestamps are UTC; event schedule timestamps are Central wall-clock values.
+Email rendering is separate from selection. ledger is a delivery snapshot structure,
+not private NRCS editorial content. Taxonomy is sanitized through the public projection.
+There is no stable independent mobile-screen implementation or app-store billing here.
+
+Verification and remaining acceptance limits
+Passed TypeScript, pure selection/security tests, real Postgres-compatible membership
+workflow tests, public-cache regression and unchanged taxonomy tests. Covered consent,
+owner isolation, non-admin member access, guarded functions/RLS, leases, one member
+claim at a time, immutable payload, early/out-of-order webhooks, suppression, provider
+reconciliation windows, DST, canonical dedup, All ages, fallback and HTML escaping.
+Production sign-in, enrollment, preferences, normal delivery, fallback delivery,
+signed delivery webhook, repeat-run dedup, unsubscribe GET/POST and renewed consent
+were verified. SPF, DKIM and DMARC passed for the real sign-in email. Gmail received
+both edition types; browser preview of the fallback was visually inspected.
+
+Still required before declaring pilot-ready: publisher approval of the received
+editions; representative mobile/desktop email-client and assistive-technology checks;
+The controlled event-change delivery and second-client Bearer acceptance checks passed December 5; see the functional acceptance report.
+Local/transaction tests validate event-change classification without falsely cancelling
+real public events. These remaining checks must not be described as already passed.
+No recurring charge/billing flow was enabled. The $5 monthly, annual-deferred product
+decision is retained for a later billing implementation/acceptance step.
+
+Publisher edition review and inserted Chunk 2A
+The publisher approved the normal and fallback test editions on December 5, subject
+to moving news above events. That correction is implemented for both edition types.
+Event titles and detail links now include view=calendar, week_start=the event date,
+and selected_event=the CMS projection ID, using the appropriate district host.
+An unpublished/deleted event cannot be forced open by a link; the public calendar
+continues to enforce its publication and visibility rules. Already sent emails retain
+their original content and links.
+
+Chunk 2A: Edition Visual Design — after Chunk 2 functional verification, before final
+pilot acceptance and activation. Scope: publisher-approved logo/header, brand colors,
+typography, news-first hierarchy, event cards/links, spacing, prominent fallback
+notice, footer, responsive layout, images-off readability and accessible contrast/
+headings/alt text. Cover normal, fallback and event-change editions consistently.
+Acceptance: publisher approves representative previews, news remains above events,
+fallback remains unmistakable, logo has meaningful alt text and public HTTPS hosting,
+links/opt-out remain functional, and representative desktop/mobile email-client and
+accessibility checks pass. Preserve content selection, consent and delivery safeguards.
+Design work is planned here; no replacement logo or full branding redesign is applied
+as part of this small functional correction. Pilot activation follows this chunk and
+remaining functional acceptance, rather than using pilot time to finish the design.
+
+Cancelled event workflow — December 5 follow-up
+Cancelled is now selectable alongside Draft, Published and Archived in the NRCS
+event editor and is available as an event-list filter. Internally it retains the
+Published editorial state and sets the approved event_status/canceled taxonomy
+term. It therefore remains eligible for public display and material-change capture.
+The event sync now sends the authoritative taxonomy document and revision, preventing
+a previous metadata revision from hiding a newly saved cancellation.
+
+Cancelled titles render once as CANCELLED: <title>, entirely red in calendar cells,
+listings, event pop-overs, public search/discovery and edition emails. Previous manual
+CANCELLED - / CANCELLED — prefixes normalize on an explicit cancelled save. The base
+editorial title stays reusable for restoration. Selecting Published on an existing
+cancelled record explicitly selects the known Scheduled state. Archive and Draft
+remain unpublished and do not fabricate cancellation notifications.
+
+Cancellation visibility ends exactly at the scheduled end time, inclusive, in Central
+time; when no end is supplied, the start time is the cutoff rather than an invented
+end time. A database trigger applies that rule to full and metadata-only saves;
+public anonymous RLS plus application selection exclude expired cancellation notices.
+Rendered public pages use the existing timed cache refresh, so a previously cached
+page may need its next refresh; a page already open in a browser is not live-updated.
+
+The source-confirmed Dec. 7 JV girls South Tama cancellation was saved via the new
+NRCS option, synchronized successfully and verified on the public pop-over. It now
+has known canceled status and visibility through 2026-12-07 17:45 Central. An actual
+scheduled-to-canceled change was captured. No other existing event statuses were
+bulk-inferred. Public metadata remains unchanged except this authorized correction.
+
+Alert conditions remain: confirmed subscribed and active member, delivery unpaused,
+change emails opted in, event previously delivered, original or new start within the
+next seven days, published verified change, and ten-minute coalescing. Provider
+submission is targeted within fifteen minutes under normal pilot load. Global
+sending remains off, so this real cancellation has not sent an additional alert.
+
+Both original functional acceptance checks are passed. The cancellation exception is
+resolved through the canonical editor. Functional Chunk 2 is ready for closure;
+Chunk 2A visual design and its client/accessibility acceptance precede pilot launch.
+
+Postponed and Rescheduled — December 5 follow-up
+The NRCS Status selector and event-list filter now also include Postponed - No New
+Date/Time and Rescheduled. Both retain editorial Published state and persist the
+approved postponed/rescheduled taxonomy terms, which synchronize to CMS with the
+current metadata revision and enter the existing material-change capture workflow.
+Postponed existing records preserve their original canonical start and end on the
+server, even when a form submits changed values. For a new postponed record, the
+entered dates describe its original schedule. Rescheduled uses the revised dates
+entered by the editor. No schedule is guessed or cleared.
+
+Public calendar/list/pop-over, search/discovery and edition title rendering uses
+POSTPONED - AWAITING DETAILS: <title> or RESCHEDULED: <title>. Neither state changes
+the title color. Only Cancelled titles remain red. Managed prefixes normalize once
+when transitioning states; the underlying base title stays reusable. Choosing
+Published on an existing managed state explicitly records known Scheduled status.
+
+Root and NRCS TypeScript, state/form/original-schedule tests, prefix/color email
+render tests, database change-capture tests, existing taxonomy UI and cache checks
+passed. Both CMS and NRCS production deployments are READY, and the new choices
+were verified in the authenticated live editor. No real event was falsely marked
+postponed or rescheduled for this verification. Existing cancellation unchanged.
+Sending remains globally paused. No pilot launch or additional mail authorized by
+this follow-up was performed.

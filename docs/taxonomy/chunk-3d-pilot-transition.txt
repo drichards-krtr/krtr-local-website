@@ -1,0 +1,133 @@
+MY KRTR LOCAL — CHUNK 3D PILOT TRANSITION
+December 6, 2026
+
+AUTHORIZATION AND SCOPE
+Publisher closed Chunk 3D and authorized Chunk 3E on December 6, 2026.
+Publisher closed Chunk 3C and authorized Chunk 3D. Live My KRTR Local payments
+remain disabled. This chunk prepares the complimentary pilot grace transition and
+one February 1 thank-you/subscription follow-up. It does not authorize public launch.
+
+ACCESS TRANSITION
+Existing authenticated membership cron checks for the transition every five minutes.
+Before February 1, 2027 at midnight Central: no transition or offer can occur.
+On/after February 1: each registered pilot account receives one audited decision.
+Eligible shorter grants extend through February 6 at 11:59 p.m. Central, with an
+exclusive endpoint of February 7 at 00:00 Central / 06:00 UTC. Pilot access becomes
+complimentary; existing paid/complimentary grant types and longer periods remain.
+Explicit ended-access decisions are preserved. Pending accounts that never enrolled
+are excluded. Pauses, unsubscribes, preferences, preference versions, consent and
+suppression records are untouched, including on accounts receiving a grace grant.
+No Stripe customer, subscription, payment method or charge is created by transition.
+Late recovery after grace ends records a missed window rather than restarting it.
+No repeat transition overwrites a later administrator or billing access decision.
+
+FEBRUARY 1 FOLLOW-UP
+Branded HTML and plain text thank participants, describe $5 monthly billing and the
+February 6 grace deadline, and link to existing account/billing sign-in. Checkout
+must show the exact proration/dates and obtain explicit recurring authorization.
+Pilot participants retain remaining grace when subscribing early, receive no extra
+seven-day trial, and receive no retroactive gap charge when returning later.
+Participants with longer existing access see a thank-you/account-management variant
+that preserves that access and does not ask them to create a duplicate subscription.
+Footer includes support/reply address, business postal address, preferences and
+signed one-click unsubscribe. Trial signup now discloses the single follow-up.
+
+The follow-up becomes due February 1 at 5 a.m. Central, independently of daily or
+weekly digest cadence. It can be submitted only on February 1. A fixed campaign key
+prevents duplicates. Sending requires ALL of: global sending enabled, separately
+authorized public launch, and follow-up campaign enabled. The two new launch/campaign
+settings default FALSE and remain FALSE. No email is sent now and no live payment
+setting has been enabled. Chunk 3E must verify working public checkout before
+enabling these gates. If launch is delayed past February 1, the original offer is
+not silently sent with stale dates; review and approve revised communications.
+
+DELIVERY RELIABILITY AND CONSENT
+Uses the canonical membership jobs, leases, provider idempotency, signed webhooks,
+bounce/complaint suppression and administration history. Pilot offers have a separate
+job kind; they never mark stories/events seen and never use personalized edition
+content. Final submission rechecks cohort, current verified email, consent, pause,
+unsubscribe, suppressions, campaign/launch switches and date window. Snapshot checks
+prevent a changed grant or preferences from silently changing a submitted offer.
+Retries reuse the exact first payload and provider key. Uncertain submissions older
+than the provider window enter review, rather than risking a duplicate send.
+No February digest authorization is introduced: existing January-only enqueue and
+final-submit guards remain. Production paid/grace delivery cutover is Chunk 3E.
+
+EDITOR/PUBLISHER TOOLS
+CMS membership administration shows registered, awaiting transition, potential grace
+extensions and currently eligible follow-up counts, launch/offer holds, transition
+decisions and offer-delivery states. Existing failure/review queue and retry controls
+apply. An isolated iframe previews the thank-you email without queuing or sending.
+Account pages show pilot, grace, longer-access and expired-grace notices.
+
+DATABASE
+Migration 20261206141234_mykrtr_pilot_transition.sql applied to CMS Supabase.
+Private transition table stores before/after access and a decision per member, with
+a matching membership audit record. Functions run as invoker and are service-only;
+RLS/table grants prevent ordinary members or anonymous callers reading the cohort
+or invoking migration/sending/report operations. Existing preparation path is retained
+for editions and coordinated official alerts. No NRCS/editorial tables changed.
+
+VERIFICATION
+Production preflight: one pending test account, zero registered pilot participants.
+Post-migration transition and offer enqueue both return zero today. Cohort, transition
+and offer counts remain zero; billing accounts remain zero. January signup/global
+sending retain their previously authorized TRUE settings; public launch and offer
+settings remain FALSE. No participant data or email preference was changed.
+
+Isolated Postgres tests pass for exact date/time boundaries, repeated transitions,
+longer paid/complimentary grants, shorter complimentary grants, explicit end-access,
+unregistered/unverified users, pause, unsubscribe, suppression, one-time enqueue,
+late opt-out, changed grant after uncertain submission, immutable retry body/key,
+bounce handling, existing seen ledger, launch/campaign holds and February digest
+exclusion. HTML/plain text variants and exact grace access expiry are checked.
+Existing membership suite passes with official-alert coordination plus billing and
+pilot migrations installed together. Billing lifecycle/API, trial signup, email
+layout and 5 a.m./January-only schedule regressions pass. TypeScript passes using
+the existing check that excludes stale generated local dev artifacts.
+Security check complete: no new pilot-function findings; existing unrelated warnings
+are unchanged. Private data/function grants were independently checked in production.
+
+DEPLOYED ACCEPTANCE
+Production deployment dpl_H47pnj9huFVxDacYsmmH1oYLuyCc is READY, including a passing
+Next.js production build. The scoped source package starts from the exact Chunk 3C
+release and changes only the seven Chunk 3D application files; no unrelated worktree
+changes, migration sources, keys or temporary design routes were included.
+The isolated design preview rendered correctly on desktop and at 375px, with no
+horizontal overflow inside the email, correct logo, legible CTA and expected links.
+Production browser confirmed the signup grace/follow-up disclosure and unchecked
+consent, without saving or enrolling the publisher test account. Admin monitoring
+remains behind CMS sign-in; its production report was checked through service RPC.
+HTTP checks: /trial redirects to the working trial page; billing remains private/
+no-store and explicitly disabled; billing API returns 404; unauthenticated membership
+cron returns 401; sample design route is absent in production (404).
+No email was submitted to the real provider as part of this chunk. Delivery retry,
+payload and webhook acceptance used isolated database fixtures and mocked HTTP;
+actual February 1 provider delivery remains a future operational/launch check.
+
+ROLLBACK / RECOVERY
+Keep paid_launch_authorized and pilot_offer_enabled FALSE to hold offers. Global
+sending remains the emergency stop. Review any in-flight submitted jobs with the
+provider before retrying or reverting application code; do not reset idempotency.
+Redeploy prior Chunk 3C only after cancelling unsubmitted pilot_offer jobs and
+reconciling submitted/in-flight offers, since the old worker does not know this kind.
+Retain the additive schema and audit evidence. Do not blanket-restore member rows.
+For an erroneous grant, use the before/after ledger, verify current access still
+matches the recorded after_access and no later grant/billing decision superseded it,
+then make a narrowly scoped, separately audited administrative correction. Never
+restore preferences/consent or remove suppressions as part of access rollback.
+
+REMAINING LAUNCH WORK
+Chunk 3E: explicit public-launch approval, verified tax outcome, live Stripe support
+settings/keys/webhooks, production billing reconciliation, delivery eligibility
+cutover, receipt/reminder delivery, launch/offer gate activation and recovery checks.
+No trial volunteers are currently enrolled, so real cohort results and actual
+February 1 follow-up delivery remain future operational observations.
+
+EMAIL WORDING CORRECTION — December 6, 2026
+Clarified that complimentary access through February 6 is unconditional. Completing
+checkout by that date maintains uninterrupted delivery afterward; the first invoice
+covers February 7 onward. Removed wording suggesting checkout was required to retain
+complimentary days. HTML, plain text and exported preview updated; transition and
+billing rules unchanged. Pilot regression passed. Corrected production release:
+dpl_26tHT6yW5Tn7j7v2aMMZ5dn21csj.
