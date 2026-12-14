@@ -1,0 +1,102 @@
+openapi: 3.1.0
+info:
+  title: KRTR Local La Porte City Calendar Feed
+  version: 1.0.0
+  description: Published, publicly visible DLPC events whose city is La Porte City. Includes Chamber and other community listings. Authentication is not required.
+servers:
+  - url: https://www.krtrlocal.tv
+    description: Production
+paths:
+  /api/calendar/lpc:
+    get:
+      operationId: listLaPorteCityEvents
+      summary: List public La Porte City events
+      description: Dates are inclusive in America/Chicago. Multi-day events that overlap the requested range are included. Follow nextOffset with the same response dates to continue.
+      security: []
+      parameters:
+        - name: from
+          in: query
+          description: First local calendar date. Defaults to today in America/Chicago.
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          description: Last local calendar date. Defaults to from plus 89 days. The inclusive range may span up to 366 days.
+          schema: { type: string, format: date }
+        - name: offset
+          in: query
+          description: Number of records to skip. Use nextOffset returned by the server.
+          schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
+      responses:
+        '200':
+          description: Up to 100 events ordered by start time and ID, or an empty list when there are no matches.
+          headers:
+            Access-Control-Allow-Origin:
+              schema: { type: string, const: '*' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventPage'
+        '400':
+          description: Invalid date range or offset.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Feed temporarily unavailable. Retry with backoff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    EventPage:
+      type: object
+      required: [timeZone, from, to, events, nextOffset]
+      properties:
+        timeZone: { type: string, const: America/Chicago }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        events:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/Event'
+        nextOffset:
+          type: [integer, 'null']
+          description: Offset for the next page, or null when finished.
+    Event:
+      type: object
+      required: [id, title, description, startsAt, endsAt, status, location, imageUrl, chamberLabel, url]
+      properties:
+        id: { type: string, format: uuid, description: Stable public event ID }
+        title: { type: string }
+        description: { type: [string, 'null'], description: Render as text }
+        startsAt:
+          type: string
+          example: '2026-12-18T18:30:00'
+          description: Local wall-clock timestamp without UTC offset. Interpret using timeZone.
+        endsAt:
+          type: [string, 'null']
+          description: Local wall-clock timestamp in timeZone, or null when no end was supplied.
+        status:
+          type: string
+          examples: [scheduled, canceled, postponed, rescheduled]
+          description: Real-world event status. Clients should tolerate additional values.
+        location:
+          type: object
+          required: [name, address, city, state, postalCode]
+          properties:
+            name: { type: [string, 'null'] }
+            address: { type: [string, 'null'] }
+            city: { type: string }
+            state: { type: [string, 'null'] }
+            postalCode: { type: [string, 'null'] }
+        imageUrl: { type: [string, 'null'] }
+        chamberLabel: { type: [string, 'null'], description: Public Chamber or member designation when available }
+        url: { type: string, format: uri, description: Event details on the KRTR public calendar }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
