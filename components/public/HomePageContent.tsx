@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import SalesPlacement from "@/components/public/SalesPlacement";
 import { createPublicClient } from "@/lib/supabase/public";
-import StoryRow from "@/components/public/StoryRow";
-import { dailyHref, getLatestPublishedDaily, type PublicDaily } from "@/lib/dailys";
-import { formatDateInTimeZone, getDateTextInTimeZone } from "@/lib/dates";
+import CalendarPage from "@/components/public/pages/CalendarPage";
+import WeatherSummary from "@/components/public/WeatherSummary";
+import MuxPlayer from "@/components/public/MuxPlayer";
+import { getWeatherPageData } from "@/lib/weather";
+import ModuleSponsor from "@/components/public/ModuleSponsor";
+import { dailyHref, getLatestPublishedDaily } from "@/lib/dailys";
+import { formatDateInTimeZone } from "@/lib/dates";
 import { getNominationBannerText } from "@/lib/nominations";
 import { getCurrentOpenNomination } from "@/lib/nominationsServer";
 import { getVotingBannerText } from "@/lib/nominationVoting";
@@ -32,7 +35,6 @@ function withResolvedStoryImage(story: Story): Story {
   return { ...story, image_url: story.image_url || articleImage };
 }
 
-import { storyListSize } from "@/lib/storyListSize";
 
 type HomePageContentProps = {
   storyCount?: string | string[];
@@ -84,89 +86,6 @@ async function getSlotStories(siteScopeKey: string) {
   return { storiesById, slots: slots || [] };
 }
 
-async function getRecentStories(siteScopeKey: string, skipIds: string[], count: number) {
-  const supabase = createPublicClient();
-  const publishVisibilityFilter = `published_at.is.null,published_at.lte.${new Date().toISOString()}`;
-  const { data, error } = await supabase
-    .from("stories")
-    .select(HOMEPAGE_STORY_SELECT)
-    .eq("district_key", siteScopeKey)
-    .eq("status", "published")
-    .or(publishVisibilityFilter)
-    .order("published_at", { ascending: false })
-    .order("id")
-    .limit(count + skipIds.length + 1);
-
-  if (error) {
-    console.error("[HomePageContent:getRecentStories] Supabase query failed", error);
-    throw new Error(`[HomePageContent:getRecentStories] ${error.message}`);
-  }
-
-  let stories = (data || []).map((story) => withResolvedStoryImage(story as unknown as Story));
-
-  if (!stories.length) {
-    const { data: fallbackData, error: fallbackError } = await supabase
-      .from("stories")
-      .select(HOMEPAGE_STORY_SELECT)
-      .eq("district_key", siteScopeKey)
-      .eq("status", "published")
-      .or(publishVisibilityFilter)
-      .order("created_at", { ascending: false })
-      .order("id")
-      .limit(count + skipIds.length + 1);
-
-    if (fallbackError) {
-      console.error(
-        "[HomePageContent:getRecentStories] fallback created_at query failed",
-        fallbackError
-      );
-      throw new Error(
-        `[HomePageContent:getRecentStories:fallback] ${fallbackError.message}`
-      );
-    }
-
-    stories = (fallbackData || []).map((story) => withResolvedStoryImage(story as unknown as Story));
-  }
-
-  return stories.filter((story) => !skipIds.includes(story.id));
-}
-
-function DailyCard({ daily }: { daily: PublicDaily }) {
-  return (
-    <section className="mb-8">
-      <article className="grid gap-4 rounded-lg border border-black/5 bg-white p-4 md:grid-cols-[180px_1fr]">
-        {daily.image_url ? (
-          <a href={dailyHref(daily)} className="block aspect-video overflow-hidden rounded">
-            <img src={daily.image_url} alt="" className="h-full w-full object-cover" />
-          </a>
-        ) : (
-          <div className="block aspect-video rounded bg-neutral-100" />
-        )}
-        <div className="grid content-start gap-3">
-          <h2 className="text-lg font-semibold">
-            <a href={dailyHref(daily)} className="hover:underline">
-              {daily.title || "(Untitled)"}
-            </a>
-          </h2>
-          {daily.published_at && (
-            <time className="text-sm text-muted" dateTime={daily.published_at}>
-              {formatDateInTimeZone(daily.published_at)}
-            </time>
-          )}
-          <div>
-            <a
-              href={dailyHref(daily)}
-              className="inline-flex rounded bg-krtrRed px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
-            >
-              Watch Now
-            </a>
-          </div>
-        </div>
-      </article>
-    </section>
-  );
-}
-
 export default async function HomePageContent({
   siteScopeKey,
   debug = false,
@@ -197,135 +116,44 @@ export default async function HomePageContent({
     ? storiesById.get(slotMap.get("hero") as string)
     : null;
 
-  const topStories = ["top1", "top2", "top3", "top4"]
-    .map((slot) => slotMap.get(slot))
-    .filter(Boolean)
-    .map((id) => storiesById.get(id as string))
-    .filter(Boolean) as Story[];
-
-  const skipIds = [
-    ...(heroStory?.id ? [heroStory.id] : []),
-    ...topStories.map((story) => story.id),
-  ];
-  const count = storyListSize(storyCount, 16);
-  const recentStories = await getRecentStories(siteScopeKey, skipIds, count);
-  const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
-    ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).host
-    : "missing";
-  const debugInfo = {
-    siteScopeKey,
-    supabaseHost,
-    slots: slots.length,
-    slotStoryCount: storiesById.size,
-    heroStoryId: heroStory?.id || null,
-    topStoryIds: topStories.map((story) => story.id),
-    skippedIds: skipIds,
-    recentStoryCount: recentStories.length,
-    recentStoryIds: recentStories.map((story) => story.id),
-    recentStorySlugs: recentStories.map((story) => story.slug || null),
-  };
-  console.info("[HomePageContent] story debug", debugInfo);
+  const weather = await getWeatherPageData(siteScopeKey as DistrictKey).catch(() => null);
+  const communities = siteScopeKey === "vs" ? "Vinton, Shellsburg, and Vinton-Shellsburg Schools"
+    : siteScopeKey === "bc" ? "Benton Community and its schools"
+    : "La Porte City, Dysart, and Union Community Schools";
 
   return (
     <main className="mx-auto max-w-site px-4 py-6">
       {previewBanner}
-      {trackAds&&<SalesPlacement product="P01"/>}
-      {debug && (
-        <pre className="mb-6 overflow-auto rounded bg-neutral-900 p-3 text-xs text-white">
-          {JSON.stringify(debugInfo, null, 2)}
-        </pre>
-      )}
-      {activeNomination && (
-        <section className="mb-8">
-          <Link
-            href="/nominations"
-            className="block rounded-lg border border-neutral-200 bg-gradient-to-r from-amber-100 via-orange-50 to-white p-5 transition hover:border-neutral-300 hover:shadow-sm"
-          >
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-600">
-              Nominations Open
-            </p>
-            <p className="mt-2 text-xl font-semibold text-neutral-900">
-              {getNominationBannerText(activeNomination.category)}
-            </p>
-            <p className="mt-2 text-sm text-neutral-700">Tap here to submit a nomination.</p>
-          </Link>
+      {priorityAlert && <section role="alert" className="mb-6 border-l-4 border-yellow-500 bg-yellow-100 p-5 text-black"><h2 className="break-words text-xl font-semibold">{priorityAlert.headline}</h2><p className="mt-3 whitespace-pre-wrap break-words">{priorityAlert.message}</p>{priorityAlert.link_url && <a href={priorityAlert.link_url} className="mt-4 inline-block font-semibold underline">More Information</a>}</section>}
+      <div className="mb-6 grid items-center gap-5 md:grid-cols-[1.5fr_1fr]">
+        <section>
+          <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-krtrRed">KRTR Local</p>
+          <h1 className="text-3xl font-bold text-krtrNavy sm:text-4xl">Your Community. Connected.</h1>
+          <p className="mt-3 max-w-xl text-neutral-700">Your connection to events and useful community information for {communities}.</p>
+          <a href="/calendar/submit" data-track="event_submission_start" className="mt-4 inline-block rounded bg-krtrRed px-4 py-2 text-sm font-semibold text-white">Submit an Event</a>
         </section>
-      )}
-
-      {latestDaily && <DailyCard daily={latestDaily} />}
-
-      {priorityAlert && <section role="alert" className="mb-8 border-l-4 border-yellow-500 bg-yellow-100 p-6 text-black"><h1 className="break-words text-2xl font-semibold">{priorityAlert.headline}</h1><p className="mt-3 whitespace-pre-wrap break-words">{priorityAlert.message}</p>{priorityAlert.link_url && <a href={priorityAlert.link_url} className="mt-4 inline-block font-semibold underline">More Information</a>}</section>}
-      {!priorityAlert && heroStory && (
-        <section className="mb-8 rounded-lg bg-white p-4 lg:mx-auto lg:max-w-[50%]">
-          <a href={storyHref(heroStory)} className="block">
-            {heroStory.image_url && (
-              <img
-                src={heroStory.image_url}
-                alt=""
-                className="w-full rounded-lg object-cover"
-              />
-            )}
-            <div className="mt-4">
-              <h1 className="text-2xl font-semibold">{heroStory.title}</h1>
-              {heroStory.published_at && (
-                <p className="text-sm text-muted">
-                  {formatDateInTimeZone(heroStory.published_at)}
-                </p>
-              )}
-              {heroStory.tease && (
-                <p className="mt-2 text-neutral-700">{heroStory.tease}</p>
-              )}
-            </div>
-          </a>
-        </section>
-      )}
-
-      {activeVotingSession && (
-        <section className="mb-8">
-          <Link
-            href={`/nominations/vote/${activeVotingSession.slug}`}
-            className="block rounded-lg border border-neutral-200 bg-gradient-to-r from-sky-100 via-white to-emerald-50 p-5 transition hover:border-neutral-300 hover:shadow-sm"
-          >
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-600">
-              Voting Open
-            </p>
-            <p className="mt-2 text-xl font-semibold text-neutral-900">
-              {getVotingBannerText(activeVotingSession.category)}
-            </p>
-            <p className="mt-2 text-sm text-neutral-700">Tap here to vote for this month&apos;s finalists.</p>
-          </Link>
-        </section>
-      )}
-
-      {topStories.length > 0 && (
-        <section className="mb-8">
-          <h2 className="mb-3 text-lg font-semibold">Top Stories</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            {topStories.map((story) => (
-              <StoryRow key={story.id} story={story} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="mb-8">
-        <h2 className="mb-3 text-lg font-semibold">Recent Stories</h2>
-        <div className="grid gap-4">
-          {recentStories.slice(0, count).map((story, index) => (
-            <div key={story.id} id={`recent-story-${index}`} className="scroll-mt-6"><StoryRow story={story} /></div>
-          ))}
-          {recentStories.length === 0 && (
-            <p className="rounded bg-white p-4 text-sm text-neutral-600">
-              No recent stories were returned by the homepage query.
-            </p>
-          )}
-        </div>
-        {recentStories.length > count && count < 900 && (
-          <a href={`/?stories=${count + 16}#recent-story-${count}`} className="mt-4 inline-block rounded border bg-white px-4 py-2 text-sm font-semibold">Load more stories</a>
-        )}
-      </section>
-
-      {trackAds&&<SalesPlacement product="P03"/>}
+        <WeatherSummary weather={weather} />
+      </div>
+      {heroStory && <section aria-label="Featured coverage" className="mb-6 overflow-hidden rounded-lg border border-black/10 bg-white">
+        <a href={storyHref(heroStory)} className={heroStory.image_url ? "grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_2fr]" : "block p-5"}>
+          {heroStory.image_url && <img src={heroStory.image_url} alt="" className="aspect-video w-full rounded object-cover" />}
+          <div><p className="text-xs font-semibold uppercase tracking-widest text-krtrRed">Featured coverage</p><h2 className="mt-2 text-2xl font-semibold text-krtrNavy">{heroStory.title}</h2>{heroStory.tease && <p className="mt-2 text-neutral-700">{heroStory.tease}</p>}{heroStory.published_at && <time dateTime={heroStory.published_at} className="mt-2 block text-sm text-muted">{formatDateInTimeZone(heroStory.published_at)}</time>}</div>
+        </a>
+      </section>}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2.5fr)_minmax(0,1fr)]">
+        <CalendarPage districtKey={siteScopeKey as DistrictKey} embedded trackAds={trackAds} />
+        <aside aria-label="Community information" className="grid min-w-0 gap-5">
+          {latestDaily && <section aria-labelledby="kickstart-heading" className="rounded-lg border border-black/10 bg-white p-4">
+            <h2 id="kickstart-heading" className="text-xl font-semibold text-krtrNavy">Morning Kickstart</h2>
+            <ModuleSponsor districtKey={siteScopeKey as DistrictKey} module="morning-kickstart" />
+            <a href={dailyHref(latestDaily)} data-track="morning_kickstart_open" className="my-3 block font-semibold underline">{latestDaily.title}</a>
+            {latestDaily.mux_playback_id ? <MuxPlayer analyticsEvent="morning_kickstart_play" playbackId={latestDaily.mux_playback_id} poster={latestDaily.image_url} orientation={latestDaily.video_orientation} /> : latestDaily.image_url && <a href={dailyHref(latestDaily)} data-track="morning_kickstart_open"><img src={latestDaily.image_url} alt={latestDaily.title} className="aspect-video w-full rounded object-cover" /></a>}
+          </section>}
+          {activeNomination && <section className="rounded-lg border bg-amber-50 p-4"><h2 className="font-semibold">Nominations open</h2><Link href="/nominations" className="mt-2 block underline">{getNominationBannerText(activeNomination.category)}</Link></section>}
+          {activeVotingSession && <section className="rounded-lg border bg-white p-4"><h2 className="font-semibold">Community voting</h2><Link href={`/nominations/vote/${activeVotingSession.slug}`} className="mt-2 block underline">{getVotingBannerText(activeVotingSession.category)}</Link></section>}
+          <section className="rounded-lg border border-black/10 bg-white p-4"><h2 className="font-semibold text-krtrNavy">Community coverage</h2><p className="mt-2 text-sm text-neutral-700">Read past reporting and occasional original stories from our communities.</p><Link href="/news-archive" className="mt-3 inline-block text-sm font-semibold underline">Browse the News Archive</Link></section>
+        </aside>
+      </div>
     </main>
   );
 }

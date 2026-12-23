@@ -1,7 +1,6 @@
 import { createPublicClient } from "@/lib/supabase/public";
 import { unstable_noStore as noStore } from "next/cache";
 import { getDateTimeTextInTimeZone, getNaiveDateTimeText } from "@/lib/dates";
-import { getCurrentWeather } from "@/lib/weather";
 import { getCurrentDistrict,getCurrentSiteScopeKey } from "@/lib/districtServer";
 import OfficialAlertCarousel from './OfficialAlertCarousel';
 import {publicOfficialAlerts} from '@/lib/official-alerts/public';
@@ -26,19 +25,6 @@ function isActiveNowInChicago(alert: AlertRow) {
 async function LegacyAlertBanner() {
   noStore();
   const district = await getCurrentDistrict();
-  const weather = await getCurrentWeather(district.key).catch(() => null);
-  if (weather && weather.alerts.length > 0) {
-    return (
-      <div className="bg-krtrRed text-white">
-        <div className="mx-auto max-w-site px-4 py-2 text-center text-sm">
-          <a href="/weather" className="font-semibold underline">
-            Weather Alert{weather.alerts.length > 1 ? "s" : ""}: {weather.alerts.join(" | ")}
-          </a>
-        </div>
-      </div>
-    );
-  }
-
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("alerts")

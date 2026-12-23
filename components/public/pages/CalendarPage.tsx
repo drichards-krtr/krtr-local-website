@@ -1,6 +1,10 @@
+import EventDetailsDialog from "@/components/public/EventDetailsDialog";
+import EventImage from "@/components/public/EventImage";
+import { communityCategory, communityLocationMatches, COMMUNITY_CATEGORIES, COMMUNITY_LOCATIONS } from "@/lib/communityCalendar";
+import type { ContentTaxonomy } from "@/lib/contentTaxonomy";
 import {eventDisplayTitle,cancellationIsVisible} from '@/lib/eventPresentation';
 import SalesPlacement from "@/components/public/SalesPlacement";
-import { getDistrictConfig, type DistrictKey } from "@/lib/districts";
+import { type DistrictKey } from "@/lib/districts";
 import { createPublicClient } from "@/lib/supabase/public";
 import {
   formatNaiveDateTime,
@@ -43,6 +47,7 @@ type EventItem = {
   state: string | null;
   zip: string | null;
   is_school_sports: boolean;
+  content_taxonomy?: ContentTaxonomy | null;
   real_world_status?: string | null;
   cancellation_visible_until?: string | null;
   chamber_event_label?: string | null;
@@ -89,21 +94,6 @@ function withParams(base: Record<string, string | string[] | undefined>, next: R
   }
   const query = params.toString();
   return query ? `/calendar?${query}` : "/calendar";
-}
-
-function splitGenderPrefix(name: string) {
-  const match = /^(Boys|Girls)\s+(.+)$/i.exec(name.trim());
-  if (!match) return { base: name.trim(), genderRank: 0 };
-  return { base: match[2], genderRank: match[1].toLowerCase() === "boys" ? 1 : 2 };
-}
-
-function compareTermNames(a: string, b: string) {
-  const left = splitGenderPrefix(a);
-  const right = splitGenderPrefix(b);
-  const base = left.base.localeCompare(right.base);
-  if (base !== 0) return base;
-  if (left.genderRank !== right.genderRank) return left.genderRank - right.genderRank;
-  return a.localeCompare(b);
 }
 
 function formatEventWindow(startAt: string, endAt: string | null) {
@@ -183,12 +173,11 @@ function renderEventDetails(event: EventItem) {
   const directions = eventDirections(event);
 
   return (
-    <div className="grid gap-3">
+    <div className={`mt-3 grid gap-3 ${event.image_url ? "sm:grid-cols-[112px_minmax(0,1fr)]" : ""}`}>
       {event.image_url && (
-        <a href={event.image_url} target="_blank" rel="noreferrer" className="inline-block">
-          <img src={event.image_url} alt="" className="max-h-[250px] max-w-[300px] rounded border border-neutral-200 object-contain" />
-        </a>
+        <EventImage src={event.image_url} title={event.title} />
       )}
+      <div className="min-w-0 space-y-2">
       <div className="text-sm text-neutral-600">{formatEventWindow(event.start_at, event.end_at)}</div>
       {term && <div className="text-sm font-medium">{term.name}</div>}
       {locationLines.length > 0 && (
@@ -198,6 +187,7 @@ function renderEventDetails(event: EventItem) {
           ))}
         </div>
       )}
+      <details className="mt-2 text-sm" data-track="calendar_event_details"><summary className="w-fit cursor-pointer font-semibold underline">Event details and directions</summary>
       {directions && (
         <section className="grid gap-2 border-t border-neutral-200 pt-3">
           <h3 className="text-sm font-semibold">Get Directions</h3>
@@ -225,6 +215,8 @@ function renderEventDetails(event: EventItem) {
           ))}
         </div>
       )}
+      </details>
+      </div>
     </div>
   );
 }
@@ -232,9 +224,15 @@ function renderEventDetails(event: EventItem) {
 export default async function CommunityCalendarPage({
   districtKey,
   searchParams,
+  embedded = false,
+  trackAds = true,
 }: {
   districtKey: DistrictKey;
+  embedded?: boolean;
+  trackAds?: boolean;
   searchParams?: Promise<{
+    category?: string;
+    location?: string;
     towns?: string | string[];
     sports?: string | string[];
     activities?: string | string[];
@@ -259,7 +257,9 @@ export default async function CommunityCalendarPage({
   const selectedActivities = getParamSet(resolvedSearchParams.activities);
   const selectedEventType = String(resolvedSearchParams.event_type || "");
   const includeSchoolSports = getLastParam(resolvedSearchParams.include_school_sports) !== "0";
-  const view = resolvedSearchParams.view === "list" ? "list" : "calendar";
+  const view = resolvedSearchParams.view === "calendar" ? "calendar" : "list";
+  const category = COMMUNITY_CATEGORIES.find(value => value === resolvedSearchParams.category) || "All";
+  const location = COMMUNITY_LOCATIONS.find(value => value === resolvedSearchParams.location) || "All locations";
   const offset = Math.max(0, Number(resolvedSearchParams.offset || "0") || 0);
   const weeks = resolvedSearchParams.weeks === "4" ? 4 : 1;
   let from = validCalendarDate(resolvedSearchParams.from);
@@ -276,49 +276,8 @@ export default async function CommunityCalendarPage({
   const calendarEnd = rangeEnd && rangeEnd < windowEnd ? rangeEnd : windowEnd;
   const selectedEventId = String(resolvedSearchParams.selected_event || "");
   const selectColumns =
-      "id, title, description, body_html, location, location_name, address, city, state, zip, start_at, end_at, image_url, link_1_url, link_1_text, link_2_url, link_2_text, is_school_sports, real_world_status, cancellation_visible_until, chamber_event_label, event_classification_assignments(event_classification_terms(id, kind, name, enabled))";
+      "id, title, description, body_html, location, location_name, address, city, state, zip, start_at, end_at, image_url, link_1_url, link_1_text, link_2_url, link_2_text, is_school_sports, content_taxonomy, real_world_status, cancellation_visible_until, chamber_event_label, event_classification_assignments(event_classification_terms(id, kind, name, enabled))";
 
-  const { data, error } = await supabase
-    .from("events")
-    .select(selectColumns)
-    .eq("district_key", districtKey)
-    .eq("status", "published")
-    .or(`start_at.gte.${todayDate},end_at.gte.${todayDate},cancellation_visible_until.gte.${todayDate}`)
-    .order("start_at", { ascending: true })
-    .limit(FILTER_LOOKAHEAD_LIMIT);
-
-  if (error) {
-    console.error("[CommunityCalendarPage] events query failed", error);
-    throw new Error(`[CommunityCalendarPage] ${error.message}`);
-  }
-
-  const upcomingEvents = ((data || []) as unknown as EventItem[]).filter((event) => includeOnCalendar(event, nowText, todayDate));
-  const townOptions = Array.from(
-    new Set(
-      upcomingEvents
-        .filter((event) => {
-          const term = getClassification(event);
-          return (!term || term.kind === "event_type") && !event.is_school_sports;
-        })
-        .map((event) => getEventTown(event))
-        .filter(Boolean)
-    )
-  ).sort((a, b) => a.localeCompare(b));
-  const termOptions = upcomingEvents.reduce(
-    (options, event) => {
-      const term = getClassification(event);
-      if (term) options[term.kind].add(term.name);
-      return options;
-    },
-    { sport: new Set<string>(), extra_curricular: new Set<string>(), event_type: new Set<string>() }
-  );
-  const sportOptions = Array.from(termOptions.sport).sort(compareTermNames);
-  const activityOptions = Array.from(termOptions.extra_curricular).sort(compareTermNames);
-  const eventTypeOptions = Array.from(termOptions.event_type).sort(compareTermNames);
-  const hasSchoolSports = upcomingEvents.some((event) => {
-    const term = getClassification(event);
-    return event.is_school_sports || term?.kind === "sport";
-  });
   const displayEvents: EventItem[] = [];
   {
     const start = view === "calendar" ? calendarStart : from || (to ? "" : todayDate);
@@ -334,6 +293,7 @@ export default async function CommunityCalendarPage({
     }
   }
   const filteredEvents = displayEvents.filter((event) =>
+    (category === "All" || communityCategory(event) === category) && communityLocationMatches(event, location) &&
     cancellationIsVisible(event,nowText) && (view !== "list" || Boolean(from || to) || includeOnCalendar(event, nowText, todayDate)) &&
     eventMatchesFilters(
       event,
@@ -358,89 +318,38 @@ export default async function CommunityCalendarPage({
       ? calendarEvents.find((event) => event.id === selectedEventId) || null
       : null;
 
+  const Container = embedded ? "div" : "main";
+  const Heading = embedded ? "h2" : "h1";
+  const DateHeading = embedded ? "h3" : "h2";
+  const EventHeading = embedded ? "h4" : "h3";
+  const listStartDay = from || (to ? "" : todayDate);
+  const groupDay = (event: EventItem) => {
+    const startDay = getNaiveDateText(event.start_at);
+    return listStartDay && startDay < listStartDay ? listStartDay : startDay;
+  };
   return (
-    <main className="mx-auto max-w-site px-4 py-6">
-      <section className="rounded-lg bg-white p-6">
+    <Container className={embedded ? "min-w-0" : "mx-auto max-w-site px-4 py-6"}>
+      <section id="calendar" aria-label="Community Calendar" className="rounded-lg bg-white p-4 sm:p-6">
         <header className="mb-4">
-          <h1 className="text-2xl font-semibold">Community Calendar</h1>
-          <a href="/discover?kind=event" className="mt-2 inline-block font-semibold underline">Explore events by topic, audience, school, admission, and community relevance</a>
+          <Heading className="text-2xl font-semibold text-krtrNavy">Community Calendar</Heading>
           <p className="text-sm text-neutral-600">Upcoming community events, sorted by soonest start time.</p>
-          <p className="mt-2 text-sm text-neutral-700">
-            These are just the events we know about. <a href="/calendar/submit" className="font-semibold underline">Click Here</a> to submit an event!
-          </p>
+          <p className="mt-2 text-sm text-neutral-700">Have something coming up? <a href="/calendar/submit" data-track="event_submission_start" className="font-semibold underline">Submit an Event</a>.</p>
         </header>
-        <SalesPlacement product="P06"/>
+        {trackAds && <SalesPlacement product="P06"/>}
 
-        <form className="mb-5 rounded border border-neutral-200 bg-neutral-50 p-4">
+        <form action="/calendar" data-track-submit="calendar_filter" className="mb-5 rounded border border-neutral-200 bg-neutral-50 p-4">
           <input type="hidden" name="view" value={view} />
           {view === "calendar" && <input type="hidden" name="weeks" value={weeks} />}
-          <div className="mb-4 flex flex-wrap gap-4 text-sm">
+          <details className="mb-4 text-sm" open={Boolean(from || to)}>
+          <summary className="w-fit cursor-pointer font-semibold">Date range (optional)</summary>
+          <div className="mt-3 flex flex-wrap gap-4 text-sm">
             <label className="grid gap-1">Start date<input className="rounded border bg-white p-2" type="date" name="from" defaultValue={from} /></label>
             <label className="grid gap-1">End date<input className="rounded border bg-white p-2" type="date" name="to" defaultValue={to} /></label>
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            {townOptions.length > 0 && (
-              <fieldset>
-                <legend className="mb-2 text-sm font-semibold">Filter by town</legend>
-                <div className="flex flex-wrap gap-x-4 gap-y-2">
-                  {townOptions.map((town) => (
-                    <label key={town} className="inline-flex items-center gap-2 text-sm">
-                      <input type="checkbox" name="towns" value={town} defaultChecked={selectedTowns.has(town)} />
-                      {town}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            )}
-            {sportOptions.length > 0 && (
-              <fieldset>
-                <legend className="mb-2 text-sm font-semibold">Filter by sport</legend>
-                <div className="flex flex-wrap gap-x-4 gap-y-2">
-                  {sportOptions.map((sport) => (
-                    <label key={sport} className="inline-flex items-center gap-2 text-sm">
-                      <input type="checkbox" name="sports" value={sport} defaultChecked={selectedSports.has(sport)} />
-                      {sport}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            )}
-            {activityOptions.length > 0 && (
-              <fieldset>
-                <legend className="mb-2 text-sm font-semibold">Filter by activity</legend>
-                <div className="flex flex-wrap gap-x-4 gap-y-2">
-                  {activityOptions.map((activity) => (
-                    <label key={activity} className="inline-flex items-center gap-2 text-sm">
-                      <input type="checkbox" name="activities" value={activity} defaultChecked={selectedActivities.has(activity)} />
-                      {activity}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            )}
-            {eventTypeOptions.length > 0 && (
-              <label className="grid gap-2 text-sm">
-                <span className="font-semibold">Filter by event type</span>
-                <select name="event_type" defaultValue={selectedEventType} className="w-fit rounded border border-neutral-300 bg-white px-3 py-2">
-                  <option value="">All</option>
-                  {eventTypeOptions.map((eventType) => (
-                    <option key={eventType} value={eventType}>{eventType}</option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {hasSchoolSports && (
-              <label className="inline-flex items-center gap-2 text-sm font-medium">
-                <input type="hidden" name="include_school_sports" value="0" />
-                <input
-                  type="checkbox"
-                  name="include_school_sports"
-                  value="1"
-                  defaultChecked={includeSchoolSports}
-                />
-                Include school sports
-              </label>
-            )}
+          </details>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="grid gap-1 text-sm font-semibold">Category<select name="category" defaultValue={category} className="min-w-0 rounded border bg-white p-2">{COMMUNITY_CATEGORIES.map(value => <option key={value}>{value}</option>)}</select></label>
+            <label className="grid gap-1 text-sm font-semibold">Location<select name="location" defaultValue={location} className="min-w-0 rounded border bg-white p-2">{COMMUNITY_LOCATIONS.map(value => <option key={value}>{value}</option>)}</select></label>
           </div>
           <div className="mt-4 flex flex-wrap gap-3">
             <button type="submit" className="rounded bg-neutral-900 px-3 py-2 text-sm font-semibold text-white">Apply</button>
@@ -448,6 +357,10 @@ export default async function CommunityCalendarPage({
           </div>
         </form>
 
+        <nav aria-label="Choose an event date" className="mb-4 flex gap-2 overflow-x-auto pb-2">
+          <a href={withParams(resolvedSearchParams, { from: undefined, to: undefined, offset: 0, view: "list" })} className="shrink-0 rounded border px-3 py-2 text-sm font-semibold">Upcoming</a>
+          {Array.from({ length: 7 }, (_, index) => addDays(todayDate, index)).map(day => <a key={day} data-track="calendar_date" href={withParams(resolvedSearchParams, { from: day, to: day, offset: 0, view: "list" })} aria-current={from === day && to === day ? "date" : undefined} className={`shrink-0 rounded border px-3 py-2 text-center text-sm ${from === day && to === day ? "bg-krtrNavy text-white" : "bg-white"}`}>{new Date(day + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" })}</a>)}
+        </nav>
         <div className="mb-5 flex flex-wrap gap-3">
           <a href={withParams(resolvedSearchParams, { view: "list", offset: 0, selected_event: undefined })} className={`rounded px-3 py-2 text-sm font-semibold ${view === "list" ? "bg-neutral-900 text-white" : "border border-neutral-300"}`}>List</a>
           <a href={withParams(resolvedSearchParams, { view: "calendar", offset: 0, week_start: calendarStart, selected_event: undefined })} className={`rounded px-3 py-2 text-sm font-semibold ${view === "calendar" ? "bg-neutral-900 text-white" : "border border-neutral-300"}`}>Calendar</a>
@@ -465,12 +378,16 @@ export default async function CommunityCalendarPage({
           pageEvents.length > 0 ? (
             <div className="grid gap-4">
               {pageEvents.map((event, index) => (
+                <div key={event.id}>
+                {(index === 0 || groupDay(pageEvents[index - 1]) !== groupDay(event)) && <DateHeading className="mb-3 border-b pb-2 font-semibold text-krtrNavy">{new Date(groupDay(event) + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric", year: "numeric" })}</DateHeading>}
                 <article key={event.id} id={`event-${index}`} className={`scroll-mt-6 rounded border p-4 ${event.chamber_event_label ? "border-2 border-amber-500" : "border-neutral-200"}`}>
                   <ChamberLabel event={event} />
-                  <h2 className={`text-lg font-semibold ${event.real_world_status==='canceled'?'text-red-800':''}`}>{eventDisplayTitle(event)}</h2>
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-neutral-600">{communityCategory(event)}</p>
+                  <EventHeading className={`text-lg font-semibold ${event.real_world_status==='canceled'?'text-red-800':''}`}>{eventDisplayTitle(event)}</EventHeading>
                   {event.real_world_status && !["scheduled","canceled","postponed","rescheduled"].includes(event.real_world_status) && <p className="font-bold uppercase">{event.real_world_status}</p>}
                   {renderEventDetails(event)}
                 </article>
+                </div>
               ))}
               {hasMore && (
                 <a href={`${withParams(resolvedSearchParams, { view: "list", offset: offset + PAGE_SIZE })}#event-${offset + PAGE_SIZE}`} className="w-fit rounded border border-neutral-300 px-4 py-2 text-sm font-semibold">Load more</a>
@@ -481,7 +398,9 @@ export default async function CommunityCalendarPage({
           )
         ) : (
           <>
-            <div className={`grid gap-2 ${weeks === 4 ? "md:grid-cols-7" : "grid-cols-1 md:grid-cols-7"}`}>
+            <p className="mb-2 hidden text-xs text-neutral-500 sm:block">Scroll across to see the full week.</p>
+            <div tabIndex={0} role="region" aria-label="Calendar week grid" className="calendar-week-scroll overflow-x-auto rounded-xl border border-neutral-200 bg-neutral-50/70">
+            <div className="calendar-week-grid grid gap-px bg-neutral-200 sm:grid-cols-[repeat(7,minmax(160px,1fr))]">
               {calendarDays.map((day) => {
                 const dayEvents = calendarEvents.filter((event) => {
                   const startDay = getNaiveDateText(event.start_at);
@@ -489,12 +408,20 @@ export default async function CommunityCalendarPage({
                   return startDay <= day && day <= endDay;
                 });
                 return (
-                  <div key={day} className="min-h-[120px] min-w-0 rounded border border-neutral-200 p-3">
-                    <div className="mb-2 text-sm font-semibold">{day}</div>
-                    <div className="grid gap-2">
+                  <section key={day} aria-label={new Date(day + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", dateStyle: "full" })} className={`min-w-0 p-3 sm:min-h-[240px] ${day === todayDate ? "bg-slate-50" : "bg-white"}`}>
+                    <header className="mb-3 flex items-center justify-between gap-2 border-b border-neutral-100 pb-3">
+                      <h3 className="text-sm font-semibold text-krtrNavy">
+                        <span className="block text-xs font-medium uppercase tracking-wider text-neutral-500">{new Date(day + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short" })}</span>
+                        <time dateTime={day} className="mt-1 block">{new Date(day + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" })}</time>
+                      </h3>
+                      {day === todayDate && <span className="rounded-full bg-krtrNavy px-2 py-1 text-[10px] font-semibold text-white">Today</span>}
+                    </header>
+                    <div className="grid content-start gap-3">
+                      {!dayEvents.length && <p className="py-2 text-xs text-neutral-500">No events listed</p>}
                       {dayEvents.map((event) => (
+                        <article key={event.id} className={`min-w-0 overflow-hidden rounded-lg border bg-white p-2 shadow-sm ${event.chamber_event_label ? "border-2 border-amber-500" : "border-neutral-200"}`}>
+                          {event.image_url && <EventImage src={event.image_url} title={event.title} compact />}
                         <a
-                          key={event.id}
                           href={withParams(resolvedSearchParams, {
                             view: "calendar",
                             week_start: calendarStart,
@@ -502,31 +429,23 @@ export default async function CommunityCalendarPage({
                           })}
                           style={event.real_world_status==='canceled'?{color:'#991b1b'}:undefined}
                           aria-label={`${formatTime(event.start_at)} ${eventDisplayTitle(event)}`}
-                          className={`min-w-0 break-words rounded bg-neutral-50 p-2 text-sm font-medium hover:bg-neutral-100 ${event.chamber_event_label ? "border-2 border-amber-500" : ""}`}
+                          className="block min-w-0 rounded px-1 py-2 text-sm transition hover:bg-neutral-50 focus-visible:outline-offset-2"
                         >
-                          {event.image_url ? (
-                            <>
-                              <img src={event.image_url} alt="" loading="lazy" className="aspect-square w-full max-w-32 rounded object-cover object-top" />
-                              <span className="mt-1 block">{formatTime(event.start_at)}</span>
-                              <span className="block">{eventDisplayTitle(event)}</span>
-                            </>
-                          ) : (
-                            <>{formatTime(event.start_at)} {eventDisplayTitle(event)}</>
-                          )}
+                          <span className="block text-xs font-semibold text-neutral-600">{formatTime(event.start_at)}</span>
+                          <span className="mt-1 block break-words font-semibold leading-5 text-krtrNavy" style={event.real_world_status === "canceled" ? { color: "#991b1b" } : undefined}>{eventDisplayTitle(event)}</span>
+                          {(event.location_name || event.city) && <span className="mt-2 block break-words text-xs leading-4 text-neutral-600">{event.location_name || event.city}</span>}
+                          {event.chamber_event_label && <span title={event.chamber_event_label} className="mt-2 inline-block rounded bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-900">Chamber</span>}
                         </a>
+                        </article>
                       ))}
                     </div>
-                  </div>
+                  </section>
                 );
               })}
             </div>
+            </div>
             {selectedCalendarEvent && (
-              <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 px-4 py-6">
-                <a
-                  href={withParams(resolvedSearchParams, { selected_event: undefined })}
-                  className="absolute inset-0"
-                  aria-label="Close event details"
-                />
+              <EventDetailsDialog closeHref={withParams(resolvedSearchParams, { selected_event: undefined })}>
                 <article className={`relative z-10 max-h-[85vh] w-full max-w-2xl overflow-auto rounded bg-white p-5 shadow-xl ${selectedCalendarEvent.chamber_event_label ? "border-2 border-amber-500" : ""}`}>
                   <ChamberLabel event={selectedCalendarEvent} />
                   <header className="mb-4 flex items-start justify-between gap-4">
@@ -545,11 +464,13 @@ export default async function CommunityCalendarPage({
                   </header>
                   {renderEventDetails(selectedCalendarEvent)}
                 </article>
-              </div>
+              </EventDetailsDialog>
             )}
           </>
         )}
+        <a href="/calendar" data-track="calendar_full" className="mt-5 inline-block font-semibold underline">Full calendar and additional dates</a>
+        <a href="/discover?kind=event" className="mt-3 block text-sm underline">More event classification filters</a>
       </section>
-    </main>
+    </Container>
   );
 }

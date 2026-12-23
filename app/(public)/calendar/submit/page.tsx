@@ -105,40 +105,45 @@ export default async function SubmitCalendarEventPage() {
     <main className="mx-auto max-w-site px-4 py-6">
       <section className="overflow-hidden rounded-lg bg-white p-4 sm:p-6">
         <header className="mb-4">
-          <h1 className="text-2xl font-semibold">Submit Community Calendar Event</h1>
+          <h1 className="text-2xl font-semibold">Submit an Event</h1>
           <p className="text-sm text-neutral-600">
             Submit your event for review. Submissions are saved as draft until approved.
           </p>
         </header>
 
-        <form action={submitEvent} className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
+        <form action={submitEvent} data-track-submit="event_submission_attempt" className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
           <input
             name="title"
             placeholder="Event title"
+            aria-label="Event title"
             required
             className={fieldClassName}
           />
           <input
             name="location_name"
             placeholder="Location name"
+            aria-label="Location name"
             required
             className={fieldClassName}
           />
           <input
             name="address"
             placeholder="Address"
+            aria-label="Address"
             required
             className={fieldClassName}
           />
           <input
             name="city"
             placeholder="City"
+            aria-label="City"
             required
             className={fieldClassName}
           />
           <input
             name="state"
             placeholder="State"
+            aria-label="State"
             defaultValue="IA"
             required
             className={fieldClassName}
@@ -146,6 +151,7 @@ export default async function SubmitCalendarEventPage() {
           <input
             name="zip"
             placeholder="Zip"
+            aria-label="Zip"
             required
             className={fieldClassName}
           />
@@ -169,6 +175,7 @@ export default async function SubmitCalendarEventPage() {
           <textarea
             name="description"
             placeholder="Description"
+            aria-label="Description"
             className={`min-h-[100px] ${fieldClassName} md:col-span-2`}
           />
           <div className="min-w-0 rounded border border-neutral-200 bg-neutral-50 p-3 md:col-span-2">
@@ -180,12 +187,14 @@ export default async function SubmitCalendarEventPage() {
               <input
                 name="submitter_name"
                 placeholder="Your name"
+                aria-label="Your name"
                 required
                 className={fieldClassName}
               />
               <input
                 name="submitter_phone"
                 placeholder="Phone"
+                aria-label="Phone"
                 required
                 className={fieldClassName}
               />
@@ -193,6 +202,7 @@ export default async function SubmitCalendarEventPage() {
                 name="submitter_email"
                 type="email"
                 placeholder="Email"
+                aria-label="Email"
                 required
                 className={fieldClassName}
               />
@@ -203,7 +213,7 @@ export default async function SubmitCalendarEventPage() {
           </div>
           <div className="md:col-span-2">
             <p className="mb-2 text-xs text-neutral-600">
-              Submission is sent to the newsroom intake queue for review.
+              Your event will be reviewed before it appears on the calendar.
             </p>
             <button
               type="submit"

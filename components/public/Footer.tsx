@@ -9,12 +9,12 @@ export default async function Footer() {
       <div className="mx-auto max-w-site px-4 py-6 text-sm">
         <p className="mb-3">
           <a
-            href="/submit-story"
+            href="/calendar/submit"
             className="underline"
           >
-            Share pictures, videos, tips, events, birthdays, and anniversaries
+            Submit an Event
           </a>{" "}
-          | <a href="/about">About Us</a> |{" "}
+          | <a href="/news-archive">News Archive</a> | <a href="mailto:hello@krtrlocal.tv">Contact</a> | <a href="/about">About Us</a> |{" "}
           <a href="/termsprivacy">Terms of Use</a> |{" "}
           <a href="/advertise">Advertise with KRTR Local</a>
         </p>

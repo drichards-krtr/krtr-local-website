@@ -21,6 +21,7 @@ const PUBLIC_DAILY_SELECT =
   "id, slug, title, published_at, image_url, mux_playback_id, video_orientation";
 
 export const RESERVED_DAILY_SLUGS = new Set([
+  "news-archive",
   "about",
   "advertise",
   "calendar",

@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import Header from "@/components/public/Header";
 import Footer from "@/components/public/Footer";
 import AlertBanner from "@/components/public/AlertBanner";
-import WeatherBar from "@/components/public/WeatherBar";
 
 export async function generateMetadata() { return buildPageMetadata(); }
 
@@ -14,7 +13,6 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <SiteIdentity />
       <Header />
       <AlertBanner />
-      <WeatherBar />
       {children}
       <Footer />
     </>

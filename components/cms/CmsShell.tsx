@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { label: "NRCS Receipts", href: "/cms/nrcs" },
   { label: "My KRTR Local", href: "/cms/membership" },
   { label: "Sales advertising", href: "https://sales.krtrlocal.tv/website" },
+  { label: "Morning Kickstart sponsor", href: "/cms/module-sponsors" },
   { label: "Logos", href: "/cms/logos" },
   { label: "Social Links", href: "/cms/social-links" },
   { label: "Calendar", href: "/cms/calendar" },

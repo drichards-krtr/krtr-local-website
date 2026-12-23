@@ -69,6 +69,7 @@ const fixture = http.createServer(async (request, response) => {
   let rows = [];
   if (table === "stories") { reads++; rows = stories.filter(s => !url.searchParams.has("status") || s.status === "published" && (!s.published_at || Date.parse(s.published_at) <= Date.now())); }
   if(table==='sales_story_publications')rows=stories.map(s=>({story_id:s.id,district_key:s.district_key,published_at:s.published_at,primary_category:{slug:'school-sports'},tags:[]}));
+  if (table === "story_slots") rows = stories.map(story => ({district_key: story.district_key, slot: "hero", story_id: story.id}));
   if (table === "story_slug_aliases") rows = aliases;
   if (table === "districts") rows = [ { district_key: "dlpc", subdomain: "dlpc.krtrlocal.tv", timezone:"America/Chicago" } ];
   if (table === "ads") rows = [ { id: id(80), district_key: "dlpc", placement: "story", image_url: "https://example.invalid/ad.jpg", html: null, link_url: null, weight: 1 },

@@ -139,3 +139,6 @@ a {
   padding-left: 1rem;
   color: #525252;
 }
+
+:focus-visible { outline: 3px solid #b91c1c; outline-offset: 3px; }
+#calendar { scroll-margin-top: 1rem; }

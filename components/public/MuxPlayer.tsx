@@ -2,11 +2,13 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Script from "next/script";
+import { trackPublicEvent } from "./PublicInteractions";
 
 type Props = {
   playbackId: string;
   poster?: string | null;
   orientation?: "vertical" | "horizontal";
+  analyticsEvent?: string;
 };
 
 type MuxElement = HTMLElement & { videoWidth?: number; videoHeight?: number };
@@ -15,10 +17,18 @@ export default function MuxPlayer(props: Props) {
   return <Video key={props.playbackId} {...props} />;
 }
 
-function Video({ playbackId, poster, orientation = "vertical" }: Props) {
+function Video({ playbackId, poster, orientation = "vertical", analyticsEvent }: Props) {
   const player = useRef<MuxElement>(null);
   const [nativeRatio, setNativeRatio] = useState<number>();
   const ratio = nativeRatio ?? (orientation === "vertical" ? 9 / 16 : 16 / 9);
+
+  useEffect(() => {
+    const element = player.current;
+    if (!element || !analyticsEvent) return;
+    const play = () => trackPublicEvent(analyticsEvent, { playback_id: playbackId });
+    element.addEventListener("play", play);
+    return () => element.removeEventListener("play", play);
+  }, [analyticsEvent, playbackId]);
 
   useEffect(() => {
     const element = player.current;

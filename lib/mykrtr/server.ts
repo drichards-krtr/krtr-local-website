@@ -1,5 +1,6 @@
 import {cancellationIsVisible} from '../eventPresentation';
 import 'server-only';
+import {invitedEmail} from './privateAccess';
 import {createClient} from '@supabase/supabase-js';
 import {cookies} from 'next/headers';
 import {createServerClient} from '@supabase/ssr';
@@ -20,7 +21,7 @@ export async function memberClient(request?:Request){
  if(bearer?.startsWith('Bearer '))return createClient(url,key,{global:{headers:{Authorization:bearer}},auth:{persistSession:false,autoRefreshToken:false}});
  const jar=await cookies();return createServerClient(url,key,{cookies:{getAll:()=>jar.getAll(),setAll:values=>{try{for(const v of values)jar.set(v.name,v.value,v.options);}catch{/* Reads cannot update cookies; API requests refresh. */}}}});
 }
-export async function currentMember(request?:Request){const db=await memberClient(request);const {data:{user}}=await db.auth.getUser();if(!user||!user.email_confirmed_at)return {db,user:null,member:null};const {data:member,error}=await db.from('mykrtr_members').select('*').eq('user_id',user.id).maybeSingle();if(error)throw Error('Membership unavailable');const access=member?await createServiceClient().rpc('mykrtr_delivery_access',{p_member:member.id}):null;if(access?.error)throw Error('Access check unavailable');return {db,user,member:member?{...member,delivery_access:access?.data===true}:null};}
+export async function currentMember(request?:Request){const db=await memberClient(request);const {data:{user}}=await db.auth.getUser();if(!user||!user.email_confirmed_at)return {db,user:null,member:null};const {data:member,error}=await db.from('mykrtr_members').select('*').eq('user_id',user.id).maybeSingle();if(error)throw Error('Membership unavailable');if(!member&&!invitedEmail(user.email))return {db,user:null,member:null};const access=member?await createServiceClient().rpc('mykrtr_delivery_access',{p_member:member.id}):null;if(access?.error)throw Error('Access check unavailable');return {db,user,member:member?{...member,delivery_access:access?.data===true}:null};}
 export function sameOrigin(request:Request){if(request.headers.get('authorization')?.startsWith('Bearer '))return;const origin=request.headers.get('origin');if(!origin||origin!==new URL(request.url).origin)throw Error('Request origin is not allowed');}
 async function pages(make:(from:number)=>any){const all:any[]=[];for(let from=0;;from+=500){const {data,error}=await make(from);if(error)throw Error('Content is temporarily unavailable: '+error.message);all.push(...data||[]);if((data?.length||0)<500)break;}return all;}
 export async function memberRegistry(){const db=createServiceClient();const [terms,edges]=await Promise.all([pages(n=>db.from('taxonomy_terms').select('id,dimension,slug,name').eq('active',true).order('id').range(n,n+499)),pages(n=>db.from('taxonomy_edges').select('parent_id,child_id').order('parent_id').order('child_id').range(n,n+499))]);return {terms,edges};}

@@ -23,7 +23,7 @@ export default function SalesPlacement({product,storyId}:{product?:'P01'|'P02'|'
  },[display,loadedToken,storyId]);
  if(!display)return null;const endpoint='/api/public/sales-ads?';const image=endpoint+new URLSearchParams({op:'media',token:display.token});
  return <div ref={frame} className={storyId?'my-4 flex items-center gap-3 rounded border border-black/10 p-3':'mx-auto my-6 w-full max-w-[900px]'}>
- <a className={storyId?"shrink-0":"block"} href={endpoint+new URLSearchParams({op:'click',token:display.token})} rel="sponsored noopener" aria-label={`Sponsor: ${display.advertiser}`}>
+ <a data-track="sponsor_click" data-track-label={product||'coverage'} className={storyId?"shrink-0":"block"} href={endpoint+new URLSearchParams({op:'click',token:display.token})} rel="sponsored noopener" aria-label={`Sponsor: ${display.advertiser}`}>
  <img src={image} alt={`${display.advertiser} sponsor ${storyId?'logo':'banner'}`} width={display.width} height={display.height} className={storyId?'h-16 w-16 object-contain':'block h-auto w-full'} onLoad={()=>setLoadedToken(display.token)} onError={()=>setDisplay(null)}/>
  </a>{storyId&&<p className="text-sm">{display.recognition||`Coverage supported by ${display.advertiser}`}</p>}
  </div>;

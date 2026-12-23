@@ -10,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = createPublicClient();
   const now = new Date();
 
-  const staticRoutes = ["/", "/about", "/advertise", "/termsprivacy", "/calendar", "/weather", "/watch-live"];
+  const staticRoutes = ["/", "/about", "/advertise", "/termsprivacy", "/calendar", "/news-archive", "/calendar/submit", "/watch-live"];
   if (district.features.vote) staticRoutes.push("/vote");
   if (district.features.nominations) staticRoutes.push("/nominations");
   if (district.features.festivalOfTrails) staticRoutes.push("/festival-of-trails");

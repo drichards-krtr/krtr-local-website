@@ -41,22 +41,23 @@ export default function HeaderView({ siteName, socialLinks, activeLogo, navItems
       </div>
       <div className="bg-krtrNavy text-white">
         <div className="mx-auto flex max-w-site flex-wrap items-center justify-center gap-6 px-4 py-4 md:justify-between">
-          <Link href="/" className="inline-flex items-center">
+          <Link href="/" className="inline-flex max-w-full flex-col items-start gap-2">
             {activeLogo ? (
               <img
                 src={activeLogo.image_url}
                 alt={activeLogo.description || "KRTR Local"}
-                className="h-14 w-auto max-w-[280px] object-contain"
+                className="block h-auto max-h-[120px] w-auto max-w-full object-contain sm:max-w-[480px]"
               />
             ) : (
               <span className="text-2xl font-semibold tracking-wide">KRTR Local</span>
             )}
+            <span className="text-sm font-medium tracking-wide">Your Community. Connected.</span>
           </Link>
           <Link
-            href="/advertise"
+            href="/calendar/submit"
             className="rounded bg-white px-4 py-2 text-sm font-semibold text-krtrNavy"
           >
-            Advertise With KRTR Local
+            Submit an Event
           </Link>
         </div>
         <HeaderNav navItems={navItems} />

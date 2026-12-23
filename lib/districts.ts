@@ -77,7 +77,7 @@ export const DISTRICT_CONFIGS: Record<DistrictKey, DistrictConfig> = {
     metadata: {
       siteName: "KRTR Local | Dysart-La Porte City",
       defaultDescription:
-        "Local news, sports, and community stories from Dysart, La Porte City, and Union CSD.",
+        "Your Community. Connected. Community events, local information, weather, and occasional original coverage for La Porte City, Dysart, and Union Community Schools.",
     },
     weather: {
       pageTitle: "Dysart and La Porte City Weather",
