@@ -1,3 +1,4 @@
+import { thumbnailImage } from "@/lib/thumbnailImage";
 import Link from "next/link";
 import { createNrcsServerClient } from "@/lib/server";
 export default async function NrcsEditionGraphics({editionId,districtKey}:{editionId:string;districtKey:string}) {
@@ -11,7 +12,7 @@ export default async function NrcsEditionGraphics({editionId,districtKey}:{editi
       const asset=Array.isArray(link.nrcs_assets)?link.nrcs_assets[0]:link.nrcs_assets;
       const item=Array.isArray(link.nrcs_rundown_items)?link.nrcs_rundown_items[0]:link.nrcs_rundown_items;
       if(!asset)return null;
-      return <article key={asset.id} className="grid gap-2 rounded border border-neutral-200 bg-white p-3"><div className="aspect-video bg-neutral-100">{asset.cloudinary_url&&<a href={asset.cloudinary_url} target="_blank" rel="noreferrer"><img src={asset.cloudinary_url} alt={asset.title} className="h-full w-full object-contain"/></a>}</div><h3 className="text-sm font-semibold">{asset.title}</h3>{item&&<p className="text-xs text-neutral-500">{item.title}</p>}</article>;
+      return <article key={asset.id} className="grid gap-2 rounded border border-neutral-200 bg-white p-3"><div className="aspect-video bg-neutral-100">{asset.cloudinary_url&&<a href={asset.cloudinary_url} target="_blank" rel="noreferrer"><img {...thumbnailImage(asset.cloudinary_url, "320px", [224, 448, 640])} alt={asset.title} className="h-full w-full object-contain"/></a>}</div><h3 className="text-sm font-semibold">{asset.title}</h3>{item&&<p className="text-xs text-neutral-500">{item.title}</p>}</article>;
     })}</div>
     {!links?.length&&<p className="text-sm text-neutral-500">No graphics attached.</p>}
   </section>;

@@ -1,4 +1,5 @@
 "use client";
+import { thumbnailImage } from "@/lib/thumbnailImage";
 
 import { useState } from "react";
 import NrcsCloudinaryPicker, { type NrcsCloudinaryAsset } from "./NrcsCloudinaryPicker";
@@ -28,7 +29,7 @@ export default function NrcsCloudinaryAssetPicker({ action, storyId, editionId, 
         <NrcsCloudinaryPicker label={label} onSelect={setSelected} />
         <button disabled={!selected?.secure_url} className="rounded bg-neutral-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{submitLabel}</button>
       </div>
-      {selected?.secure_url && <img src={selected.secure_url} alt="" className="max-h-48 w-fit rounded border border-neutral-200 object-contain" />}
+      {selected?.secure_url && <img {...thumbnailImage(selected.secure_url, "448px", [448, 640])} alt="" className="max-h-48 w-fit rounded border border-neutral-200 object-contain" />}
     </form>
   );
 }

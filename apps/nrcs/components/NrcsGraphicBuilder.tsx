@@ -1,4 +1,6 @@
 "use client";
+import { thumbnailImage } from "@/lib/thumbnailImage";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { GraphicBuilder, GraphicContext } from "@/lib/graphics";
@@ -90,6 +92,6 @@ export default function NrcsGraphicBuilder({ builder, documentHtml, context, cat
     </form>
     {message && <p role="status" className="rounded border border-green-300 bg-green-50 p-3 text-sm text-green-800">{message}</p>}
     {error && <div role="alert" className="grid gap-2 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800"><p>{error}</p>{snapshot.current?.blob.size ? <button disabled={busy} onClick={()=>{if(saving.current)return; saving.current=true;setBusy(true);void upload();}} className="w-fit rounded border border-red-300 px-3 py-2">Retry Save</button> : null}</div>}
-    {savedUrl && <img src={savedUrl} alt="Saved graphic" className="max-h-64 w-fit object-contain" />}
+    {savedUrl && <img {...thumbnailImage(savedUrl, "640px", [640, 960])} alt="Saved graphic" className="max-h-64 w-fit object-contain" />}
   </div>;
 }

@@ -1,3 +1,4 @@
+import { thumbnailImage } from "@/lib/thumbnailImage";
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -297,7 +298,7 @@ export default async function IntakePage({
             {item.body && <p className="whitespace-pre-wrap text-neutral-700">{item.body}</p>}
             {typeof item.payload?.image_url === "string" && item.payload.image_url && (
               <img
-                src={item.payload.image_url}
+                {...thumbnailImage(item.payload.image_url, "640px", [640, 960])}
                 alt=""
                 className="max-h-64 w-fit rounded border border-neutral-200 object-contain"
               />

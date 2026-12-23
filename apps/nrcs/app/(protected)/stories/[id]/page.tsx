@@ -1,3 +1,4 @@
+import { thumbnailImage } from "@/lib/thumbnailImage";
 import {hasNrcsPermission} from '@/lib/permissions';
 import Link from "next/link";
 import ContentTaxonomyFields from "@/components/ContentTaxonomyFields";
@@ -950,8 +951,8 @@ export default async function EditStoryPage({
                     return (
                       <div key={`${asset.id || index}`} className="grid gap-3 rounded border border-neutral-100 p-3 md:grid-cols-[120px_1fr_auto]">
                         <div className="aspect-video bg-neutral-100">
-                          {asset.cloudinary_url ? <img src={asset.cloudinary_url} alt="" className="h-full w-full object-cover" /> : null}
-                          {!asset.cloudinary_url && thumbnail ? <img src={thumbnail} alt="" className="h-full w-full object-cover" /> : null}
+                          {asset.cloudinary_url ? <img {...thumbnailImage(asset.cloudinary_url, "320px", [224, 448, 640])} alt="" className="h-full w-full object-cover" /> : null}
+                          {!asset.cloudinary_url && thumbnail ? <img {...thumbnailImage(thumbnail, "320px", [224, 448, 640])} alt="" className="h-full w-full object-cover" /> : null}
                         </div>
                         <div>
                           <div className="font-medium">{asset.title}</div>

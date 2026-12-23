@@ -1,4 +1,6 @@
 "use client";
+import { thumbnailImage } from "@/lib/thumbnailImage";
+
 import { useRef, useState } from "react";
 import NrcsCloudinaryImageField from "./NrcsCloudinaryImageField";
 import type { SchoolIdentity } from "@/lib/graphics";
@@ -77,7 +79,7 @@ export default function NrcsSchoolManager({initialSchools,selection,districtKey}
       <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b border-neutral-300"><th className="p-2">Use</th><th className="p-2">Logo</th><th className="p-2">Identity</th><th className="p-2">Actions</th></tr></thead>
         <tbody>{filtered.map(school=><tr key={school.id} className="border-b border-neutral-200">
           <td className="p-2"><input type="checkbox" aria-label={`Use ${school.display_name} in district`} disabled={busy} checked={selected.includes(school.id)} onChange={event=>{setSelected(current=>event.target.checked?[...current,school.id]:current.filter(id=>id!==school.id));if(!event.target.checked&&defaultId===school.id)setDefaultId("");}}/></td>
-          <td className="p-2"><img src={school.logo_url||school.legacy_logo_path||""} alt="" className="h-14 w-14 object-contain"/></td>
+          <td className="p-2"><img {...thumbnailImage(school.logo_url||school.legacy_logo_path||"", "56px", [224])} alt="" className="h-14 w-14 object-contain"/></td>
           <td className="p-2"><div className="font-medium">{school.display_name}</div><div className="text-xs capitalize text-neutral-500">{school.kind} - {school.mascot || "Mascot not set"}</div></td>
           <td className="p-2"><div className="flex flex-wrap gap-2"><button disabled={busy} onClick={()=>open(school,school.kind)} className={fieldClass}>Edit</button>
           {school.kind==="coop"&&<button disabled={busy} onClick={()=>void run(async()=>{await request({operation:"regenerate",id:school.id,requestId:mutationId.current});setMessage("Co-op logo regenerated and saved to Cloudinary.");})} className={fieldClass}>Regenerate Logo</button>}</div></td>

@@ -1,4 +1,5 @@
 "use client";
+import { thumbnailImage } from "@/lib/thumbnailImage";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -99,7 +100,7 @@ export default function NrcsCloudinaryPicker({ label = "Choose from Cloudinary",
         {error && <p role="alert" className="mx-4 mt-4 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         <div className="grid min-h-48 flex-1 grid-cols-2 gap-3 overflow-y-auto p-4 sm:grid-cols-3 lg:grid-cols-4">
           {assets.map((asset) => <button key={asset.id || asset.public_id} type="button" onClick={() => { onSelect(asset); setOpen(false); }} className="grid content-start gap-2 border border-neutral-200 bg-white p-2 text-left hover:border-neutral-700 focus:border-neutral-900">
-            <span className="aspect-video w-full bg-neutral-100"><img src={asset.secure_url} alt="" className="h-full w-full object-contain" loading="lazy" /></span>
+            <span className="aspect-video w-full bg-neutral-100"><img {...thumbnailImage(asset.secure_url, "(min-width: 1024px) 224px, 280px", [224, 448])} alt="" className="h-full w-full object-contain" loading="lazy" /></span>
             <span className="break-all text-xs font-medium">{asset.display_name || asset.filename || asset.public_id.replace(/^krtr\//, "")}</span>
             {(asset.width || asset.height) && <span className="text-xs text-neutral-500">{asset.width || "?"} × {asset.height || "?"}</span>}
           </button>)}

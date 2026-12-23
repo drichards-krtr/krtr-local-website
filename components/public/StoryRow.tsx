@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatDateInTimeZone } from "@/lib/dates";
 import { storyHref } from "@/lib/stories";
+import { thumbnailImage } from "@/lib/thumbnailImage";
 
 type Story = {
   id: string;
@@ -20,8 +21,10 @@ export default function StoryRow({ story }: { story: Story }) {
           className="block aspect-video overflow-hidden rounded"
         >
           <img
-            src={story.image_url}
+            {...thumbnailImage(story.image_url, "(min-width: 768px) 180px, calc(100vw - 64px)")}
             alt=""
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover"
           />
         </Link>

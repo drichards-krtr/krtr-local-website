@@ -1,4 +1,5 @@
 "use client";
+import { thumbnailImage } from "@/lib/thumbnailImage";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { formatDateTimeForInput } from "@/lib/localDates";
@@ -56,7 +57,7 @@ export function MediaOrder({ assets, selected, onChange, heroId }: { assets: Out
   return <div className="grid gap-3"><div className="grid gap-2 sm:grid-cols-2">
     {assets.map(asset => <label key={asset.id} className="flex min-w-0 items-center gap-2 border-b border-neutral-200 py-2 text-sm">
       <input type="checkbox" checked={selected.includes(asset.id)} disabled={!isReadyPublicAsset(asset)} onChange={e => onChange(orderedArticleMedia(e.target.checked ? [...selected, asset.id] : selected.filter(id => id !== asset.id), heroId || null))} />
-      {(asset.cloudinary_url || asset.thumbnail_url) && <img alt="" src={asset.cloudinary_url || asset.thumbnail_url || ""} className="h-12 w-16 shrink-0 object-contain" />}
+      {(asset.cloudinary_url || asset.thumbnail_url) && <img alt="" {...thumbnailImage(asset.cloudinary_url || asset.thumbnail_url || "", "64px", [224])} className="h-12 w-16 shrink-0 object-contain" />}
       <span className="min-w-0 break-words">{asset.title}{!isReadyPublicAsset(asset) && " · Not ready"}</span></label>)}
   </div>{selected.length > 0 && <ol className="divide-y border-y border-neutral-200">{selected.map((id, index) => <li key={id} className="flex items-center gap-3 py-2 text-sm"><span className="min-w-0 flex-1 break-words">{index + 1}. {assets.find(a => a.id === id)?.title || "Unavailable asset"}{id === heroId && " · Hero"}</span><button type="button" aria-label="Move media up" title="Move media up" disabled={index === 0 || id === heroId || selected[index - 1] === heroId} className="h-8 w-8 border disabled:opacity-30" onClick={() => move(index, -1)}>↑</button><button type="button" aria-label="Move media down" title="Move media down" disabled={index === selected.length - 1 || id === heroId} className="h-8 w-8 border disabled:opacity-30" onClick={() => move(index, 1)}>↓</button></li>)}</ol>}</div>;
 }
@@ -104,7 +105,7 @@ function WebEditor({ storyId, districtKey, timezone, canPublish, canUnpublish, i
     <div className="grid gap-3"><h3 className="text-sm font-semibold">Hero Image · Optional</h3><fieldset disabled={state.busy || heroState.busy || readonly}><NrcsCloudinaryAssetPicker clientSubmit storyId={storyId} districtKey={districtKey} label="Choose Hero Image" submitLabel="Use as Hero" action={async form => {
       const data = await heroState.save("image", { ...Object.fromEntries(form), revision: 0 });
       if (data) { onAssetAttached(data.asset); setHero(data.asset.id); setMedia(ids => orderedArticleMedia(ids, data.asset.id)); state.setDirty(true); }
-    }} /></fieldset><SaveFeedback state={heroState} />{hero && <div className="flex flex-wrap items-center gap-3">{assets.find(a => a.id === hero)?.cloudinary_url && <img src={assets.find(a => a.id === hero)!.cloudinary_url!} alt="Selected Hero image" className="h-24 w-40 object-contain" />}<button type="button" disabled={state.busy || heroState.busy || readonly} className="text-sm underline disabled:opacity-50" onClick={() => { setHero(""); state.setDirty(true); }}>Clear Hero Image</button></div>}</div>
+    }} /></fieldset><SaveFeedback state={heroState} />{hero && <div className="flex flex-wrap items-center gap-3">{assets.find(a => a.id === hero)?.cloudinary_url && <img {...thumbnailImage(assets.find(a => a.id === hero)!.cloudinary_url!, "160px", [224, 448])} alt="Selected Hero image" className="h-24 w-40 object-contain" />}<button type="button" disabled={state.busy || heroState.busy || readonly} className="text-sm underline disabled:opacity-50" onClick={() => { setHero(""); state.setDirty(true); }}>Clear Hero Image</button></div>}</div>
     <form ref={formRef} onSubmit={submit} onChange={() => state.setDirty(true)} className="grid gap-4"><fieldset disabled={state.busy || heroState.busy || readonly} className="grid gap-4 md:grid-cols-2">
       <VersionSelect versions={versions} value={output ? output.copy_version_id || "" : versions[0]?.id || ""} />
       <label className="grid gap-1 text-sm"><span>Publication Instruction</span><select name="status" className={input} defaultValue={output?.status || "draft"}><option value="draft">Draft</option>{canPublish && <><option value="scheduled">Scheduled</option><option value="published">Published</option></>}{canUnpublish && <option value="unpublished">Unpublished</option>}{readonly && <option value={output?.status}>{output?.status}</option>}</select></label>

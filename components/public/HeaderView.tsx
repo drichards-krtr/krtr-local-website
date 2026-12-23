@@ -1,6 +1,7 @@
 import Link from "next/link";
 import HeaderNav from "@/components/public/HeaderNav";
 import type { SocialLinkSettings } from "@/lib/socialLinks";
+import { thumbnailImage } from "@/lib/thumbnailImage";
 
 export type HeaderData = {
   siteName: string;
@@ -44,7 +45,7 @@ export default function HeaderView({ siteName, socialLinks, activeLogo, navItems
           <Link href="/" className="inline-flex max-w-full flex-col items-start gap-2">
             {activeLogo ? (
               <img
-                src={activeLogo.image_url}
+                {...thumbnailImage(activeLogo.image_url, "280px", [280, 560])}
                 alt={activeLogo.description || "KRTR Local"}
                 className="block h-14 w-auto max-w-[280px] object-contain"
               />

@@ -1,4 +1,5 @@
 "use client";
+import { thumbnailImage } from "@/lib/thumbnailImage";
 
 import { useEffect, useState } from "react";
 import type { NrcsCloudinaryAsset } from "./NrcsCloudinaryPicker";
@@ -118,7 +119,7 @@ export default function NrcsGraphicsLibrary({ district, categories, tags, canUpl
     {!loading && !error && !images.length && <p>No matching images found.</p>}
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
       {images.map((image) => <article key={image.public_id} className="grid content-start gap-2 rounded border bg-white p-2">
-        <img src={image.secure_url} alt="" loading="lazy" className="aspect-video w-full rounded bg-neutral-100 object-contain" />
+        <img {...thumbnailImage(image.secure_url, "(min-width: 1024px) 240px, 320px", [224, 448, 640])} alt="" loading="lazy" className="aspect-video w-full rounded bg-neutral-100 object-contain" />
         <h3 className="break-words text-sm font-semibold">{imageTitle(image)}</h3>
         <p className="text-xs text-neutral-600">{[...categories.filter((term) => image.categoryIds?.includes(term.id)), ...tags.filter((term) => image.tagIds?.includes(term.id))].map((term) => term.name).join(", ")}</p>
         {canManage && image.id && image.id !== image.public_id && <button type="button" className={button} onClick={() => setEditing(image)}>Edit title and taxonomy</button>}

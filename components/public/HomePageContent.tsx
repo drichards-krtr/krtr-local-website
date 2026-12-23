@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { thumbnailImage } from "@/lib/thumbnailImage";
 import Link from "next/link";
 import { createPublicClient } from "@/lib/supabase/public";
 import CalendarPage from "@/components/public/pages/CalendarPage";
@@ -136,7 +137,7 @@ export default async function HomePageContent({
       </div>
       {heroStory && <section aria-label="Featured coverage" className="mb-6 overflow-hidden rounded-lg border border-black/10 bg-white">
         <a href={storyHref(heroStory)} className={heroStory.image_url ? "grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_2fr]" : "block p-5"}>
-          {heroStory.image_url && <img src={heroStory.image_url} alt="" className="aspect-video w-full rounded object-cover" />}
+          {heroStory.image_url && <img {...thumbnailImage(heroStory.image_url, "(min-width: 640px) 320px, calc(100vw - 64px)")} alt="" decoding="async" className="aspect-video w-full rounded object-cover" />}
           <div><p className="text-xs font-semibold uppercase tracking-widest text-krtrRed">Featured coverage</p><h2 className="mt-2 text-2xl font-semibold text-krtrNavy">{heroStory.title}</h2>{heroStory.tease && <p className="mt-2 text-neutral-700">{heroStory.tease}</p>}{heroStory.published_at && <time dateTime={heroStory.published_at} className="mt-2 block text-sm text-muted">{formatDateInTimeZone(heroStory.published_at)}</time>}</div>
         </a>
       </section>}
