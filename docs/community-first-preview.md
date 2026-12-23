@@ -1,6 +1,6 @@
 # KRTR Local community-first preview
 
-Implemented on `codex/community-first-preview`. Production has not been deployed, and neither migration has been applied to a remote database.
+Implemented and reviewed on `codex/community-first-preview`. This document records the preview; see [the production release record](community-first-production.md) for the subsequent owner-approved deployment and database changes.
 
 Review the running [local preview](http://localhost:3000). It uses clearly labeled synthetic events, reporting, weather, notices, and sponsorship. Restart the built preview with `node scripts/preview-community.mjs --production`, or omit `--production` for development with hot reload. `--minimal` starts without featured coverage, notices, Kickstart, or sponsorship. The preview uses a loopback PostgREST fixture, blocks external server requests, disables Google Analytics, and has no live submission or email connection. It is intended for presentation and interaction review, not for submitting real events.
 
@@ -59,7 +59,7 @@ Review limits and owner decisions:
 - Lint modernization and repair of the historical Phase 7 test loader are separately deferred tooling work.
 - Newsroom shutdown, worker changes, Kickstart production changes, new services, billing/advertising infrastructure, and future Chamber integrations remain out of scope.
 
-Owner approval of the preview is required before any production deployment.
+Owner approval was received on December 23, 2026. Production release verification is tracked in the separate release record.
 
 Files added or modified for this delivery:
 

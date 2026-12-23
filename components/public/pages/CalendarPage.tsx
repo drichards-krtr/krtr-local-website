@@ -1,6 +1,6 @@
 import EventDetailsDialog from "@/components/public/EventDetailsDialog";
 import EventImage from "@/components/public/EventImage";
-import { communityCategory, communityLocationMatches, COMMUNITY_CATEGORIES, COMMUNITY_LOCATIONS } from "@/lib/communityCalendar";
+import { communityCategory, communityLocationMatches, eventClassificationTerms, type ClassificationAssignment, COMMUNITY_CATEGORIES, COMMUNITY_LOCATIONS } from "@/lib/communityCalendar";
 import type { ContentTaxonomy } from "@/lib/contentTaxonomy";
 import {eventDisplayTitle,cancellationIsVisible} from '@/lib/eventPresentation';
 import SalesPlacement from "@/components/public/SalesPlacement";
@@ -51,9 +51,7 @@ type EventItem = {
   real_world_status?: string | null;
   cancellation_visible_until?: string | null;
   chamber_event_label?: string | null;
-  event_classification_assignments?: Array<{
-    event_classification_terms: ClassificationTerm | ClassificationTerm[] | null;
-  }>;
+  event_classification_assignments?: ClassificationAssignment<ClassificationTerm> | ClassificationAssignment<ClassificationTerm>[] | null;
 };
 
 function includeOnCalendar(event: EventItem, nowText: string, todayDate: string) {
@@ -66,8 +64,7 @@ function includeOnCalendar(event: EventItem, nowText: string, todayDate: string)
 }
 
 function getClassification(event: EventItem) {
-  const term = event.event_classification_assignments?.[0]?.event_classification_terms || null;
-  return Array.isArray(term) ? term[0] || null : term;
+  return eventClassificationTerms(event.event_classification_assignments)[0] || null;
 }
 
 function getParamSet(value: string | string[] | undefined) {

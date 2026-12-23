@@ -81,6 +81,12 @@ function find(element, type) {
   assert.equal(groups.communityCategory(fixture.events[2]), 'School & Arts');
   assert.equal(groups.communityCategory(fixture.events[4]), 'Athletics');
   assert.equal(groups.communityCategory({ event_classification_assignments: [{ event_classification_terms: [{ kind: 'extra_curricular' }] }] }), 'School & Arts');
+  assert.equal(groups.communityCategory({ event_classification_assignments: { event_classification_terms: { kind: 'sport' } } }), 'Athletics');
+  assert.equal(groups.communityCategory({ event_classification_assignments: { event_classification_terms: [{ kind: 'extra_curricular' }] } }), 'School & Arts');
+  assert.equal(groups.communityCategory({ event_classification_assignments: null }), 'Community');
+  // Exercise the live one-to-one response shape through the whole homepage,
+  // standalone agenda, and grid, not just through the category helper.
+  fixture.events[2].event_classification_assignments = { event_classification_terms: { id: 'fixture-art', kind: 'extra_curricular', name: 'Art workshop', enabled: true } };
   assert.equal(groups.communityLocationMatches(fixture.events[2], 'Dysart'), true);
   assert.equal(groups.communityLocationMatches(fixture.events[0], 'Dysart'), false);
   assert.equal(groups.communityLocationMatches(fixture.events[3], 'Union Schools'), true);
@@ -90,6 +96,7 @@ function find(element, type) {
   for (const embedded of [false, true]) {
     const markup = await html(await Calendar({ districtKey: 'dlpc', embedded }));
     for (const event of fixture.events) assert.ok(markup.includes(event.title));
+    assert.match(markup, /Art workshop/, 'One-to-one classification metadata remains visible');
     assert.match(markup, /Event Hosted by the La Porte City Chamber/);
     assert.match(markup, /Member of the La Porte City Chamber/);
     assert.equal((markup.match(/border-2 border-amber-500/g) || []).length, 2);

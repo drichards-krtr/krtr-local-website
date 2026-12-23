@@ -16,7 +16,13 @@ try {
   const original = (await db.query('select * from mykrtr_save_preferences($1,true)', [p])).rows[0];
   const before = (await db.query('select sending_enabled,trial_signup_enabled,trial_delivery_starts_at,trial_delivery_ends_at from mykrtr_settings')).rows[0];
   await db.exec(readFileSync('supabase/migrations/20261223000200_mykrtr_private_enrollment.sql', 'utf8'));
+  await db.exec('alter default privileges in schema public grant all on tables to anon, authenticated');
   await db.exec(readFileSync('supabase/migrations/20261223000100_homepage_module_sponsors.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/migrations/20261223145623_restrict_homepage_module_sponsor_public_privileges.sql', 'utf8'));
+  for (const role of ['anon', 'authenticated']) {
+    const privileges = (await db.query("select has_table_privilege($1,'public.homepage_module_sponsors','SELECT') as readable, has_table_privilege($1,'public.homepage_module_sponsors','INSERT,UPDATE,DELETE,TRUNCATE') as writable", [role])).rows[0];
+    assert.deepEqual(privileges, { readable: true, writable: false });
+  }
   assert.deepEqual((await db.query('select sending_enabled,trial_signup_enabled,trial_delivery_starts_at,trial_delivery_ends_at from mykrtr_settings')).rows[0], before, 'Operational delivery settings unchanged');
   await db.exec(`set role authenticated;select set_config('request.jwt.claim.sub','${unknown}',false)`);
   await assert.rejects(db.query('select mykrtr_save_preferences($1,true)', [p]), /invited participants/);
@@ -35,6 +41,7 @@ try {
   const publicRows = (await db.query('select * from homepage_module_sponsors')).rows;
   assert.equal(publicRows.length, 1); assert.equal(publicRows[0].sponsor_name, 'Active fixture');
   await assert.rejects(db.exec("update homepage_module_sponsors set sponsor_name='Tampered'"), /permission denied/);
+  await assert.rejects(db.exec('truncate homepage_module_sponsors'), /permission denied/);
   await assert.rejects(db.query('select mykrtr_save_preferences($1,true)', [p]), /permission denied/);
   console.log('PASS: direct RPC self-enrollment denied, historical trial RPC closed, existing participant edits preserved, invitations retain explicit consent and entitlements, operational settings unchanged, and active-only/read-only public sponsor policies.');
 } finally { await db.close(); }

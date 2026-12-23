@@ -1,12 +1,22 @@
 import type { ContentTaxonomy } from "@/lib/contentTaxonomy";
 
+export type ClassificationAssignment<T> = { event_classification_terms: T | T[] | null };
+
+// PostgREST returns one-to-one relations as objects and one-to-many relations
+// as arrays. Both forms exist in the calendar's deployed classification data.
+export function eventClassificationTerms<T>(value: ClassificationAssignment<T> | ClassificationAssignment<T>[] | null | undefined): T[] {
+  const assignments = Array.isArray(value) ? value : value ? [value] : [];
+  return assignments.flatMap(assignment => {
+    const terms = assignment.event_classification_terms;
+    return Array.isArray(terms) ? terms : terms ? [terms] : [];
+  });
+}
+
 type ClassifiedEvent = {
   is_school_sports?: boolean;
   city?: string | null;
   content_taxonomy?: ContentTaxonomy | null;
-  event_classification_assignments?: Array<{
-    event_classification_terms: { kind: string } | Array<{ kind: string }> | null;
-  }>;
+  event_classification_assignments?: ClassificationAssignment<{ kind: string }> | ClassificationAssignment<{ kind: string }>[] | null;
 };
 
 export const COMMUNITY_CATEGORIES = ["All", "Community", "School & Arts", "Athletics"] as const;
@@ -18,10 +28,7 @@ function terms(event: ClassifiedEvent, dimension: string) {
 }
 
 export function communityCategory(event: ClassifiedEvent) {
-  const kinds = (event.event_classification_assignments || []).flatMap(assignment => {
-    const value = assignment.event_classification_terms;
-    return (Array.isArray(value) ? value : value ? [value] : []).map(term => term.kind);
-  });
+  const kinds = eventClassificationTerms(event.event_classification_assignments).map(term => term.kind);
   const primary = terms(event, "event_category");
   if (event.is_school_sports || kinds.includes("sport") || primary.some(slug => ["school-athletics", "youth-and-community-sports"].includes(slug))) return "Athletics";
   if (kinds.includes("extra_curricular") || primary.some(slug => ["school-activities", "arts-and-culture", "education-and-learning"].includes(slug))) return "School & Arts";
