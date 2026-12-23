@@ -5,15 +5,16 @@ import { resolve } from 'node:path';
 const require = createRequire(import.meta.url);
 const fixture = require('../tests/fixtures/community-preview.cjs');
 let minimal = process.argv.includes('--minimal');
+let alertHealth = 'ok';
 const artwork = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"><rect width="640" height="420" fill="#24263d"/><text x="40" y="100" fill="white" font-size="36" font-family="sans-serif">SAMPLE EVENT ARTWORK</text><text x="40" y="160" fill="white" font-size="24" font-family="sans-serif">Local preview fixture</text></svg>';
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost:4319');
   if (url.pathname === '/artwork.svg') { res.writeHead(200, { 'Content-Type': 'image/svg+xml' }); return res.end(artwork); }
-  if (url.pathname === '/scenario') { minimal = url.searchParams.get('minimal') === '1'; res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ minimal })); }
+  if (url.pathname === '/scenario') { if (url.searchParams.has('minimal')) minimal = url.searchParams.get('minimal') === '1'; if (url.searchParams.has('health')) alertHealth = url.searchParams.get('health'); res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ minimal, alertHealth })); }
   res.setHeader('Content-Type', 'application/json');
   if (req.method !== 'GET' && !url.pathname.includes('/rpc/') && !url.pathname.includes('/api/integrations/')) { res.statusCode = 405; return res.end(JSON.stringify({ message: 'The fixture preview is read-only.' })); }
   if (url.pathname === '/api/integrations/website') return res.end('null');
-  if (url.pathname.endsWith('/rpc/weather_public_status')) return res.end(JSON.stringify({ enabled: true, asOf: new Date().toISOString(), features: minimal ? [] : [{ properties: { id: 'sample-weather-alert', headline: 'Sample weather advisory — preview only', severity: 'Minor', areaDesc: 'Sample coverage area', effective: new Date(Date.now() - 60000).toISOString(), expires: new Date(Date.now() + 3600000).toISOString(), description: 'Synthetic alert for testing the accessible weather dialog. This is not an active weather warning.', instruction: 'No action required. Preview fixture only.', web: 'https://www.weather.gov/' } }] }));
+  if (url.pathname.endsWith('/rpc/weather_public_status')) return res.end(JSON.stringify({ enabled: alertHealth !== 'unavailable', partial: alertHealth === 'partial', asOf: new Date().toISOString(), features: minimal ? [] : [{ properties: { id: 'sample-weather-alert', headline: 'Sample weather advisory — preview only', severity: 'Minor', areaDesc: 'Sample coverage area', effective: new Date(Date.now() - 60000).toISOString(), expires: new Date(Date.now() + 3600000).toISOString(), description: 'Synthetic alert for testing the accessible weather dialog. This is not an active weather warning.', instruction: 'No action required. Preview fixture only.', web: 'https://www.weather.gov/' } }] }));
   const table = url.pathname.split('/').at(-1);
   let rows = ({
     districts: [{ district_key: 'dlpc', timezone: 'America/Chicago' }],
