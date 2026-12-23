@@ -46,7 +46,7 @@ export default function HeaderView({ siteName, socialLinks, activeLogo, navItems
               <img
                 src={activeLogo.image_url}
                 alt={activeLogo.description || "KRTR Local"}
-                className="block h-auto max-h-[120px] w-auto max-w-full object-contain sm:max-w-[480px]"
+                className="block h-14 w-auto max-w-[280px] object-contain"
               />
             ) : (
               <span className="text-2xl font-semibold tracking-wide">KRTR Local</span>
